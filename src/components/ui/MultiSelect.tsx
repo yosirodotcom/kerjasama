@@ -30,6 +30,8 @@ interface MultiSelectProps {
   disabled?: boolean;
   hint?: string;
   className?: string;
+  /** Optional minimum width class for the dropdown menu (useful for narrow triggers). */
+  dropdownClassName?: string;
 }
 
 const norm = (s: string) => s.trim().toUpperCase();
@@ -47,6 +49,7 @@ export default function MultiSelect({
   disabled,
   hint,
   className = '',
+  dropdownClassName = 'left-0 right-0',
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState('');
@@ -143,7 +146,7 @@ export default function MultiSelect({
             transition={{ duration: 0.15 }}
             role="listbox"
             aria-multiselectable="true"
-            className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-sky-100 bg-white shadow-xl shadow-sky-900/10"
+            className={`absolute top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-sky-100 bg-white shadow-xl shadow-sky-900/10 ${dropdownClassName}`}
           >
             {/* Search */}
             <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2">
@@ -197,23 +200,20 @@ export default function MultiSelect({
                           role="option"
                           aria-selected={on}
                           onClick={() => toggle(o.value)}
-                          className={`flex w-full items-center gap-2.5 py-1.5 pr-3 text-left text-xs transition-colors ${g.label ? 'pl-5' : 'pl-3'} ${
-                            on ? 'bg-sky-50 text-sky-900 font-semibold' : 'text-slate-700 hover:bg-slate-50'
-                          }`}
+                          className={`flex w-full items-center gap-2.5 py-1.5 pr-3 text-left text-xs transition-colors ${g.label ? 'pl-5' : 'pl-3'} ${on ? 'bg-sky-50 text-sky-900 font-semibold' : 'text-slate-700 hover:bg-slate-50'
+                            }`}
                         >
                           <span
-                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all ${
-                              on ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-300 bg-white'
-                            }`}
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all ${on ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-300 bg-white'
+                              }`}
                           >
                             {on && <Check className="h-3 w-3" strokeWidth={3} />}
                           </span>
                           <span className="flex-1 truncate">{o.label}</span>
                           {o.count !== undefined && (
                             <span
-                              className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                                o.count > 0 ? 'bg-slate-100 text-slate-600' : 'bg-slate-50 text-slate-300'
-                              }`}
+                              className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${o.count > 0 ? 'bg-slate-100 text-slate-600' : 'bg-slate-50 text-slate-300'
+                                }`}
                             >
                               {o.count}
                             </span>

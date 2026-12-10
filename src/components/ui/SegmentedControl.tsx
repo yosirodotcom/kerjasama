@@ -7,6 +7,7 @@ export interface SegmentOption<T extends string> {
   value: T;
   label: string;
   title?: string;
+  disabled?: boolean;
 }
 
 interface SegmentedControlProps<T extends string> {
@@ -46,10 +47,15 @@ export default function SegmentedControl<T extends string>({
               type="button"
               role="radio"
               aria-checked={active}
+              disabled={o.disabled}
               title={o.title}
-              onClick={() => onChange(o.value)}
+              onClick={() => !o.disabled && onChange(o.value)}
               className={`relative flex-1 whitespace-nowrap rounded-[10px] px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                active ? 'text-white' : 'text-slate-600 hover:text-sky-700 hover:bg-white/70'
+                o.disabled
+                  ? 'cursor-not-allowed text-slate-300'
+                  : active
+                    ? 'text-white'
+                    : 'text-slate-600 hover:text-sky-700 hover:bg-white/70'
               }`}
             >
               {active && (

@@ -9,7 +9,6 @@ import type { StatsFilter, StatsPeriodMode, StatsWilayah, ProdiGroup } from '@/t
 import {
   STATS_MIN_YEAR, getYearOptions, getPeriodLabel, getDefaultStatsFilter, todayIso, pruneProdiSelection,
 } from '@/lib/statsFilter';
-import SelectField from '@/components/ui/SelectField';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import MultiSelect from '@/components/ui/MultiSelect';
 
@@ -19,6 +18,8 @@ interface StatsFilterBarProps {
   jurusanOptions: string[];
   /** Prodi grouped by jurusan (already narrowed to the selected jurusan). */
   prodiGroups: ProdiGroup[];
+  /** Document counts per year (for active wilayah/unit filters). */
+  yearCounts: Record<number, number>;
   /** Document counts per jurusan / prodi (keys upper-cased) in the active period + wilayah. */
   jurusanCounts: Record<string, number>;
   prodiCounts: Record<string, number>;
@@ -45,6 +46,7 @@ export default function StatsFilterBar({
   onChange,
   jurusanOptions,
   prodiGroups,
+  yearCounts,
   jurusanCounts,
   prodiCounts,
   resultCount,
@@ -56,18 +58,32 @@ export default function StatsFilterBar({
 
   const update = (patch: Partial<StatsFilter>) => onChange({ ...filter, ...patch });
 
+  const isSingleYear = filter.years.length === 1;
+
+  const setYears = (selectedStrings: string[]) => {
+    const nextYears = selectedStrings.map(Number).sort((a, b) => b - a);
+    // Automatically lock/switch period to 'year' when selecting 0 (All) or multiple years
+    const nextPeriod =
+      nextYears.length !== 1 && filter.period !== 'range' ? 'year' : filter.period;
+    update({ years: nextYears, period: nextPeriod });
+  };
+
   const handlePeriod = (period: StatsPeriodMode) => {
     if (period === 'range' && filter.period !== 'range') {
-      // Seed the manual range from the currently selected year.
-      const yearEnd = `${filter.year}-12-31`;
-      update({ period, dateFrom: `${filter.year}-01-01`, dateTo: yearEnd < today ? yearEnd : today });
+      // Seed the manual range from the currently selected years (or all years).
+      const sorted = filter.years.length ? [...filter.years].sort((a, b) => a - b) : [STATS_MIN_YEAR, years[0]];
+      const startYear = sorted[0];
+      const endYear = sorted[sorted.length - 1];
+      const yearEnd = `${endYear}-12-31`;
+      update({ period, dateFrom: `${startYear}-01-01`, dateTo: yearEnd < today ? yearEnd : today });
       return;
     }
     update({ period });
   };
 
   const isDefault =
-    filter.year === defaults.year &&
+    filter.years.length === defaults.years.length &&
+    filter.years.every((y) => defaults.years.includes(y)) &&
     filter.period === defaults.period &&
     filter.wilayah === defaults.wilayah &&
     filter.jurusan.length === 0 &&
@@ -147,22 +163,43 @@ export default function StatsFilterBar({
 
       {/* Controls */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        <SelectField
+        <MultiSelect
           id="stats-filter-year"
           label="Tahun"
+          unitLabel="tahun"
+          placeholder="Semua Tahun"
           className="lg:col-span-2"
+          dropdownClassName="left-0 min-w-[230px]"
           icon={<CalendarDays className="h-3.5 w-3.5" />}
-          value={String(filter.year)}
           disabled={filter.period === 'range'}
-          options={years.map((y) => ({ value: String(y), label: String(y) }))}
-          onChange={(v) => update({ year: Number(v) })}
+          selected={filter.years.map(String)}
+          groups={[
+            {
+              label: 'Tahun Mulai',
+              options: years.map((y) => ({
+                value: String(y),
+                label: String(y),
+                count: yearCounts[y] ?? 0,
+              })),
+            },
+          ]}
+          hint="Kosongkan / pilih semua = Semua Tahun"
+          onChange={setYears}
         />
         <SegmentedControl
           id="stats-filter-period"
           label="Periode"
           className="lg:col-span-5"
           value={filter.period}
-          options={PERIOD_OPTIONS}
+          options={PERIOD_OPTIONS.map((opt) =>
+            ['Q1', 'Q2', 'Q3', 'Q4'].includes(opt.value) && !isSingleYear
+              ? {
+                  ...opt,
+                  disabled: true,
+                  title: 'Pilih tepat 1 tahun untuk memfilter per kuartal (Q1–Q4)',
+                }
+              : opt
+          )}
           onChange={handlePeriod}
         />
         <SegmentedControl

@@ -18,8 +18,8 @@ export type StatsWilayah = 'all' | 'NASIONAL' | 'INTERNASIONAL';
  * Date-based filtering is evaluated against `tanggal_mulai`.
  */
 export interface StatsFilter {
-  /** Selected year (min 2021, max current year). Ignored when `period === 'range'`. */
-  year: number;
+  /** Selected years (min 2021, max current year). Empty array = all years. Ignored when `period === 'range'`. */
+  years: number[];
   period: StatsPeriodMode;
   /** Manual range start, `yyyy-MM-dd` (only used when `period === 'range'`). */
   dateFrom: string;

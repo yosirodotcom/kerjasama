@@ -20,7 +20,7 @@ import { downloadDocumentsAsZip } from '@/lib/zipDownload';
 import type { StatsFilter, ZipDownloadState } from '@/types';
 import {
   getDefaultStatsFilter, applyStatsFilter, applyPreviousStatsFilter, getJurusanOptions, getProdiGroups,
-  applyPeriodAndWilayah, countByMultiField, getPeriodLabel, getComparisonLabel, getTrendSeries,
+  applyPeriodAndWilayah, applyAttributeFilters, countByMultiField, countByYear, getPeriodLabel, getComparisonLabel, getTrendSeries,
 } from '@/lib/statsFilter';
 
 interface DataTableProps {
@@ -143,12 +143,16 @@ export default function DataTable({ data }: DataTableProps) {
   // Statistics filter derived data (does not affect the table below)
   const jurusanOptions = useMemo(() => getJurusanOptions(data), [data]);
   const prodiGroups = useMemo(() => getProdiGroups(data, statsFilter.jurusan), [data, statsFilter.jurusan]);
+  const yearCounts = useMemo(
+    () => countByYear(applyAttributeFilters(enrichedData, statsFilter)),
+    [enrichedData, statsFilter]
+  );
   const statsOptionBase = useMemo(() => applyPeriodAndWilayah(enrichedData, statsFilter), [enrichedData, statsFilter]);
   const jurusanCounts = useMemo(() => countByMultiField(statsOptionBase, 'jurusan'), [statsOptionBase]);
   const prodiCounts = useMemo(() => countByMultiField(statsOptionBase, 'prodi'), [statsOptionBase]);
   const statsData = useMemo(() => applyStatsFilter(enrichedData, statsFilter), [enrichedData, statsFilter]);
   const statsPreviousCount = useMemo(
-    () => applyPreviousStatsFilter(enrichedData, statsFilter).length,
+    () => applyPreviousStatsFilter(enrichedData, statsFilter)?.length,
     [enrichedData, statsFilter]
   );
   const statsTrend = useMemo(() => getTrendSeries(statsData, statsFilter), [statsData, statsFilter]);
@@ -295,6 +299,7 @@ export default function DataTable({ data }: DataTableProps) {
             }}
             jurusanOptions={jurusanOptions}
             prodiGroups={prodiGroups}
+            yearCounts={yearCounts}
             jurusanCounts={jurusanCounts}
             prodiCounts={prodiCounts}
             resultCount={statsData.length}
