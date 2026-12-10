@@ -31,12 +31,13 @@ export default function MitraDetailModal({ mitra, onClose }: MitraDetailModalPro
         </div>
         
         <div className="p-6 space-y-4 max-h-[65vh] overflow-y-auto custom-scrollbar">
-          {mitra.logo && (
+          {mitra.logo && mitra.logo.startsWith('http') && (
             <div className="flex flex-col items-center justify-center mb-4">
               <div className="w-24 h-24 bg-white rounded-2xl flex items-center justify-center border border-slate-200 overflow-hidden shadow-inner p-2">
                 <img 
-                  src={`/${mitra.logo}`} 
+                  src={mitra.logo} 
                   alt={`Logo ${mitra.nama}`} 
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-contain" 
                   onError={(e) => { 
                     e.currentTarget.style.display = 'none'; 

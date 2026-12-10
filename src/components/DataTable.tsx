@@ -25,11 +25,12 @@ import {
 
 interface DataTableProps {
   data: JoinedDokumen[];
+  jurusanProdiMap?: Record<string, string[]>;
 }
 
 
 
-export default function DataTable({ data }: DataTableProps) {
+export default function DataTable({ data, jurusanProdiMap }: DataTableProps) {
   const [globalSearch, setGlobalSearch] = useState('');
   const [visibleCols, setVisibleCols] = useState<Set<string>>(
     new Set(COLUMNS.filter(c => c.defaultVisible).map(c => c.key))
@@ -80,7 +81,7 @@ export default function DataTable({ data }: DataTableProps) {
       if (!res.ok || !json.success) {
         throw new Error(json.error || 'Sinkronisasi gagal');
       }
-      setSyncMessage({ text: 'Data berhasil disinkronkan dari Google Sheets! Memuat ulang...', type: 'success' });
+      setSyncMessage({ text: 'Data berhasil diperbarui dari Firestore! Memuat ulang...', type: 'success' });
       setTimeout(() => {
         window.location.reload();
       }, 1200);
@@ -141,19 +142,19 @@ export default function DataTable({ data }: DataTableProps) {
   }, [data]);
 
   // Statistics filter derived data (does not affect the table below)
-  const jurusanOptions = useMemo(() => getJurusanOptions(data), [data]);
-  const prodiGroups = useMemo(() => getProdiGroups(data, statsFilter.jurusan), [data, statsFilter.jurusan]);
+  const jurusanOptions = useMemo(() => getJurusanOptions(data, jurusanProdiMap), [data, jurusanProdiMap]);
+  const prodiGroups = useMemo(() => getProdiGroups(data, statsFilter.jurusan, jurusanProdiMap), [data, statsFilter.jurusan, jurusanProdiMap]);
   const yearCounts = useMemo(
-    () => countByYear(applyAttributeFilters(enrichedData, statsFilter)),
-    [enrichedData, statsFilter]
+    () => countByYear(applyAttributeFilters(enrichedData, statsFilter, jurusanProdiMap)),
+    [enrichedData, statsFilter, jurusanProdiMap]
   );
   const statsOptionBase = useMemo(() => applyPeriodAndWilayah(enrichedData, statsFilter), [enrichedData, statsFilter]);
   const jurusanCounts = useMemo(() => countByMultiField(statsOptionBase, 'jurusan'), [statsOptionBase]);
   const prodiCounts = useMemo(() => countByMultiField(statsOptionBase, 'prodi'), [statsOptionBase]);
-  const statsData = useMemo(() => applyStatsFilter(enrichedData, statsFilter), [enrichedData, statsFilter]);
+  const statsData = useMemo(() => applyStatsFilter(enrichedData, statsFilter, jurusanProdiMap), [enrichedData, statsFilter, jurusanProdiMap]);
   const statsPreviousCount = useMemo(
-    () => applyPreviousStatsFilter(enrichedData, statsFilter)?.length,
-    [enrichedData, statsFilter]
+    () => applyPreviousStatsFilter(enrichedData, statsFilter, jurusanProdiMap)?.length,
+    [enrichedData, statsFilter, jurusanProdiMap]
   );
   const statsTrend = useMemo(() => getTrendSeries(statsData, statsFilter), [statsData, statsFilter]);
 
@@ -299,6 +300,7 @@ export default function DataTable({ data }: DataTableProps) {
             }}
             jurusanOptions={jurusanOptions}
             prodiGroups={prodiGroups}
+            jurusanProdiMap={jurusanProdiMap}
             yearCounts={yearCounts}
             jurusanCounts={jurusanCounts}
             prodiCounts={prodiCounts}
@@ -372,12 +374,12 @@ export default function DataTable({ data }: DataTableProps) {
                 <span>{showStats ? 'Sembunyikan Statistik' : 'Lihat Statistik Kerja Sama'}</span>
               </button>
 
-              {/* Sync Google Sheets Button */}
+              {/* Sync Firestore Cache Button */}
               <button
                 onClick={handleSync}
                 disabled={isSyncing}
                 className="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 disabled:bg-sky-300 text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-xs shadow-sky-600/20"
-                title="Tarik data terbaru dari Google Sheets"
+                title="Perbarui data terbaru dari Firestore"
               >
                 <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
                 <span>{isSyncing ? 'Menyinkronkan...' : 'Sync Data'}</span>

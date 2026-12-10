@@ -1,11 +1,59 @@
 /**
  * Shared TypeScript declarations for the Kerjasama POLNEP app.
- *
- * Core document types are generated into `src/lib/data.ts` by
- * `sync_data_to_web.py`; they are re-exported here so that components and
- * API routes can import every shared type from a single place.
  */
-export type { JoinedDokumen, MitraInfo } from '@/lib/data';
+
+export interface MitraInfo {
+  nama: string;
+  kategori: string;
+  negara_mitra?: string;
+  logo?: string;
+  penandatangan_mitra?: string;
+  penandatangan_mitra_telepon?: string;
+  penandatangan_mitra_email?: string;
+  pic_mitra?: string;
+  pic_mitra_telepon?: string;
+  pic_mitra_email?: string;
+  email_mitra?: string;
+  telepon_mitra?: string;
+  website_mitra?: string;
+  alamat?: string;
+  profil?: string;
+}
+
+export interface JoinedDokumen {
+  id: string;
+  jenis_dokumen: string;
+  nomor_dokumen: string;
+  link_dokumen?: string;
+  tentang: string;
+  tanggal_penetapan: string;
+  tanggal_mulai: string;
+  tanggal_berakhir: string;
+  tgl_selesai_kegiatan?: string;
+  deskripsi?: string;
+  ref_mou?: string;
+  nama_penandatangan?: string;
+  jabatan_penandatangan?: string;
+  program?: string;
+  sub_kategori?: string;
+  iku?: string;
+  wilayah_kerjasama?: string;
+  judul_dokumen?: string;
+  nama_inisiator?: string;
+  inisiasi?: string;
+  unit_pengaju?: string;
+  pic_unit_pengaju?: string;
+  kampus?: string;
+  jurusan?: string;
+  prodi?: string;
+  rektorat?: string;
+  mitras: MitraInfo[];
+}
+
+export interface CooperationDataset {
+  documents: JoinedDokumen[];
+  jurusanProdiMap: Record<string, string[]>;
+}
 
 /** Period granularity for the statistics filter. */
 export type StatsPeriodMode = 'year' | 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'range';

@@ -18,6 +18,8 @@ interface StatsFilterBarProps {
   jurusanOptions: string[];
   /** Prodi grouped by jurusan (already narrowed to the selected jurusan). */
   prodiGroups: ProdiGroup[];
+  /** Optional dynamic mapping of jurusan -> prodi from Firestore. */
+  jurusanProdiMap?: Record<string, string[]>;
   /** Document counts per year (for active wilayah/unit filters). */
   yearCounts: Record<number, number>;
   /** Document counts per jurusan / prodi (keys upper-cased) in the active period + wilayah. */
@@ -46,6 +48,7 @@ export default function StatsFilterBar({
   onChange,
   jurusanOptions,
   prodiGroups,
+  jurusanProdiMap,
   yearCounts,
   jurusanCounts,
   prodiCounts,
@@ -90,7 +93,7 @@ export default function StatsFilterBar({
     filter.prodi.length === 0;
 
   const setJurusan = (jurusan: string[]) =>
-    update({ jurusan, prodi: pruneProdiSelection(filter.prodi, jurusan) });
+    update({ jurusan, prodi: pruneProdiSelection(filter.prodi, jurusan, jurusanProdiMap) });
 
   const activeChips: { key: string; label: string; tone: 'teal' | 'sky'; clear: () => void }[] = [];
   if (filter.wilayah !== 'all') {

@@ -1,12 +1,12 @@
-import { loadData } from '@/lib/data';
+import { getCooperationDataset } from '@/lib/firestore';
 import DataTable from '@/components/DataTable';
 
-export default function Home() {
-  const data = loadData();
+export default async function Home() {
+  const { documents, jurusanProdiMap } = await getCooperationDataset();
 
   return (
     <main>
-      <DataTable data={data} />
+      <DataTable data={documents} jurusanProdiMap={jurusanProdiMap} />
     </main>
   );
 }
