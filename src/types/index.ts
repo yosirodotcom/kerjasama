@@ -186,6 +186,7 @@ export interface PengajuanSummary {
   wilayah_kerjasama?: string;
   jurusan?: string;
   prodi?: string;
+  link_pengajuan_kerjasama?: string;
   mitras: MitraInfo[];
 }
 

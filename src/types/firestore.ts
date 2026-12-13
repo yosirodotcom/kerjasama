@@ -19,6 +19,7 @@ export interface FsPengajuanKerjasama {
   inisiasi?: NullableString;
   ref_unit_polnep?: NullableString;
   ref_inisiator?: NullableString;
+  link_pengajuan_kerjasama?: NullableString;
 }
 
 export interface FsDokumenKerjasama {
