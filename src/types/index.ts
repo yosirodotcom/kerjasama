@@ -36,6 +36,7 @@ export interface JoinedDokumen {
   ref_mou?: string;
   ref_mou_link?: string;
   ruang_lingkup?: string;
+  ruang_lingkup_list?: string[];
   unit_terafiliasi?: string;
   nama_penandatangan?: string;
   jabatan_penandatangan?: string;

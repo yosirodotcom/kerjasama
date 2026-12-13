@@ -56,7 +56,9 @@ export default function DokumenDetailModal({
   const isMou = jenisNorm === 'MOU';
   const isPks = jenisNorm === 'PKS';
 
-  const ruangLingkupItems = splitMulti(dokumen.ruang_lingkup);
+  const ruangLingkupItems = dokumen.ruang_lingkup_list?.length
+    ? dokumen.ruang_lingkup_list
+    : splitMulti(dokumen.ruang_lingkup);
   const kategoriItems = splitMulti(dokumen.program);
   const unitItems = splitMulti(dokumen.unit_terafiliasi);
 
@@ -231,23 +233,30 @@ export default function DokumenDetailModal({
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                     {isMou ? 'Ruang Lingkup' : 'Kategori Kerja Sama'}
                   </p>
-                  {(() => {
-                    const items = isMou ? ruangLingkupItems : kategoriItems;
-                    return items.length > 0 ? (
-                      <div className="flex flex-wrap gap-1.5">
-                        {items.map((item) => (
-                          <span
-                            key={item}
-                            className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-semibold text-[11px]"
-                          >
-                            {item}
-                          </span>
+                  {isMou ? (
+                    ruangLingkupItems.length > 0 ? (
+                      <ol className="list-decimal list-outside pl-4 space-y-1 text-slate-700 font-medium">
+                        {ruangLingkupItems.map((item, idx) => (
+                          <li key={idx}>{item}</li>
                         ))}
-                      </div>
+                      </ol>
                     ) : (
                       <p className="text-slate-600 font-medium">-</p>
-                    );
-                  })()}
+                    )
+                  ) : kategoriItems.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {kategoriItems.map((item) => (
+                        <span
+                          key={item}
+                          className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-semibold text-[11px]"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-slate-600 font-medium">-</p>
+                  )}
                 </div>
               )}
 

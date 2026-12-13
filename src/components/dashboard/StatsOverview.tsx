@@ -537,7 +537,7 @@ export default function StatsOverview({
 
         {/* Card 3: Top Kategori / Ruang Lingkup Horizontal Bar */}
         <RankedBarCard
-          title={isKegiatan ? 'Top Kategori Kerja Sama' : 'Top Ruang Lingkup Dokumen'}
+          title="Top Kategori Kerja Sama"
           unitNoun="Kategori"
           emptyText="Tidak ada data kategori"
           countSuffix={isKegiatan ? 'KS' : 'Dok'}

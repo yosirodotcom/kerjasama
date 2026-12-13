@@ -274,6 +274,20 @@ export default function MainCooperationTable({
                     ) : '-';
                   }
 
+                  if (c.key === 'ruang_lingkup') {
+                    const rlList =
+                      'ruang_lingkup_list' in row && Array.isArray(row.ruang_lingkup_list)
+                        ? row.ruang_lingkup_list
+                        : [];
+                    content = rlList.length > 0 ? (
+                      <ol className="list-decimal list-outside pl-4 space-y-0.5 text-xs text-slate-700 leading-relaxed">
+                        {rlList.map((item, i) => (
+                          <li key={i}>{item}</li>
+                        ))}
+                      </ol>
+                    ) : '-';
+                  }
+
                   if (c.type === 'currency') {
                     const rawVal = (row as unknown as Record<string, unknown>)[c.key];
                     const num = typeof rawVal === 'number' ? rawVal : Number(rawVal);
