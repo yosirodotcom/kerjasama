@@ -3,9 +3,14 @@
  */
 
 export interface MitraInfo {
+  id?: string;
   nama: string;
   kategori: string;
+  sub_kategori?: string;
   negara_mitra?: string;
+  provinsi_mitra?: string;
+  kabupaten_kota_mitra?: string;
+  kodepos?: string;
   logo?: string;
   penandatangan_mitra?: string;
   penandatangan_mitra_telepon?: string;
@@ -18,6 +23,67 @@ export interface MitraInfo {
   website_mitra?: string;
   alamat?: string;
   profil?: string;
+}
+
+export type MitraStatus = 'Active' | 'Expired' | 'None';
+
+export interface MitraDokumenSummary {
+  id: string;
+  jenis_dokumen: string;
+  nomor_dokumen: string;
+  tentang: string;
+  tanggal_mulai: string;
+  tanggal_berakhir: string;
+  status: string;
+  link_dokumen?: string;
+}
+
+export interface MitraKegiatanSummary {
+  id: string;
+  nama_kegiatan: string;
+  program?: string;
+  tanggal_mulai: string;
+  tanggal_berakhir: string;
+  status: string;
+  units: string[];
+}
+
+export interface JoinedMitra {
+  id: string;
+  nama: string;
+  kategori: string;
+  sub_kategori?: string;
+  profil?: string;
+  alamat?: string;
+  negara_mitra?: string;
+  provinsi_mitra?: string;
+  kabupaten_kota_mitra?: string;
+  lokasi: string;
+  wilayah_kerjasama: string;
+  email_mitra?: string;
+  telepon_mitra?: string;
+  kodepos?: string;
+  website_mitra?: string;
+  logo?: string;
+  status_kerjasama: MitraStatus;
+  jumlah_dokumen: number;
+  jumlah_kegiatan: number;
+  tahun_kerjasama: number[];
+  jurusan: string;
+  documents: MitraDokumenSummary[];
+  activities: MitraKegiatanSummary[];
+}
+
+export interface MitraFilter {
+  wilayah: StatsWilayah;
+  kategori: string[];
+  subKategori: string[];
+  provinsi: string[];
+  kabKota: string[];
+  negara: string[];
+  status: MitraStatus[];
+  years: number[];
+  jurusan: string[];
 }
 
 export interface JoinedDokumen {
@@ -56,7 +122,7 @@ export interface JoinedDokumen {
   mitras: MitraInfo[];
 }
 
-export type DatasetViewMode = 'kegiatan' | 'dokumen';
+export type DatasetViewMode = 'kegiatan' | 'dokumen' | 'mitra';
 
 export interface LinkedDokumenInfo {
   id: string;
@@ -102,19 +168,29 @@ export interface JoinedKegiatan {
   mitras: MitraInfo[];
 }
 
+export type PengajuanModalStatus = 'ON PROCESS' | 'STAGNAN' | 'DISCONTINUED';
+
 export interface PengajuanSummary {
   id: string;
   status_pengajuan: string;
   tanggal_pengajuan: string;
+  sifat_pengajuan?: string;
   jenis_dokumen: string;
+  judul_dokumen?: string;
+  tentang?: string;
+  inisiasi?: string;
+  unit_pengaju?: string;
+  nama_inisiator?: string;
   wilayah_kerjasama?: string;
   jurusan?: string;
   prodi?: string;
+  mitras: MitraInfo[];
 }
 
 export interface CooperationDataset {
   documents: JoinedDokumen[];
   activities: JoinedKegiatan[];
+  mitras: JoinedMitra[];
   pengajuan: PengajuanSummary[];
   jurusanProdiMap: Record<string, string[]>;
 }

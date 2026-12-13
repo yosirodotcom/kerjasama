@@ -1,20 +1,36 @@
 'use client';
 
 import React from 'react';
-import type { DatasetViewMode, JoinedDokumen, JoinedKegiatan, PengajuanSummary } from '@/types';
+import type { DatasetViewMode, JoinedDokumen, JoinedKegiatan, JoinedMitra, PengajuanModalStatus, PengajuanSummary, StatsWilayah } from '@/types';
 import { FileText, ChevronRight, ChevronLeft } from 'lucide-react';
 import { formatDisplayDate, getDaysRemaining } from '@/lib/dateUtils';
 import { splitIku, splitMulti } from '@/lib/statsFilter';
+import { resolveMitraSubKategori } from '@/lib/mitraFilter';
+import MitraMapCard, { type SelectedMitraLocation } from './MitraMapCard';
 
 interface StatsOverviewProps {
   viewMode: DatasetViewMode;
   data: (JoinedDokumen | JoinedKegiatan)[];
+  mitras?: JoinedMitra[];
+  mitraWilayah?: StatsWilayah;
+  activeKategori?: string[];
+  activeMitraKategori?: string[];
+  activeMitraSubKategori?: string[];
+  hasActiveMitraLokasi?: boolean;
   pengajuan?: PengajuanSummary[];
   onFilterProgram?: (program: string) => void;
   onFilterKategori?: (kategori: string) => void;
+  onClearKategori?: () => void;
   onFilterUnit?: (unit: string) => void;
   onFilterIku?: (iku: string) => void;
+  onFilterMitraKategori?: (kategori: string) => void;
+  onClearMitraKategori?: () => void;
+  onFilterMitraSubKategori?: (subKategori: string) => void;
+  onClearMitraSubKategori?: () => void;
+  onFilterMitraLokasi?: (loc: SelectedMitraLocation) => void;
+  onClearMitraLokasi?: () => void;
   onSelectDokumen?: (dok: JoinedDokumen) => void;
+  onSelectPengajuanStatus?: (status: PengajuanModalStatus) => void;
   /** Label of the active filter period, e.g. "Tahun 2026". */
   periodLabel?: string;
   /** Label of the comparison period, e.g. "vs 2025". */
@@ -37,12 +53,26 @@ function buildTrendPaths(series: number[]) {
 export default function StatsOverview({
   viewMode,
   data,
+  mitras = [],
+  mitraWilayah = 'all',
+  activeKategori = [],
+  activeMitraKategori = [],
+  activeMitraSubKategori = [],
+  hasActiveMitraLokasi = false,
   pengajuan = [],
   onFilterProgram,
   onFilterKategori,
+  onClearKategori,
   onFilterUnit,
   onFilterIku,
+  onFilterMitraKategori,
+  onClearMitraKategori,
+  onFilterMitraSubKategori,
+  onClearMitraSubKategori,
+  onFilterMitraLokasi,
+  onClearMitraLokasi,
   onSelectDokumen,
+  onSelectPengajuanStatus,
   periodLabel = 'Semua Periode',
   comparisonLabel = '',
   previousCount,
@@ -232,6 +262,50 @@ export default function StatsOverview({
   const [categoryPage, setCategoryPage] = React.useState(0);
   const [unitPage, setUnitPage] = React.useState(0);
   const [expiringPage, setExpiringPage] = React.useState(0);
+  const [mitraGroupTab, setMitraGroupTab] = React.useState<'kategori' | 'sub_kategori'>('kategori');
+  const [mitraCatPage, setMitraCatPage] = React.useState(0);
+  const [mitraSubCatPage, setMitraSubCatPage] = React.useState(0);
+
+  const mitraStats = React.useMemo(() => {
+    if (viewMode !== 'mitra') {
+      return {
+        rankedCategories: [] as { name: string; count: number }[],
+        rankedSubCategories: [] as { name: string; count: number }[],
+        nasionalCount: 0,
+        internasionalCount: 0,
+      };
+    }
+    const counts: Record<string, { label: string; count: number }> = {};
+    const subCounts: Record<string, { label: string; count: number }> = {};
+    let nasionalCount = 0;
+    let internasionalCount = 0;
+
+    mitras.forEach((m) => {
+      const w = (m.wilayah_kerjasama || '').toUpperCase();
+      if (w === 'NASIONAL') nasionalCount++;
+      else if (w === 'INTERNASIONAL') internasionalCount++;
+
+      const label = (m.kategori || '').trim() || 'Lainnya';
+      const key = label.toUpperCase();
+      if (!counts[key]) counts[key] = { label, count: 0 };
+      counts[key].count++;
+
+      const subLabel = resolveMitraSubKategori(m);
+      const subKey = subLabel.toUpperCase();
+      if (!subCounts[subKey]) subCounts[subKey] = { label: subLabel, count: 0 };
+      subCounts[subKey].count++;
+    });
+
+    const rankedCategories = Object.values(counts)
+      .map((item) => ({ name: item.label, count: item.count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'id'));
+
+    const rankedSubCategories = Object.values(subCounts)
+      .map((item) => ({ name: item.label, count: item.count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'id'));
+
+    return { rankedCategories, rankedSubCategories, nasionalCount, internasionalCount };
+  }, [mitras, viewMode]);
 
   const rankedUnits = React.useMemo(() => {
     if (viewMode !== 'kegiatan') return [];
@@ -265,6 +339,92 @@ export default function StatsOverview({
   }, [data]);
 
   const isKegiatan = viewMode === 'kegiatan';
+
+  if (viewMode === 'mitra') {
+    return (
+      <div className="w-full space-y-4">
+        {mitras.length === 0 && (
+          <div className="flex items-center gap-2 rounded-2xl border border-dashed border-orange-200 bg-orange-50/70 px-4 py-3 text-xs font-medium text-orange-800">
+            <FileText className="h-4 w-4 shrink-0 text-orange-500" />
+            Tidak ada data mitra yang cocok dengan filter saat ini.
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <MitraMapCard
+            mitras={mitras}
+            activeWilayah={mitraWilayah}
+            hasActiveLocationFilter={hasActiveMitraLokasi}
+            onSelectLocation={onFilterMitraLokasi}
+            onClearLocation={onClearMitraLokasi}
+          />
+
+          <RankedBarCard
+            title={mitraGroupTab === 'kategori' ? 'Jumlah Mitra per Kategori' : 'Jumlah Mitra per Sub Kategori'}
+            unitNoun={mitraGroupTab === 'kategori' ? 'Kategori' : 'Sub Kategori'}
+            emptyText={
+              mitraGroupTab === 'kategori'
+                ? 'Tidak ada data kategori mitra'
+                : 'Tidak ada data sub kategori mitra'
+            }
+            countSuffix="Mitra"
+            footerRight={`${mitras.length} Mitra (${mitraStats.nasionalCount} Nas · ${mitraStats.internasionalCount} Int)`}
+            items={mitraGroupTab === 'kategori' ? mitraStats.rankedCategories : mitraStats.rankedSubCategories}
+            page={mitraGroupTab === 'kategori' ? mitraCatPage : mitraSubCatPage}
+            onPageChange={mitraGroupTab === 'kategori' ? setMitraCatPage : setMitraSubCatPage}
+            tone="sky"
+            activeItems={mitraGroupTab === 'kategori' ? activeMitraKategori : activeMitraSubKategori}
+            onClear={mitraGroupTab === 'kategori' ? onClearMitraKategori : onClearMitraSubKategori}
+            onSelect={(name) =>
+              mitraGroupTab === 'kategori'
+                ? onFilterMitraKategori?.(name)
+                : onFilterMitraSubKategori?.(name)
+            }
+            headerSlot={
+              <div
+                role="tablist"
+                aria-label="Pilih pengelompokan mitra"
+                className="mt-2 inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/80 gap-0.5 self-start"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mitraGroupTab === 'kategori'}
+                  onClick={() => setMitraGroupTab('kategori')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    mitraGroupTab === 'kategori'
+                      ? 'bg-sky-600 text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-sky-700'
+                  }`}
+                >
+                  Kategori
+                  {activeMitraKategori.length > 0 && (
+                    <span className="ml-1 opacity-80">({activeMitraKategori.length})</span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mitraGroupTab === 'sub_kategori'}
+                  onClick={() => setMitraGroupTab('sub_kategori')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    mitraGroupTab === 'sub_kategori'
+                      ? 'bg-sky-600 text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-sky-700'
+                  }`}
+                >
+                  Sub Kategori
+                  {activeMitraSubKategori.length > 0 && (
+                    <span className="ml-1 opacity-80">({activeMitraSubKategori.length})</span>
+                  )}
+                </button>
+              </div>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full space-y-4">
@@ -502,13 +662,19 @@ export default function StatsOverview({
             page={categoryPage}
             onPageChange={setCategoryPage}
             tone="sky"
+            activeItems={activeKategori}
+            onClear={onClearKategori}
             onSelect={(name) => {
               if (onFilterKategori) onFilterKategori(name);
               else onFilterProgram?.(name);
             }}
           />
         ) : (
-          <PengajuanStatsCard pengajuan={pengajuan} periodLabel={periodLabel} />
+          <PengajuanStatsCard
+            pengajuan={pengajuan}
+            periodLabel={periodLabel}
+            onSelectStatus={onSelectPengajuanStatus}
+          />
         )}
       </div>
     </div>
@@ -518,9 +684,11 @@ export default function StatsOverview({
 function PengajuanStatsCard({
   pengajuan,
   periodLabel,
+  onSelectStatus,
 }: {
   pengajuan: PengajuanSummary[];
   periodLabel: string;
+  onSelectStatus?: (status: PengajuanModalStatus) => void;
 }) {
   const counts = React.useMemo(() => {
     let onProcess = 0;
@@ -540,9 +708,19 @@ function PengajuanStatsCard({
     const denom = total || 1;
     const successPct = total > 0 ? Math.round((success / denom) * 100) : 0;
 
-    const items = [
+    const items: {
+      label: string;
+      statusKey: PengajuanModalStatus | null;
+      count: number;
+      pct: number;
+      barWidth: number;
+      dotClass: string;
+      badgeClass: string;
+      rowClass: string;
+    }[] = [
       {
         label: 'On Process',
+        statusKey: 'ON PROCESS',
         count: onProcess,
         pct: total > 0 ? Math.round((onProcess / denom) * 100) : 0,
         barWidth: total > 0 ? (onProcess / denom) * 100 : 0,
@@ -552,6 +730,7 @@ function PengajuanStatsCard({
       },
       {
         label: 'Stagnan',
+        statusKey: 'STAGNAN',
         count: stagnan,
         pct: total > 0 ? Math.round((stagnan / denom) * 100) : 0,
         barWidth: total > 0 ? (stagnan / denom) * 100 : 0,
@@ -561,6 +740,7 @@ function PengajuanStatsCard({
       },
       {
         label: 'Discontinued',
+        statusKey: 'DISCONTINUED',
         count: discontinued,
         pct: total > 0 ? Math.round((discontinued / denom) * 100) : 0,
         barWidth: total > 0 ? (discontinued / denom) * 100 : 0,
@@ -570,6 +750,7 @@ function PengajuanStatsCard({
       },
       {
         label: 'Success',
+        statusKey: null,
         count: success,
         pct: successPct,
         barWidth: total > 0 ? (success / denom) * 100 : 0,
@@ -617,25 +798,51 @@ function PengajuanStatsCard({
         </div>
 
         <div className="space-y-1.5">
-          {counts.items.map((item) => (
-            <div
-              key={item.label}
-              className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs ${item.rowClass}`}
-            >
-              <span className="flex items-center gap-2 font-semibold text-slate-700">
-                <span className={`w-2 h-2 rounded-full ${item.dotClass} shrink-0`} />
-                <span>{item.label}</span>
-              </span>
-              <span className="flex items-center gap-1.5 tabular-nums">
-                <span className="font-bold text-slate-900">{item.count}</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full border text-[10px] font-bold ${item.badgeClass}`}
-                >
-                  {item.pct}%
+          {counts.items.map((item) => {
+            const content = (
+              <>
+                <span className="flex items-center gap-2 font-semibold text-slate-700">
+                  <span className={`w-2 h-2 rounded-full ${item.dotClass} shrink-0`} />
+                  <span>{item.label}</span>
                 </span>
-              </span>
-            </div>
-          ))}
+                <span className="flex items-center gap-1.5 tabular-nums">
+                  <span className="font-bold text-slate-900">{item.count}</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full border text-[10px] font-bold ${item.badgeClass}`}
+                  >
+                    {item.pct}%
+                  </span>
+                  {item.statusKey !== null && (
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  )}
+                </span>
+              </>
+            );
+
+            if (item.statusKey !== null) {
+              const targetStatus = item.statusKey;
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => onSelectStatus?.(targetStatus)}
+                  title={`Klik untuk lihat daftar pengajuan ${item.label}`}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer hover:shadow-2xs hover:brightness-[0.98] transition-all ${item.rowClass}`}
+                >
+                  {content}
+                </button>
+              );
+            }
+
+            return (
+              <div
+                key={item.label}
+                className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs ${item.rowClass}`}
+              >
+                {content}
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -657,6 +864,9 @@ function RankedBarCard({
   page,
   onPageChange,
   tone,
+  activeItems = [],
+  onClear,
+  headerSlot,
   onSelect,
 }: {
   title: string;
@@ -668,6 +878,9 @@ function RankedBarCard({
   page: number;
   onPageChange: React.Dispatch<React.SetStateAction<number>>;
   tone: 'sky' | 'teal';
+  activeItems?: string[];
+  onClear?: () => void;
+  headerSlot?: React.ReactNode;
   onSelect: (name: string) => void;
 }) {
   const pageSize = 5;
@@ -675,6 +888,8 @@ function RankedBarCard({
   const safePage = Math.min(page, totalPages - 1);
   const currentItems = items.slice(safePage * pageSize, (safePage + 1) * pageSize);
   const maxCount = items[0]?.count || 1;
+  const activeSet = new Set(activeItems.map((x) => x.trim().toUpperCase()));
+  const hasActiveFilter = activeSet.size > 0;
 
   const fillClasses =
     tone === 'teal'
@@ -724,6 +939,8 @@ function RankedBarCard({
         </div>
       </div>
 
+      {headerSlot}
+
       <div className="my-2 space-y-1.5 flex-1 flex flex-col justify-center">
         {currentItems.length === 0 ? (
           <div className="text-center py-6 text-xs text-slate-400">{emptyText}</div>
@@ -731,12 +948,21 @@ function RankedBarCard({
           currentItems.map((item, idx) => {
             const rank = safePage * pageSize + idx + 1;
             const pct = Math.max(8, Math.round((item.count / maxCount) * 100));
+            const isItemActive = activeSet.has(item.name.trim().toUpperCase());
             return (
               <div
                 key={item.name}
                 onClick={() => onSelect(item.name)}
-                className="group relative w-full h-7 rounded-lg bg-slate-100/80 overflow-hidden border border-slate-200/60 hover:border-sky-300 transition-all cursor-pointer"
-                title={`Klik untuk filter: ${item.name} (${item.count})`}
+                className={`group relative w-full h-7 rounded-lg bg-slate-100/80 overflow-hidden border transition-all cursor-pointer ${
+                  isItemActive
+                    ? 'border-sky-500 ring-1 ring-sky-400/40'
+                    : 'border-slate-200/60 hover:border-sky-300'
+                }`}
+                title={
+                  isItemActive
+                    ? `Klik lagi untuk tampilkan semua (${item.name})`
+                    : `Klik untuk filter: ${item.name} (${item.count})`
+                }
               >
                 <div
                   className={`h-full bg-gradient-to-r border-r-2 transition-all duration-300 ${fillClasses}`}
@@ -768,7 +994,17 @@ function RankedBarCard({
       </div>
 
       <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-        <span className="text-sky-600 font-medium">Klik bar untuk filter tabel</span>
+        {hasActiveFilter && onClear ? (
+          <button
+            type="button"
+            onClick={onClear}
+            className="text-rose-600 hover:text-rose-700 font-semibold inline-flex items-center gap-1 hover:underline cursor-pointer"
+          >
+            <span>✕ Tampilkan Semua</span>
+          </button>
+        ) : (
+          <span className="text-sky-600 font-medium">Klik bar untuk filter tabel</span>
+        )}
         <span className="font-semibold text-slate-600">{footerRight}</span>
       </div>
     </div>

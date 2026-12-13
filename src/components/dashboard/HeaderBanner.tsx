@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { FileText, Handshake } from 'lucide-react';
+import { Building2, FileText, Handshake } from 'lucide-react';
 import type { DatasetViewMode } from '@/types';
 
 interface HeaderBannerProps {
@@ -38,11 +38,11 @@ export default function HeaderBanner({ viewMode, onChangeViewMode }: HeaderBanne
           </div>
         </div>
 
-        {/* Right 2-Button Data Mode Switcher */}
+        {/* Right 3-Button Data Mode Switcher */}
         <div
           role="group"
           aria-label="Pilih acuan data"
-          className="bg-sky-50/80 p-1 rounded-xl border border-sky-200/80 inline-flex items-center gap-1"
+          className="bg-sky-50/80 p-1 rounded-xl border border-sky-200/80 inline-flex items-center gap-1 flex-wrap"
         >
           <button
             type="button"
@@ -70,6 +70,20 @@ export default function HeaderBanner({ viewMode, onChangeViewMode }: HeaderBanne
           >
             <FileText className="w-3.5 h-3.5 shrink-0" />
             <span>Data Dokumen Kerja Sama</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChangeViewMode('mitra')}
+            aria-pressed={viewMode === 'mitra'}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm transition-all cursor-pointer ${
+              viewMode === 'mitra'
+                ? 'bg-sky-600 text-white shadow-xs font-semibold'
+                : 'text-slate-600 hover:text-sky-800 hover:bg-white/70 font-medium'
+            }`}
+          >
+            <Building2 className="w-3.5 h-3.5 shrink-0" />
+            <span>Data Mitra</span>
           </button>
         </div>
       </div>

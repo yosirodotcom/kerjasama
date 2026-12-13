@@ -5,7 +5,7 @@ import {
   ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, 
   ExternalLink, Info, Search, Plus, X, RotateCcw,
 } from 'lucide-react';
-import type { JoinedDokumen, JoinedKegiatan, MitraInfo } from '@/types';
+import type { JoinedDokumen, JoinedKegiatan, JoinedMitra, MitraInfo } from '@/types';
 import { formatDisplayDate } from '@/lib/dateUtils';
 import { getCellValue } from '@/lib/tableUtils';
 import { getStatusStyle } from '@/lib/theme';
@@ -53,7 +53,27 @@ export const KEGIATAN_COLUMNS: Column[] = [
   { key: 'units', label: 'Unit', defaultVisible: false, type: 'text' },
 ];
 
-export type EnrichedRow = (JoinedDokumen | JoinedKegiatan) & {
+export const MITRA_COLUMNS: Column[] = [
+  { key: 'nama', label: 'Nama Mitra', defaultVisible: true, type: 'text' },
+  { key: 'kategori', label: 'Kategori', defaultVisible: true, type: 'category' },
+
+  // Hidden default (13 optional columns)
+  { key: 'sub_kategori', label: 'Sub Kategori', defaultVisible: false, type: 'category' },
+  { key: 'lokasi', label: 'Lokasi', defaultVisible: false, type: 'text' },
+  { key: 'wilayah_kerjasama', label: 'Wilayah', defaultVisible: false, type: 'category' },
+  { key: 'provinsi_mitra', label: 'Provinsi', defaultVisible: false, type: 'category' },
+  { key: 'kabupaten_kota_mitra', label: 'Kabupaten/Kota', defaultVisible: false, type: 'text' },
+  { key: 'negara_mitra', label: 'Negara', defaultVisible: false, type: 'category' },
+  { key: 'status_kerjasama', label: 'Status Kerja Sama', defaultVisible: false, type: 'status' },
+  { key: 'jumlah_dokumen', label: 'Jml Dokumen', defaultVisible: false, type: 'text' },
+  { key: 'jumlah_kegiatan', label: 'Jml Kegiatan', defaultVisible: false, type: 'text' },
+  { key: 'alamat', label: 'Alamat', defaultVisible: false, type: 'text' },
+  { key: 'email_mitra', label: 'Email', defaultVisible: false, type: 'text' },
+  { key: 'telepon_mitra', label: 'Telepon', defaultVisible: false, type: 'text' },
+  { key: 'website_mitra', label: 'Website', defaultVisible: false, type: 'text' },
+];
+
+export type EnrichedRow = (JoinedDokumen | JoinedKegiatan | JoinedMitra) & {
   no: number;
   status: string;
 };
@@ -214,18 +234,20 @@ export default function MainCooperationTable({
                   }
 
                   if (c.key === 'nomor_dokumen') {
-                    content = row.link_dokumen ? (
+                    const linkDok = 'link_dokumen' in row ? row.link_dokumen : '';
+                    const noDok = 'nomor_dokumen' in row ? row.nomor_dokumen : '';
+                    content = linkDok ? (
                       <a 
-                        href={row.link_dokumen} 
+                        href={linkDok} 
                         target="_blank" 
                         rel="noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         className="text-sky-600 font-semibold hover:text-sky-800 underline flex items-center gap-1 w-max"
                       >
-                        {row.nomor_dokumen || 'Buka Dokumen'}
+                        {noDok || 'Buka Dokumen'}
                         <ExternalLink className="w-3 h-3 text-sky-400 inline" />
                       </a>
-                    ) : (row.nomor_dokumen || '-');
+                    ) : (noDok || '-');
                   }
 
                   if (c.key === 'ref_mou') {
@@ -294,7 +316,7 @@ export default function MainCooperationTable({
                     content = Number.isFinite(num) && num > 0 ? IDR_FORMATTER.format(num) : '-';
                   }
 
-                  if (c.key === 'mitra') {
+                  if (c.key === 'mitra' && 'mitras' in row) {
                     content = (
                       <div className="flex flex-wrap gap-1.5 min-w-[220px] max-w-sm whitespace-normal">
                         {row.mitras.map((m, i) => (
@@ -312,6 +334,54 @@ export default function MainCooperationTable({
                           </button>
                         ))}
                       </div>
+                    );
+                  }
+
+                  if (c.key === 'website_mitra') {
+                    const site = 'website_mitra' in row ? row.website_mitra : '';
+                    content = site ? (
+                      <a
+                        href={site.startsWith('http') ? site : `https://${site}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-sky-600 font-semibold hover:text-sky-800 underline inline-flex items-center gap-1 max-w-[220px] truncate"
+                      >
+                        <span className="truncate">{site}</span>
+                        <ExternalLink className="w-3 h-3 text-sky-400 shrink-0" />
+                      </a>
+                    ) : '-';
+                  }
+
+                  if (c.key === 'jumlah_dokumen' || c.key === 'jumlah_kegiatan') {
+                    const rawCount = (row as unknown as Record<string, unknown>)[c.key];
+                    const numCount = typeof rawCount === 'number' ? rawCount : Number(rawCount) || 0;
+                    content = (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200/80 tabular-nums">
+                        {numCount}
+                      </span>
+                    );
+                  }
+
+                  if (c.key === 'status_kerjasama') {
+                    const st = 'status_kerjasama' in row ? row.status_kerjasama : 'None';
+                    const badgeStyle =
+                      st === 'Active'
+                        ? { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500', label: 'Aktif' }
+                        : st === 'Expired'
+                        ? { badge: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500', label: 'Berakhir' }
+                        : { badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400', label: 'Belum Ada' };
+                    content = (
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeStyle.badge}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${badgeStyle.dot}`} />
+                        {badgeStyle.label}
+                      </span>
+                    );
+                  }
+
+                  if (c.key === 'nama') {
+                    content = (
+                      <span className="font-semibold text-slate-800">{'nama' in row ? row.nama : ''}</span>
                     );
                   }
 
@@ -335,6 +405,9 @@ export default function MainCooperationTable({
                     'deskripsi_kegiatan',
                     'sasaran_kegiatan',
                     'indikator_kinerja',
+                    'nama',
+                    'kategori',
+                    'alamat',
                   ].includes(c.key);
                   
                   return (

@@ -6,7 +6,10 @@ import type {
   DatasetViewMode,
   JoinedDokumen,
   JoinedKegiatan,
+  JoinedMitra,
+  MitraFilter,
   MitraInfo,
+  PengajuanModalStatus,
   PengajuanSummary,
   StatsFilter,
   ZipDownloadState,
@@ -19,11 +22,13 @@ import {
 import HeaderBanner from './dashboard/HeaderBanner';
 import StatsOverview from './dashboard/StatsOverview';
 import FilterSidebar from './dashboard/FilterSidebar';
+import MitraFilterSidebar from './dashboard/MitraFilterSidebar';
 import ZipProgressModal from './ui/ZipProgressModal';
 import MitraDetailModal from './tables/MitraDetailModal';
 import KegiatanDetailModal from './tables/KegiatanDetailModal';
 import DokumenDetailModal from './tables/DokumenDetailModal';
-import MainCooperationTable, { DOKUMEN_COLUMNS, KEGIATAN_COLUMNS } from './tables/MainCooperationTable';
+import PengajuanListModal from './tables/PengajuanListModal';
+import MainCooperationTable, { DOKUMEN_COLUMNS, KEGIATAN_COLUMNS, MITRA_COLUMNS, type EnrichedRow } from './tables/MainCooperationTable';
 import { checkStatus, parseDateForSort, formatDisplayDate } from '@/lib/dateUtils';
 import { getCellValue } from '@/lib/tableUtils';
 import { exportToExcel } from '@/lib/exportExcel';
@@ -50,22 +55,41 @@ import {
   getComparisonLabel,
   getTrendSeries,
 } from '@/lib/statsFilter';
+import {
+  applyMitraFilter,
+  countMitraByField,
+  countMitraByJurusan,
+  countMitraByStatus,
+  countMitraByWilayah,
+  countMitraByYear,
+  getDefaultMitraFilter,
+  getMitraJurusanOptions,
+  getMitraKabKotaOptions,
+  getMitraKategoriOptions,
+  getMitraNegaraOptions,
+  getMitraProvinsiOptions,
+  getMitraYearOptions,
+} from '@/lib/mitraFilter';
 
 interface DataTableProps {
   data: JoinedDokumen[];
   activities?: JoinedKegiatan[];
+  mitras?: JoinedMitra[];
   pengajuan?: PengajuanSummary[];
   jurusanProdiMap?: Record<string, string[]>;
 }
 
+const getColumnsForMode = (mode: DatasetViewMode) =>
+  mode === 'kegiatan' ? KEGIATAN_COLUMNS : mode === 'dokumen' ? DOKUMEN_COLUMNS : MITRA_COLUMNS;
+
 const getDefaultVisibleCols = (mode: DatasetViewMode) =>
   new Set(
-    (mode === 'kegiatan' ? KEGIATAN_COLUMNS : DOKUMEN_COLUMNS)
+    getColumnsForMode(mode)
       .filter(c => c.defaultVisible)
       .map(c => c.key)
   );
 
-export default function DataTable({ data, activities = [], pengajuan = [], jurusanProdiMap }: DataTableProps) {
+export default function DataTable({ data, activities = [], mitras = [], pengajuan = [], jurusanProdiMap }: DataTableProps) {
   const [viewMode, setViewMode] = useState<DatasetViewMode>('kegiatan');
   const [globalSearch, setGlobalSearch] = useState('');
   const [visibleCols, setVisibleCols] = useState<Set<string>>(() => getDefaultVisibleCols('kegiatan'));
@@ -76,15 +100,17 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
     direction: 'desc',
   });
   const [colFilters, setColFilters] = useState<Record<string, string>>({});
-  const [selectedMitra, setSelectedMitra] = useState<MitraInfo | null>(null);
+  const [selectedMitra, setSelectedMitra] = useState<MitraInfo | JoinedMitra | null>(null);
   const [selectedKegiatan, setSelectedKegiatan] = useState<(JoinedKegiatan & { status: string }) | null>(null);
   const [selectedDokumen, setSelectedDokumen] = useState<(JoinedDokumen & { status: string }) | null>(null);
+  const [selectedPengajuanStatus, setSelectedPengajuanStatus] = useState<PengajuanModalStatus | null>(null);
 
   // Dashboard & Filter states
   const [showStats, setShowStats] = useState(true);
   const [showDesktopSidebar, setShowDesktopSidebar] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [statsFilter, setStatsFilter] = useState<StatsFilter>(getDefaultStatsFilter);
+  const [mitraFilter, setMitraFilter] = useState<MitraFilter>(getDefaultMitraFilter);
 
   // ZIP Download State
   const [zipState, setZipState] = useState<ZipDownloadState>({
@@ -111,22 +137,26 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
     }));
   };
 
-  const activeColumns = viewMode === 'kegiatan' ? KEGIATAN_COLUMNS : DOKUMEN_COLUMNS;
+  const activeColumns = getColumnsForMode(viewMode);
 
   const handleChangeViewMode = (mode: DatasetViewMode) => {
     if (mode === viewMode) return;
     setViewMode(mode);
     setVisibleCols(getDefaultVisibleCols(mode));
     setSortConfig({
-      key: mode === 'kegiatan' ? 'tanggal_mulai' : 'tanggal_penetapan',
-      direction: 'desc',
+      key: mode === 'kegiatan' ? 'tanggal_mulai' : mode === 'dokumen' ? 'tanggal_penetapan' : 'nama',
+      direction: mode === 'mitra' ? 'asc' : 'desc',
     });
     setGlobalSearch('');
     setColFilters({});
     setStatsFilter(getDefaultStatsFilter());
+    setMitraFilter(getDefaultMitraFilter());
     setCurrentPage(1);
     setMobileFilterOpen(false);
     setSelectedKegiatan(null);
+    setSelectedDokumen(null);
+    setSelectedMitra(null);
+    setSelectedPengajuanStatus(null);
   };
 
   const toggleCol = (key: string) => {
@@ -215,8 +245,71 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
   );
   const statsTrend = useMemo(() => getTrendSeries(statsData, statsFilter), [statsData, statsFilter]);
 
+  // Mitra mode computations
+  const enrichedMitras = useMemo(
+    () => mitras.map((m, idx) => ({ ...m, no: idx + 1, status: m.status_kerjasama })),
+    [mitras]
+  );
+  const mitraKategoriOptions = useMemo(() => getMitraKategoriOptions(mitras), [mitras]);
+  const mitraProvinsiOptions = useMemo(() => getMitraProvinsiOptions(mitras), [mitras]);
+  const mitraKabKotaOptions = useMemo(
+    () => getMitraKabKotaOptions(mitras, mitraFilter.provinsi),
+    [mitras, mitraFilter.provinsi]
+  );
+  const mitraNegaraOptions = useMemo(() => getMitraNegaraOptions(mitras), [mitras]);
+  const mitraYearOptions = useMemo(() => getMitraYearOptions(mitras), [mitras]);
+  const mitraJurusanOptions = useMemo(() => getMitraJurusanOptions(mitras), [mitras]);
+
+  const mitraWilayahCounts = useMemo(
+    () => countMitraByWilayah(mitras, mitraFilter),
+    [mitras, mitraFilter]
+  );
+  const mitraKategoriCounts = useMemo(
+    () => countMitraByField(applyMitraFilter(mitras, { ...mitraFilter, kategori: [] }), 'kategori'),
+    [mitras, mitraFilter]
+  );
+  const mitraProvinsiCounts = useMemo(
+    () => countMitraByField(applyMitraFilter(mitras, { ...mitraFilter, provinsi: [], kabKota: [] }), 'provinsi_mitra'),
+    [mitras, mitraFilter]
+  );
+  const mitraKabKotaCounts = useMemo(
+    () => countMitraByField(applyMitraFilter(mitras, { ...mitraFilter, kabKota: [] }), 'kabupaten_kota_mitra'),
+    [mitras, mitraFilter]
+  );
+  const mitraNegaraCounts = useMemo(
+    () => countMitraByField(applyMitraFilter(mitras, { ...mitraFilter, negara: [] }), 'negara_mitra'),
+    [mitras, mitraFilter]
+  );
+  const mitraStatusCounts = useMemo(
+    () => countMitraByStatus(applyMitraFilter(mitras, { ...mitraFilter, status: [] })),
+    [mitras, mitraFilter]
+  );
+  const mitraYearCounts = useMemo(
+    () => countMitraByYear(applyMitraFilter(mitras, { ...mitraFilter, years: [] })),
+    [mitras, mitraFilter]
+  );
+  const mitraJurusanCounts = useMemo(
+    () => countMitraByJurusan(applyMitraFilter(mitras, { ...mitraFilter, jurusan: [] })),
+    [mitras, mitraFilter]
+  );
+
+  const filteredMitraStats = useMemo(
+    () => applyMitraFilter(enrichedMitras, mitraFilter) as (JoinedMitra & { no: number; status: string })[],
+    [enrichedMitras, mitraFilter]
+  );
+
+  const tableBaseData: EnrichedRow[] = useMemo(
+    () => (viewMode === 'mitra' ? filteredMitraStats : statsData),
+    [viewMode, filteredMitraStats, statsData]
+  );
+
   const handleSidebarFilterChange = (nextFilter: StatsFilter) => {
     setStatsFilter(nextFilter);
+    setCurrentPage(1);
+  };
+
+  const handleMitraSidebarFilterChange = (nextFilter: MitraFilter) => {
+    setMitraFilter(nextFilter);
     setCurrentPage(1);
   };
 
@@ -224,21 +317,25 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
     setGlobalSearch('');
     setColFilters({});
     setStatsFilter(getDefaultStatsFilter());
+    setMitraFilter(getDefaultMitraFilter());
     setCurrentPage(1);
   };
 
   const filteredData = useMemo(() => {
-    const result = statsData.filter(d => {
+    const result = tableBaseData.filter(d => {
       const matchGlobal =
         !globalSearch ||
-        Object.values(d).some(val => String(val).toLowerCase().includes(globalSearch.toLowerCase())) ||
-        d.mitras.some(m => m.nama.toLowerCase().includes(globalSearch.toLowerCase()));
+        Object.values(d).some(val => {
+          if (typeof val === 'object' && val !== null) return false;
+          return String(val).toLowerCase().includes(globalSearch.toLowerCase());
+        }) ||
+        ('mitras' in d && Array.isArray(d.mitras) && d.mitras.some(m => m.nama.toLowerCase().includes(globalSearch.toLowerCase())));
 
       if (!matchGlobal) return false;
 
       for (const [key, value] of Object.entries(colFilters)) {
         if (!value) continue;
-        if (key === 'mitra') {
+        if (key === 'mitra' && 'mitras' in d) {
           const matchMitra = d.mitras.some(m => m.nama.toLowerCase().includes(value.toLowerCase()));
           if (!matchMitra) return false;
         } else if (key === 'units') {
@@ -286,8 +383,8 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
       let valB: string | number = getCellValue(b, key);
 
       if (key === 'mitra') {
-        valA = a.mitras.map(m => m.nama).join(', ');
-        valB = b.mitras.map(m => m.nama).join(', ');
+        valA = 'mitras' in a ? a.mitras.map(m => m.nama).join(', ') : '';
+        valB = 'mitras' in b ? b.mitras.map(m => m.nama).join(', ') : '';
       } else if (key === 'units') {
         valA = 'units' in a ? a.units.join(', ') : '';
         valB = 'units' in b ? b.units.join(', ') : '';
@@ -296,7 +393,7 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
       if (['tanggal_penetapan', 'tanggal_mulai', 'tanggal_berakhir'].includes(key)) {
         valA = parseDateForSort(valA);
         valB = parseDateForSort(valB);
-      } else if (['no', 'nilai_kontrak', 'alokasi_anggaran', 'income_generate'].includes(key)) {
+      } else if (['no', 'nilai_kontrak', 'alokasi_anggaran', 'income_generate', 'jumlah_dokumen', 'jumlah_kegiatan'].includes(key)) {
         valA = Number((a as unknown as Record<string, unknown>)[key]) || 0;
         valB = Number((b as unknown as Record<string, unknown>)[key]) || 0;
       } else {
@@ -310,7 +407,7 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
     });
 
     return result;
-  }, [statsData, globalSearch, colFilters, sortConfig]);
+  }, [tableBaseData, globalSearch, colFilters, sortConfig]);
 
   const totalPages = Math.ceil(filteredData.length / itemsPerPage) || 1;
   const paginatedData = useMemo(() => {
@@ -323,7 +420,10 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
   }
 
   const handleDownloadAllZip = async () => {
-    const itemsToDownload = filteredData.filter(d => Boolean(d.link_dokumen && d.link_dokumen.trim()));
+    const itemsToDownload = filteredData.filter(
+      (d): d is (JoinedDokumen | JoinedKegiatan) & { no: number; status: string } =>
+        'link_dokumen' in d && Boolean(d.link_dokumen && d.link_dokumen.trim())
+    );
     if (itemsToDownload.length === 0) {
       alert('Tidak ada dokumen dengan tautan file pada hasil filter saat ini.');
       return;
@@ -351,18 +451,31 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
     exportToExcel(
       filteredData,
       activeColumns.filter(col => visibleCols.has(col.key) && col.key !== 'id'),
-      viewMode === 'kegiatan' ? 'data_kerja_sama' : 'data_dokumen_kerja_sama'
+      viewMode === 'kegiatan'
+        ? 'data_kerja_sama'
+        : viewMode === 'dokumen'
+        ? 'data_dokumen_kerja_sama'
+        : 'data_mitra'
     );
 
   const hasTableFilters = Boolean(globalSearch || Object.values(colFilters).some(Boolean));
 
   const activeSidebarBadgeCount =
-    (statsFilter.wilayah !== 'all' ? 1 : 0) +
-    (viewMode === 'dokumen' ? statsFilter.jenisDokumen.length : 0) +
-    (viewMode === 'kegiatan' ? statsFilter.kategori.length + statsFilter.iku.length : 0) +
-    statsFilter.status.length +
-    statsFilter.jurusan.length +
-    statsFilter.prodi.length;
+    viewMode === 'mitra'
+      ? (mitraFilter.wilayah !== 'all' ? 1 : 0) +
+        mitraFilter.kategori.length +
+        mitraFilter.subKategori.length +
+        mitraFilter.provinsi.length +
+        mitraFilter.kabKota.length +
+        mitraFilter.negara.length +
+        mitraFilter.status.length +
+        mitraFilter.jurusan.length
+      : (statsFilter.wilayah !== 'all' ? 1 : 0) +
+        (viewMode === 'dokumen' ? statsFilter.jenisDokumen.length : 0) +
+        (viewMode === 'kegiatan' ? statsFilter.kategori.length + statsFilter.iku.length : 0) +
+        statsFilter.status.length +
+        statsFilter.jurusan.length +
+        statsFilter.prodi.length;
 
   const sidebarProps = {
     viewMode,
@@ -386,7 +499,30 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
     onResetAll: handleResetFilters,
   };
 
+  const mitraSidebarProps = {
+    filter: mitraFilter,
+    onChange: handleMitraSidebarFilterChange,
+    allMitras: mitras,
+    kategoriOptions: mitraKategoriOptions,
+    provinsiOptions: mitraProvinsiOptions,
+    kabKotaOptions: mitraKabKotaOptions,
+    negaraOptions: mitraNegaraOptions,
+    yearOptions: mitraYearOptions,
+    jurusanOptions: mitraJurusanOptions,
+    wilayahCounts: mitraWilayahCounts,
+    kategoriCounts: mitraKategoriCounts,
+    provinsiCounts: mitraProvinsiCounts,
+    kabKotaCounts: mitraKabKotaCounts,
+    negaraCounts: mitraNegaraCounts,
+    statusCounts: mitraStatusCounts,
+    yearCounts: mitraYearCounts,
+    jurusanCounts: mitraJurusanCounts,
+    resultCount: filteredMitraStats.length,
+    onResetAll: handleResetFilters,
+  };
+
   const isKegiatan = viewMode === 'kegiatan';
+  const isMitra = viewMode === 'mitra';
 
   return (
     <div className="w-full min-h-screen flex flex-col bg-[#F4F9FD] text-slate-800 font-sans selection:bg-sky-500/20">
@@ -413,7 +549,11 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
                   className="overflow-hidden shrink-0 self-start"
                 >
                   <div className="w-[276px] max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
-                    <FilterSidebar {...sidebarProps} />
+                    {isMitra ? (
+                      <MitraFilterSidebar {...mitraSidebarProps} />
+                    ) : (
+                      <FilterSidebar {...sidebarProps} />
+                    )}
                   </div>
                 </motion.div>
               )}
@@ -463,6 +603,16 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
                     <StatsOverview
                       viewMode={viewMode}
                       data={statsData}
+                      mitras={filteredMitraStats}
+                      mitraWilayah={mitraFilter.wilayah}
+                      activeKategori={statsFilter.kategori}
+                      activeMitraKategori={mitraFilter.kategori}
+                      activeMitraSubKategori={mitraFilter.subKategori}
+                      hasActiveMitraLokasi={
+                        mitraFilter.kabKota.length > 0 ||
+                        mitraFilter.provinsi.length > 0 ||
+                        mitraFilter.negara.length > 0
+                      }
                       pengajuan={filteredPengajuan}
                       periodLabel={getPeriodLabel(statsFilter)}
                       comparisonLabel={getComparisonLabel(statsFilter)}
@@ -471,8 +621,18 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
                       onSelectDokumen={dok =>
                         setSelectedDokumen({ ...dok, status: checkStatus(dok.tanggal_berakhir) })
                       }
+                      onSelectPengajuanStatus={setSelectedPengajuanStatus}
                       onFilterKategori={kategori => {
-                        setStatsFilter(prev => ({ ...prev, kategori: [kategori] }));
+                        setStatsFilter(prev => {
+                          const isSameSingle =
+                            prev.kategori.length === 1 &&
+                            prev.kategori[0].toUpperCase() === kategori.toUpperCase();
+                          return { ...prev, kategori: isSameSingle ? [] : [kategori] };
+                        });
+                        setCurrentPage(1);
+                      }}
+                      onClearKategori={() => {
+                        setStatsFilter(prev => ({ ...prev, kategori: [] }));
                         setCurrentPage(1);
                       }}
                       onFilterUnit={unit => {
@@ -485,6 +645,56 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
                       }}
                       onFilterProgram={program => {
                         setColFilters(prev => ({ ...prev, program }));
+                        setCurrentPage(1);
+                      }}
+                      onFilterMitraKategori={kategori => {
+                        setMitraFilter(prev => {
+                          const isSameSingle =
+                            prev.kategori.length === 1 &&
+                            prev.kategori[0].toUpperCase() === kategori.toUpperCase();
+                          return { ...prev, kategori: isSameSingle ? [] : [kategori] };
+                        });
+                        setCurrentPage(1);
+                      }}
+                      onClearMitraKategori={() => {
+                        setMitraFilter(prev => ({ ...prev, kategori: [] }));
+                        setCurrentPage(1);
+                      }}
+                      onFilterMitraSubKategori={subKategori => {
+                        setMitraFilter(prev => {
+                          const isSameSingle =
+                            prev.subKategori.length === 1 &&
+                            prev.subKategori[0].toUpperCase() === subKategori.toUpperCase();
+                          return { ...prev, subKategori: isSameSingle ? [] : [subKategori] };
+                        });
+                        setCurrentPage(1);
+                      }}
+                      onClearMitraSubKategori={() => {
+                        setMitraFilter(prev => ({ ...prev, subKategori: [] }));
+                        setCurrentPage(1);
+                      }}
+                      onFilterMitraLokasi={loc => {
+                        setMitraFilter(prev => {
+                          const currentList = prev[loc.filterType];
+                          const isSameSingle =
+                            currentList.length === 1 &&
+                            currentList[0].toUpperCase() === loc.filterValue.toUpperCase();
+                          if (isSameSingle) {
+                            return { ...prev, [loc.filterType]: [] };
+                          }
+                          return {
+                            ...prev,
+                            ...(loc.filterType === 'kabKota'
+                              ? { kabKota: [loc.filterValue], negara: [] }
+                              : loc.filterType === 'provinsi'
+                              ? { provinsi: [loc.filterValue], kabKota: [], negara: [] }
+                              : { negara: [loc.filterValue], provinsi: [], kabKota: [] }),
+                          };
+                        });
+                        setCurrentPage(1);
+                      }}
+                      onClearMitraLokasi={() => {
+                        setMitraFilter(prev => ({ ...prev, provinsi: [], kabKota: [], negara: [] }));
                         setCurrentPage(1);
                       }}
                     />
@@ -543,6 +753,8 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
                     placeholder={
                       isKegiatan
                         ? 'Cari kegiatan kerja sama, ruang lingkup, mitra, IKU, atau unit...'
+                        : isMitra
+                        ? 'Cari nama mitra, kategori, lokasi, alamat, atau kontak...'
                         : 'Cari dokumen kerja sama, nomor dokumen, tentang, atau mitra...'
                     }
                     className="w-full pl-10 pr-9 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all bg-slate-50/60 focus:bg-white text-slate-800 placeholder-slate-400 font-medium"
@@ -563,7 +775,7 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
 
                 {/* Result Count Badge */}
                 <span className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200/80 text-xs font-bold text-sky-800 shrink-0">
-                  {filteredData.length} {isKegiatan ? 'Kegiatan' : 'Dokumen'}
+                  {filteredData.length} {isKegiatan ? 'Kegiatan' : isMitra ? 'Mitra' : 'Dokumen'}
                 </span>
               </div>
 
@@ -622,7 +834,7 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
               onSort={handleSort}
               colFilters={colFilters}
               onColFilterChange={(key, value) => setColFilters(prev => ({ ...prev, [key]: value }))}
-              enrichedData={statsData}
+              enrichedData={tableBaseData}
               paginatedData={paginatedData}
               totalFilteredCount={filteredData.length}
               currentPage={currentPage}
@@ -640,6 +852,8 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
               onRowClick={
                 isKegiatan
                   ? (row) => setSelectedKegiatan(row as JoinedKegiatan & { status: string })
+                  : isMitra
+                  ? (row) => setSelectedMitra(row as JoinedMitra)
                   : (row) => setSelectedDokumen(row as JoinedDokumen & { status: string })
               }
               footerActions={
@@ -652,21 +866,25 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
                     <Download className="w-3.5 h-3.5" />
                     <span>Excel</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadAllZip}
-                    disabled={zipState.isOpen && zipState.stage !== 'completed' && zipState.stage !== 'error'}
-                    className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all shadow-xs shadow-orange-500/20 cursor-pointer"
-                    title="Unduh seluruh file dokumen terkait hasil filter saat ini dalam format ZIP"
-                  >
-                    <FolderDown className="w-3.5 h-3.5" />
-                    <span>ZIP Dokumen</span>
-                  </button>
+                  {!isMitra && (
+                    <button
+                      type="button"
+                      onClick={handleDownloadAllZip}
+                      disabled={zipState.isOpen && zipState.stage !== 'completed' && zipState.stage !== 'error'}
+                      className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all shadow-xs shadow-orange-500/20 cursor-pointer"
+                      title="Unduh seluruh file dokumen terkait hasil filter saat ini dalam format ZIP"
+                    >
+                      <FolderDown className="w-3.5 h-3.5" />
+                      <span>ZIP Dokumen</span>
+                    </button>
+                  )}
                 </>
               }
               emptyMessage={
                 isKegiatan
                   ? 'Tidak ada data kerja sama yang sesuai dengan filter.'
+                  : isMitra
+                  ? 'Tidak ada data mitra yang sesuai dengan filter.'
                   : 'Tidak ada dokumen yang sesuai dengan filter.'
               }
             />
@@ -682,10 +900,17 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
             onClick={() => setMobileFilterOpen(false)}
           />
           <div className="relative z-10 w-80 max-w-[85vw] h-full bg-[#F4F9FD] p-3 overflow-y-auto shadow-2xl">
-            <FilterSidebar
-              {...sidebarProps}
-              onClose={() => setMobileFilterOpen(false)}
-            />
+            {isMitra ? (
+              <MitraFilterSidebar
+                {...mitraSidebarProps}
+                onClose={() => setMobileFilterOpen(false)}
+              />
+            ) : (
+              <FilterSidebar
+                {...sidebarProps}
+                onClose={() => setMobileFilterOpen(false)}
+              />
+            )}
           </div>
         </div>
       )}
@@ -706,9 +931,21 @@ export default function DataTable({ data, activities = [], pengajuan = [], jurus
         onSelectDokumen={(dok) => setSelectedDokumen(dok)}
       />
 
+      {/* MODAL 1C: Daftar Pengajuan Modal (On Process / Stagnan / Discontinued) */}
+      <PengajuanListModal
+        status={selectedPengajuanStatus}
+        items={filteredPengajuan}
+        periodLabel={getPeriodLabel(statsFilter)}
+        onClose={() => setSelectedPengajuanStatus(null)}
+        onSelectMitra={(m) => setSelectedMitra(m)}
+      />
+
       {/* MODAL 2: Mitra Detail Modal (stacked above Kegiatan/Dokumen modal if opened from it) */}
       <MitraDetailModal
         mitra={selectedMitra}
+        allMitras={mitras}
+        allDocuments={data}
+        allActivities={activities}
         onClose={() => setSelectedMitra(null)}
       />
 
