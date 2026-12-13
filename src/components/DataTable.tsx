@@ -7,6 +7,7 @@ import type {
   JoinedDokumen,
   JoinedKegiatan,
   MitraInfo,
+  PengajuanSummary,
   StatsFilter,
   ZipDownloadState,
 } from '@/types';
@@ -31,6 +32,7 @@ import {
   getDefaultStatsFilter,
   applyStatsFilter,
   applyPreviousStatsFilter,
+  filterPengajuan,
   getJurusanOptions,
   getProdiGroups,
   getJenisDokumenOptions,
@@ -52,6 +54,7 @@ import {
 interface DataTableProps {
   data: JoinedDokumen[];
   activities?: JoinedKegiatan[];
+  pengajuan?: PengajuanSummary[];
   jurusanProdiMap?: Record<string, string[]>;
 }
 
@@ -62,7 +65,7 @@ const getDefaultVisibleCols = (mode: DatasetViewMode) =>
       .map(c => c.key)
   );
 
-export default function DataTable({ data, activities = [], jurusanProdiMap }: DataTableProps) {
+export default function DataTable({ data, activities = [], pengajuan = [], jurusanProdiMap }: DataTableProps) {
   const [viewMode, setViewMode] = useState<DatasetViewMode>('kegiatan');
   const [globalSearch, setGlobalSearch] = useState('');
   const [visibleCols, setVisibleCols] = useState<Set<string>>(() => getDefaultVisibleCols('kegiatan'));
@@ -201,6 +204,10 @@ export default function DataTable({ data, activities = [], jurusanProdiMap }: Da
   const statsData = useMemo(
     () => applyStatsFilter(enrichedData, statsFilter, jurusanProdiMap),
     [enrichedData, statsFilter, jurusanProdiMap]
+  );
+  const filteredPengajuan = useMemo(
+    () => filterPengajuan(pengajuan, statsFilter, jurusanProdiMap),
+    [pengajuan, statsFilter, jurusanProdiMap]
   );
   const statsPreviousCount = useMemo(
     () => applyPreviousStatsFilter(enrichedData, statsFilter, jurusanProdiMap)?.length,
@@ -456,19 +463,14 @@ export default function DataTable({ data, activities = [], jurusanProdiMap }: Da
                     <StatsOverview
                       viewMode={viewMode}
                       data={statsData}
+                      pengajuan={filteredPengajuan}
                       periodLabel={getPeriodLabel(statsFilter)}
                       comparisonLabel={getComparisonLabel(statsFilter)}
                       previousCount={statsPreviousCount}
                       trend={statsTrend}
-                      onFilterStatus={status => {
-                        setStatsFilter(prev => ({ ...prev, status: [status] }));
-                        setColFilters(prev => {
-                          const next = { ...prev };
-                          delete next.status;
-                          return next;
-                        });
-                        setCurrentPage(1);
-                      }}
+                      onSelectDokumen={dok =>
+                        setSelectedDokumen({ ...dok, status: checkStatus(dok.tanggal_berakhir) })
+                      }
                       onFilterKategori={kategori => {
                         setStatsFilter(prev => ({ ...prev, kategori: [kategori] }));
                         setCurrentPage(1);

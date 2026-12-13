@@ -102,9 +102,20 @@ export interface JoinedKegiatan {
   mitras: MitraInfo[];
 }
 
+export interface PengajuanSummary {
+  id: string;
+  status_pengajuan: string;
+  tanggal_pengajuan: string;
+  jenis_dokumen: string;
+  wilayah_kerjasama?: string;
+  jurusan?: string;
+  prodi?: string;
+}
+
 export interface CooperationDataset {
   documents: JoinedDokumen[];
   activities: JoinedKegiatan[];
+  pengajuan: PengajuanSummary[];
   jurusanProdiMap: Record<string, string[]>;
 }
 

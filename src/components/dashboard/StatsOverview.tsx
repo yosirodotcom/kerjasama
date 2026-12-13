@@ -1,19 +1,20 @@
 'use client';
 
 import React from 'react';
-import type { DatasetViewMode, JoinedDokumen, JoinedKegiatan } from '@/types';
+import type { DatasetViewMode, JoinedDokumen, JoinedKegiatan, PengajuanSummary } from '@/types';
 import { FileText, ChevronRight, ChevronLeft } from 'lucide-react';
-import { checkStatus } from '@/lib/dateUtils';
+import { formatDisplayDate, getDaysRemaining } from '@/lib/dateUtils';
 import { splitIku, splitMulti } from '@/lib/statsFilter';
 
 interface StatsOverviewProps {
   viewMode: DatasetViewMode;
   data: (JoinedDokumen | JoinedKegiatan)[];
-  onFilterStatus?: (status: 'Active' | 'Expired') => void;
+  pengajuan?: PengajuanSummary[];
   onFilterProgram?: (program: string) => void;
   onFilterKategori?: (kategori: string) => void;
   onFilterUnit?: (unit: string) => void;
   onFilterIku?: (iku: string) => void;
+  onSelectDokumen?: (dok: JoinedDokumen) => void;
   /** Label of the active filter period, e.g. "Tahun 2026". */
   periodLabel?: string;
   /** Label of the comparison period, e.g. "vs 2025". */
@@ -36,38 +37,40 @@ function buildTrendPaths(series: number[]) {
 export default function StatsOverview({
   viewMode,
   data,
-  onFilterStatus,
+  pengajuan = [],
   onFilterProgram,
   onFilterKategori,
   onFilterUnit,
   onFilterIku,
+  onSelectDokumen,
   periodLabel = 'Semua Periode',
   comparisonLabel = '',
   previousCount,
   trend = [],
 }: StatsOverviewProps) {
-  const statusCounts = React.useMemo(() => {
-    const total = data.length || 1;
-    let active = 0;
-    let expired = 0;
-    let unknown = 0;
-
-    data.forEach((d) => {
-      const s = checkStatus(d.tanggal_berakhir);
-      if (s === 'Active') active++;
-      else if (s === 'Expired') expired++;
-      else unknown++;
-    });
-
-    return {
-      total,
-      active,
-      expired,
-      unknown,
-      activePct: Math.round((active / total) * 100),
-      expiredPct: Math.round((expired / total) * 100),
-    };
-  }, [data]);
+  const expiringDocuments = React.useMemo(() => {
+    if (viewMode !== 'dokumen') return [];
+    return (data as JoinedDokumen[])
+      .map((doc) => {
+        const daysRemaining = getDaysRemaining(doc.tanggal_berakhir);
+        if (daysRemaining === null || daysRemaining < 0) return null;
+        const mitraName =
+          doc.mitras
+            .map((m) => m.nama)
+            .filter(Boolean)
+            .join(', ') || '-';
+        return { doc, mitraName, daysRemaining };
+      })
+      .filter(
+        (item): item is { doc: JoinedDokumen; mitraName: string; daysRemaining: number } =>
+          item !== null
+      )
+      .sort(
+        (a, b) =>
+          a.daysRemaining - b.daysRemaining ||
+          a.mitraName.localeCompare(b.mitraName, 'id')
+      );
+  }, [data, viewMode]);
 
   // Mode 'dokumen': breakdown jenis dokumen & tindak lanjut MoU
   const detailedDocCounts = React.useMemo(() => {
@@ -228,6 +231,7 @@ export default function StatsOverview({
   // Ranking Kategori / Ruang Lingkup (Top 5 per halaman)
   const [categoryPage, setCategoryPage] = React.useState(0);
   const [unitPage, setUnitPage] = React.useState(0);
+  const [expiringPage, setExpiringPage] = React.useState(0);
 
   const rankedUnits = React.useMemo(() => {
     if (viewMode !== 'kegiatan') return [];
@@ -261,7 +265,6 @@ export default function StatsOverview({
   }, [data]);
 
   const isKegiatan = viewMode === 'kegiatan';
-  const expiredLabel = isKegiatan ? 'Selesai' : 'Kedaluwarsa';
 
   return (
     <div className="w-full space-y-4">
@@ -464,7 +467,7 @@ export default function StatsOverview({
           </div>
         </div>
 
-        {/* Card 2: Top Unit (kegiatan) or Rasio Aktif (dokumen) */}
+        {/* Card 2: Top Unit (kegiatan) or Dokumen Akan Berakhir (dokumen) */}
         {isKegiatan ? (
           <RankedBarCard
             title="Top Unit Kerja Sama"
@@ -479,78 +482,166 @@ export default function StatsOverview({
             onSelect={(name) => onFilterUnit?.(name)}
           />
         ) : (
-          <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-4 sm:p-5 flex flex-col items-center justify-between text-center">
-            <span className="text-xs font-bold text-sky-800 uppercase tracking-wider self-start">
-              Rasio Dokumen Aktif
-            </span>
-
-            {/* Donut Gauge Ring */}
-            <div className="relative w-28 h-28 my-2 flex items-center justify-center">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="15.5"
-                  fill="none"
-                  stroke="#E0F2FE"
-                  strokeWidth="3.5"
-                />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="15.5"
-                  fill="none"
-                  stroke="#0284C7"
-                  strokeWidth="3.5"
-                  strokeDasharray={`${statusCounts.activePct}, 100`}
-                  strokeLinecap="round"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-black text-slate-800">
-                  {statusCounts.activePct}%
-                </span>
-                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-tight">
-                  Status Aktif
-                </span>
-              </div>
-            </div>
-
-            <div className="w-full pt-2 border-t border-slate-100 text-[11px] flex justify-between text-slate-500">
-              <span
-                onClick={() => onFilterStatus?.('Active')}
-                className="font-medium text-slate-700 cursor-pointer hover:text-sky-700 transition-colors"
-                title="Klik untuk filter status aktif"
-              >
-                <span className="font-bold text-sky-700">{statusCounts.active}</span> Dokumen Aktif
-              </span>
-              <span
-                onClick={() => onFilterStatus?.('Expired')}
-                className="text-slate-500 font-medium cursor-pointer hover:text-rose-700 transition-colors"
-                title={`Klik untuk filter status ${expiredLabel.toLowerCase()}`}
-              >
-                <span className="font-semibold text-rose-600">{statusCounts.expired}</span> {expiredLabel}
-              </span>
-            </div>
-          </div>
+          <ExpiringDocumentsCard
+            items={expiringDocuments}
+            page={expiringPage}
+            onPageChange={setExpiringPage}
+            onSelect={onSelectDokumen}
+          />
         )}
 
-        {/* Card 3: Top Kategori / Ruang Lingkup Horizontal Bar */}
-        <RankedBarCard
-          title="Top Kategori Kerja Sama"
-          unitNoun="Kategori"
-          emptyText="Tidak ada data kategori"
-          countSuffix={isKegiatan ? 'KS' : 'Dok'}
-          footerRight={`${data.length} ${isKegiatan ? 'Kegiatan' : 'Dokumen'}`}
-          items={rankedCategories}
-          page={categoryPage}
-          onPageChange={setCategoryPage}
-          tone="sky"
-          onSelect={(name) => {
-            if (isKegiatan && onFilterKategori) onFilterKategori(name);
-            else onFilterProgram?.(name);
-          }}
-        />
+        {/* Card 3: Top Kategori (kegiatan) or Statistik Pengajuan (dokumen) */}
+        {isKegiatan ? (
+          <RankedBarCard
+            title="Top Kategori Kerja Sama"
+            unitNoun="Kategori"
+            emptyText="Tidak ada data kategori"
+            countSuffix="KS"
+            footerRight={`${data.length} Kegiatan`}
+            items={rankedCategories}
+            page={categoryPage}
+            onPageChange={setCategoryPage}
+            tone="sky"
+            onSelect={(name) => {
+              if (onFilterKategori) onFilterKategori(name);
+              else onFilterProgram?.(name);
+            }}
+          />
+        ) : (
+          <PengajuanStatsCard pengajuan={pengajuan} periodLabel={periodLabel} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PengajuanStatsCard({
+  pengajuan,
+  periodLabel,
+}: {
+  pengajuan: PengajuanSummary[];
+  periodLabel: string;
+}) {
+  const counts = React.useMemo(() => {
+    let onProcess = 0;
+    let stagnan = 0;
+    let discontinued = 0;
+    let success = 0;
+
+    pengajuan.forEach((p) => {
+      const s = (p.status_pengajuan || '').trim().toUpperCase();
+      if (s === 'ON PROCESS') onProcess++;
+      else if (s === 'STAGNAN') stagnan++;
+      else if (s === 'DISCONTINUED') discontinued++;
+      else if (s === 'FINISHED' || s === 'SUCCESS') success++;
+    });
+
+    const total = onProcess + stagnan + discontinued + success;
+    const denom = total || 1;
+    const successPct = total > 0 ? Math.round((success / denom) * 100) : 0;
+
+    const items = [
+      {
+        label: 'On Process',
+        count: onProcess,
+        pct: total > 0 ? Math.round((onProcess / denom) * 100) : 0,
+        barWidth: total > 0 ? (onProcess / denom) * 100 : 0,
+        dotClass: 'bg-sky-500',
+        badgeClass: 'bg-sky-50 text-sky-700 border-sky-200/80',
+        rowClass: 'bg-sky-50/50 border-sky-100',
+      },
+      {
+        label: 'Stagnan',
+        count: stagnan,
+        pct: total > 0 ? Math.round((stagnan / denom) * 100) : 0,
+        barWidth: total > 0 ? (stagnan / denom) * 100 : 0,
+        dotClass: 'bg-amber-500',
+        badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/80',
+        rowClass: 'bg-amber-50/50 border-amber-100',
+      },
+      {
+        label: 'Discontinued',
+        count: discontinued,
+        pct: total > 0 ? Math.round((discontinued / denom) * 100) : 0,
+        barWidth: total > 0 ? (discontinued / denom) * 100 : 0,
+        dotClass: 'bg-rose-500',
+        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200/80',
+        rowClass: 'bg-rose-50/50 border-rose-100',
+      },
+      {
+        label: 'Success',
+        count: success,
+        pct: successPct,
+        barWidth: total > 0 ? (success / denom) * 100 : 0,
+        dotClass: 'bg-emerald-500',
+        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+        rowClass: 'bg-emerald-50/50 border-emerald-100',
+      },
+    ];
+
+    return { total, successPct, items };
+  }, [pengajuan]);
+
+  return (
+    <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-4 sm:p-5 flex flex-col justify-between">
+      <div className="flex items-start justify-between gap-2 pb-1">
+        <div>
+          <span className="text-xs font-bold text-sky-800 uppercase tracking-wider block">
+            Statistik Pengajuan
+          </span>
+          <span className="text-[11px] text-slate-500 font-medium">
+            {counts.total} Pengajuan
+          </span>
+        </div>
+        {counts.total > 0 && (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">
+            {counts.successPct}% Success
+          </span>
+        )}
+      </div>
+
+      <div className="my-2 space-y-2.5 flex-1 flex flex-col justify-center">
+        <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex">
+          {counts.total > 0 &&
+            counts.items.map((item) => {
+              if (item.count === 0) return null;
+              return (
+                <div
+                  key={item.label}
+                  style={{ width: `${item.barWidth}%` }}
+                  className={`h-full ${item.dotClass} transition-all duration-500`}
+                  title={`${item.label}: ${item.count} (${item.pct}%)`}
+                />
+              );
+            })}
+        </div>
+
+        <div className="space-y-1.5">
+          {counts.items.map((item) => (
+            <div
+              key={item.label}
+              className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs ${item.rowClass}`}
+            >
+              <span className="flex items-center gap-2 font-semibold text-slate-700">
+                <span className={`w-2 h-2 rounded-full ${item.dotClass} shrink-0`} />
+                <span>{item.label}</span>
+              </span>
+              <span className="flex items-center gap-1.5 tabular-nums">
+                <span className="font-bold text-slate-900">{item.count}</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-full border text-[10px] font-bold ${item.badgeClass}`}
+                >
+                  {item.pct}%
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
+        <span>{periodLabel}</span>
+        <span className="font-semibold text-slate-600">Success Rate: {counts.successPct}%</span>
       </div>
     </div>
   );
@@ -718,6 +809,123 @@ function MiniDonut({
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
         <span className="text-xs font-black text-slate-900">{centerPrimary}</span>
         <span className="text-[9px] font-semibold text-slate-500">{centerSecondary}</span>
+      </div>
+    </div>
+  );
+}
+
+function ExpiringDocumentsCard({
+  items,
+  page,
+  onPageChange,
+  onSelect,
+}: {
+  items: { doc: JoinedDokumen; mitraName: string; daysRemaining: number }[];
+  page: number;
+  onPageChange: React.Dispatch<React.SetStateAction<number>>;
+  onSelect?: (dok: JoinedDokumen) => void;
+}) {
+  const pageSize = 5;
+  const totalPages = Math.ceil(items.length / pageSize) || 1;
+  const safePage = Math.min(page, totalPages - 1);
+  const currentItems = items.slice(safePage * pageSize, (safePage + 1) * pageSize);
+
+  return (
+    <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-4 sm:p-5 flex flex-col justify-between">
+      <div className="flex items-start justify-between pb-1">
+        <div>
+          <span className="text-xs font-bold text-sky-800 uppercase tracking-wider block">
+            Dokumen Akan Berakhir
+          </span>
+          <span className="text-[11px] text-slate-500 font-medium">
+            {items.length === 0
+              ? '0 Dokumen'
+              : `${safePage * pageSize + 1}–${Math.min(
+                  (safePage + 1) * pageSize,
+                  items.length
+                )} dari ${items.length} Dokumen`}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 shadow-2xs">
+          <button
+            type="button"
+            onClick={() => onPageChange((p) => Math.max(0, p - 1))}
+            disabled={safePage === 0}
+            className="w-6 h-6 rounded flex items-center justify-center text-slate-600 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            title="5 Dokumen Sebelumnya"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <span className="text-[10px] font-bold text-slate-600 px-1 select-none">
+            {safePage + 1}/{totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => onPageChange((p) => Math.min(totalPages - 1, p + 1))}
+            disabled={safePage >= totalPages - 1}
+            className="w-6 h-6 rounded flex items-center justify-center text-slate-600 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            title="5 Dokumen Berikutnya"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      <div className="my-2 flex-1 flex flex-col">
+        {currentItems.length === 0 ? (
+          <div className="flex-1 flex items-center justify-center py-6 text-xs text-slate-400 text-center">
+            Tidak ada dokumen yang akan berakhir
+          </div>
+        ) : (
+          <table className="w-full table-fixed text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <th className="py-1 pr-2 font-bold">Mitra</th>
+                <th className="py-1 w-24 text-right font-bold">Sisa Hari</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {currentItems.map((item) => {
+                const badgeClass =
+                  item.daysRemaining <= 30
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : item.daysRemaining <= 90
+                      ? 'bg-amber-50 text-amber-700 border-amber-200'
+                      : 'bg-sky-50 text-sky-700 border-sky-200';
+                const remainingLabel =
+                  item.daysRemaining === 0 ? 'Hari ini' : `${item.daysRemaining} hari`;
+
+                return (
+                  <tr
+                    key={item.doc.id}
+                    onClick={() => onSelect?.(item.doc)}
+                    className="hover:bg-sky-50/70 transition-colors cursor-pointer"
+                    title={`${item.mitraName} • ${item.doc.jenis_dokumen || 'Dokumen'} • Berakhir ${formatDisplayDate(item.doc.tanggal_berakhir)}`}
+                  >
+                    <td className="py-1.5 pr-2">
+                      <span className="block truncate text-[11px] font-semibold text-slate-800">
+                        {item.mitraName}
+                      </span>
+                    </td>
+                    <td className="py-1.5 text-right">
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold tabular-nums ${badgeClass}`}
+                      >
+                        {remainingLabel}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
+        <span className="text-sky-600 font-medium">Klik baris untuk detail</span>
+        <span className="font-semibold text-slate-600">{items.length} Dokumen</span>
       </div>
     </div>
   );
