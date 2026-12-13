@@ -22,31 +22,17 @@ export const DOKUMEN_COLUMNS: Column[] = [
   { key: 'mitra', label: 'Mitra', defaultVisible: true, type: 'mitra' },
   { key: 'tentang', label: 'Tentang', defaultVisible: true, type: 'text' },
 
-  // Hidden default
-  { key: 'no', label: 'No.', defaultVisible: false, type: 'text' },
-  { key: 'id', label: 'ID Dokumen', defaultVisible: false, type: 'text' },
+  // Hidden default (10 optional columns in requested order)
   { key: 'nomor_dokumen', label: 'Nomor Dokumen', defaultVisible: false, type: 'text' },
+  { key: 'ref_mou', label: 'Ref MoU', defaultVisible: false, type: 'text' },
   { key: 'tanggal_penetapan', label: 'Tgl Penetapan', defaultVisible: false, type: 'date' },
   { key: 'tanggal_mulai', label: 'Tgl Mulai', defaultVisible: false, type: 'date' },
   { key: 'tanggal_berakhir', label: 'Tgl Berakhir', defaultVisible: false, type: 'date' },
-  { key: 'deskripsi', label: 'Deskripsi', defaultVisible: false, type: 'text' },
   { key: 'status', label: 'Status', defaultVisible: false, type: 'status' },
-  { key: 'ref_mou', label: 'Ref MoU', defaultVisible: false, type: 'text' },
-  { key: 'nama_penandatangan', label: 'Penandatangan', defaultVisible: false, type: 'text' },
-  { key: 'jabatan_penandatangan', label: 'Jabatan Penandatangan', defaultVisible: false, type: 'text' },
-  { key: 'program', label: 'Kategori Kerja Sama', defaultVisible: false, type: 'category' },
-  { key: 'sub_kategori', label: 'Sub Kategori', defaultVisible: false, type: 'category' },
-  { key: 'iku', label: 'IKU', defaultVisible: false, type: 'category' },
+  { key: 'deskripsi', label: 'Deskripsi', defaultVisible: false, type: 'text' },
+  { key: 'ruang_lingkup', label: 'Ruang Lingkup', defaultVisible: false, type: 'text' },
+  { key: 'unit_terafiliasi', label: 'Unit yang Terafiliasi', defaultVisible: false, type: 'text' },
   { key: 'wilayah_kerjasama', label: 'Wilayah', defaultVisible: false, type: 'category' },
-  { key: 'judul_dokumen', label: 'Judul Dokumen', defaultVisible: false, type: 'text' },
-  { key: 'nama_inisiator', label: 'Inisiator', defaultVisible: false, type: 'text' },
-  { key: 'inisiasi', label: 'Inisiasi', defaultVisible: false, type: 'category' },
-  { key: 'unit_pengaju', label: 'Unit Pengaju', defaultVisible: false, type: 'text' },
-  { key: 'pic_unit_pengaju', label: 'PIC Unit Pengaju', defaultVisible: false, type: 'text' },
-  { key: 'kampus', label: 'Kampus', defaultVisible: false, type: 'text' },
-  { key: 'jurusan', label: 'Jurusan', defaultVisible: false, type: 'text' },
-  { key: 'prodi', label: 'Prodi', defaultVisible: false, type: 'text' },
-  { key: 'rektorat', label: 'Rektorat', defaultVisible: false, type: 'text' },
 ];
 
 export const COLUMNS = DOKUMEN_COLUMNS;
@@ -244,16 +230,20 @@ export default function MainCooperationTable({
 
                   if (c.key === 'ref_mou') {
                     const refMou = 'ref_mou' in row ? row.ref_mou : '';
+                    const refMouLink = 'ref_mou_link' in row ? row.ref_mou_link : '';
                     content = refMou ? (
-                      <a 
-                        href={row.link_dokumen || '#'} 
-                        target="_blank" 
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-sky-600 font-semibold hover:text-sky-800 underline"
-                      >
-                        {refMou}
-                      </a>
+                      refMouLink ? (
+                        <a
+                          href={refMouLink}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-sky-600 font-semibold hover:text-sky-800 underline inline-flex items-center gap-1 w-max"
+                        >
+                          {refMou}
+                          <ExternalLink className="w-3 h-3 text-sky-400 inline" />
+                        </a>
+                      ) : refMou
                     ) : '-';
                   }
 
@@ -292,7 +282,7 @@ export default function MainCooperationTable({
 
                   if (c.key === 'mitra') {
                     content = (
-                      <div className="flex flex-wrap gap-1.5 max-w-sm">
+                      <div className="flex flex-wrap gap-1.5 min-w-[220px] max-w-sm whitespace-normal">
                         {row.mitras.map((m, i) => (
                           <button 
                             key={i}
@@ -301,9 +291,9 @@ export default function MainCooperationTable({
                               e.stopPropagation();
                               onSelectMitra(m);
                             }}
-                            className="inline-flex items-center gap-1.5 bg-white text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
+                            className="inline-flex items-center gap-1.5 max-w-full whitespace-normal break-words bg-white text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
                           >
-                            <span>{m.nama}</span>
+                            <span className="min-w-0 break-words">{m.nama}</span>
                             <Info className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                           </button>
                         ))}
@@ -325,6 +315,8 @@ export default function MainCooperationTable({
                     'tentang',
                     'deskripsi',
                     'judul_dokumen',
+                    'ruang_lingkup',
+                    'unit_terafiliasi',
                     'nama_kegiatan',
                     'deskripsi_kegiatan',
                     'sasaran_kegiatan',

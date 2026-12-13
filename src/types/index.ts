@@ -24,7 +24,9 @@ export interface JoinedDokumen {
   id: string;
   jenis_dokumen: string;
   nomor_dokumen: string;
+  nomor_dokumen_mitra?: string;
   link_dokumen?: string;
+  ref_dokumen_induk?: string;
   tentang: string;
   tanggal_penetapan: string;
   tanggal_mulai: string;
@@ -32,6 +34,9 @@ export interface JoinedDokumen {
   tgl_selesai_kegiatan?: string;
   deskripsi?: string;
   ref_mou?: string;
+  ref_mou_link?: string;
+  ruang_lingkup?: string;
+  unit_terafiliasi?: string;
   nama_penandatangan?: string;
   jabatan_penandatangan?: string;
   program?: string;
@@ -80,7 +85,9 @@ export interface JoinedKegiatan {
   rektorat?: string;
   jenis_dokumen: string;
   nomor_dokumen: string;
+  nomor_dokumen_mitra?: string;
   link_dokumen?: string;
+  ref_dokumen_induk?: string;
   pic_kegiatan?: string;
   nilai_kontrak?: number | null;
   alokasi_anggaran?: number | null;

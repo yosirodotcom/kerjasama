@@ -21,6 +21,7 @@ import FilterSidebar from './dashboard/FilterSidebar';
 import ZipProgressModal from './ui/ZipProgressModal';
 import MitraDetailModal from './tables/MitraDetailModal';
 import KegiatanDetailModal from './tables/KegiatanDetailModal';
+import DokumenDetailModal from './tables/DokumenDetailModal';
 import MainCooperationTable, { DOKUMEN_COLUMNS, KEGIATAN_COLUMNS } from './tables/MainCooperationTable';
 import { checkStatus, parseDateForSort, formatDisplayDate } from '@/lib/dateUtils';
 import { getCellValue } from '@/lib/tableUtils';
@@ -74,6 +75,7 @@ export default function DataTable({ data, activities = [], jurusanProdiMap }: Da
   const [colFilters, setColFilters] = useState<Record<string, string>>({});
   const [selectedMitra, setSelectedMitra] = useState<MitraInfo | null>(null);
   const [selectedKegiatan, setSelectedKegiatan] = useState<(JoinedKegiatan & { status: string }) | null>(null);
+  const [selectedDokumen, setSelectedDokumen] = useState<(JoinedDokumen & { status: string }) | null>(null);
 
   // Dashboard & Filter states
   const [showStats, setShowStats] = useState(true);
@@ -636,7 +638,7 @@ export default function DataTable({ data, activities = [], jurusanProdiMap }: Da
               onRowClick={
                 isKegiatan
                   ? (row) => setSelectedKegiatan(row as JoinedKegiatan & { status: string })
-                  : undefined
+                  : (row) => setSelectedDokumen(row as JoinedDokumen & { status: string })
               }
               footerActions={
                 <>
@@ -693,7 +695,16 @@ export default function DataTable({ data, activities = [], jurusanProdiMap }: Da
         onSelectMitra={(m) => setSelectedMitra(m)}
       />
 
-      {/* MODAL 2: Mitra Detail Modal (stacked above Kegiatan modal if opened from it) */}
+      {/* MODAL 1B: Dokumen Detail Modal */}
+      <DokumenDetailModal
+        dokumen={selectedDokumen}
+        allDocuments={data}
+        onClose={() => setSelectedDokumen(null)}
+        onSelectMitra={(m) => setSelectedMitra(m)}
+        onSelectDokumen={(dok) => setSelectedDokumen(dok)}
+      />
+
+      {/* MODAL 2: Mitra Detail Modal (stacked above Kegiatan/Dokumen modal if opened from it) */}
       <MitraDetailModal
         mitra={selectedMitra}
         onClose={() => setSelectedMitra(null)}
