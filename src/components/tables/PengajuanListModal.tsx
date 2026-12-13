@@ -192,11 +192,11 @@ export default function PengajuanListModal({
                   </div>
                 )}
 
-                {item.link_pengajuan_kerjasama?.trim() && (() => {
-                  const rawLink = item.link_pengajuan_kerjasama.trim();
-                  const href = /^https?:\/\//i.test(rawLink) ? rawLink : `https://${rawLink}`;
-                  return (
-                    <div>
+                <div>
+                  {item.link_pengajuan_kerjasama?.trim() ? (() => {
+                    const rawLink = item.link_pengajuan_kerjasama.trim();
+                    const href = /^https?:\/\//i.test(rawLink) ? rawLink : `https://${rawLink}`;
+                    return (
                       <a
                         href={href}
                         target="_blank"
@@ -207,9 +207,14 @@ export default function PengajuanListModal({
                         <span>Buka Link Pengajuan</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
-                    </div>
-                  );
-                })()}
+                    );
+                  })() : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 text-slate-400 border border-slate-200/80 text-[11px] font-medium">
+                      <FileText className="w-3.5 h-3.5 shrink-0" />
+                      <span>Link pengajuan belum tersedia</span>
+                    </span>
+                  )}
+                </div>
 
                 {/* Mitra yang Diajukan */}
                 <div className="pt-2.5 border-t border-slate-100 space-y-2">
