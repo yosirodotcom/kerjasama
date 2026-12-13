@@ -119,6 +119,8 @@ export interface JoinedDokumen {
   jurusan?: string;
   prodi?: string;
   rektorat?: string;
+  alokasi_anggaran?: number | null;
+  income_generate?: number | null;
   mitras: MitraInfo[];
 }
 
@@ -204,6 +206,9 @@ export type StatsWilayah = 'all' | 'NASIONAL' | 'INTERNASIONAL';
 /** Cooperation status filter. */
 export type StatsStatus = 'Active' | 'Expired';
 
+/** Cooperation financial/funding filter. */
+export type StatsKeuangan = 'alokasi_anggaran' | 'income_generate';
+
 /**
  * Filter state for the statistics cards and cooperation table.
  * Date-based filtering is evaluated against `tanggal_mulai`.
@@ -225,6 +230,8 @@ export interface StatsFilter {
   iku: string[];
   /** Selected status values (multi-select). Empty array = all statuses. */
   status: StatsStatus[];
+  /** Selected financial indicators (multi-select OR, > 0). Empty array = all. */
+  keuangan: StatsKeuangan[];
   /** Selected jurusan (multi-select). Empty array = all jurusan. */
   jurusan: string[];
   /** Selected prodi (multi-select, limited to selected jurusan). Empty array = all prodi. */

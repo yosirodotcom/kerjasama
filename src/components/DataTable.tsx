@@ -50,6 +50,7 @@ import {
   countByJenisDokumen,
   countByKategori,
   countByIku,
+  countByKeuangan,
   countByStatus,
   getPeriodLabel,
   getComparisonLabel,
@@ -218,6 +219,10 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
   );
   const ikuCounts = useMemo(
     () => countByIku(applyStatsFilter(enrichedData, { ...statsFilter, iku: [] }, jurusanProdiMap)),
+    [enrichedData, statsFilter, jurusanProdiMap]
+  );
+  const keuanganCounts = useMemo(
+    () => countByKeuangan(applyStatsFilter(enrichedData, { ...statsFilter, keuangan: [] }, jurusanProdiMap)),
     [enrichedData, statsFilter, jurusanProdiMap]
   );
   const statusCounts = useMemo(
@@ -473,6 +478,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
       : (statsFilter.wilayah !== 'all' ? 1 : 0) +
         (viewMode === 'dokumen' ? statsFilter.jenisDokumen.length : 0) +
         (viewMode === 'kegiatan' ? statsFilter.kategori.length + statsFilter.iku.length : 0) +
+        statsFilter.keuangan.length +
         statsFilter.status.length +
         statsFilter.jurusan.length +
         statsFilter.prodi.length;
@@ -492,6 +498,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     jenisDokumenCounts,
     kategoriCounts,
     ikuCounts,
+    keuanganCounts,
     statusCounts,
     jurusanCounts,
     prodiCounts,

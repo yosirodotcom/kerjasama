@@ -8,6 +8,7 @@ import type {
   DatasetViewMode,
   ProdiGroup,
   StatsFilter,
+  StatsKeuangan,
   StatsPeriodMode,
   StatsStatus,
   StatsWilayah,
@@ -36,6 +37,7 @@ interface FilterSidebarProps {
   jenisDokumenCounts: Record<string, number>;
   kategoriCounts: Record<string, number>;
   ikuCounts: Record<string, number>;
+  keuanganCounts: Record<StatsKeuangan, number>;
   statusCounts: { Active: number; Expired: number };
   jurusanCounts: Record<string, number>;
   prodiCounts: Record<string, number>;
@@ -61,6 +63,11 @@ const WILAYAH_OPTIONS: { value: StatsWilayah; label: string }[] = [
   { value: 'INTERNASIONAL', label: 'Internasional' },
 ];
 
+const KEUANGAN_OPTIONS: { value: StatsKeuangan; label: string; dotClass: string }[] = [
+  { value: 'alokasi_anggaran', label: 'Alokasi Anggaran', dotClass: 'bg-orange-500' },
+  { value: 'income_generate', label: 'Income Generate', dotClass: 'bg-emerald-500' },
+];
+
 type SectionKey =
   | 'tahun'
   | 'periode'
@@ -68,6 +75,7 @@ type SectionKey =
   | 'jenis'
   | 'kategori'
   | 'iku'
+  | 'keuangan'
   | 'status'
   | 'jurusan'
   | 'prodi';
@@ -87,6 +95,7 @@ export default function FilterSidebar({
   jenisDokumenCounts,
   kategoriCounts,
   ikuCounts,
+  keuanganCounts,
   statusCounts,
   jurusanCounts,
   prodiCounts,
@@ -106,6 +115,7 @@ export default function FilterSidebar({
     jenis: false,
     kategori: false,
     iku: false,
+    keuangan: false,
     status: false,
     jurusan: false,
     prodi: false,
@@ -163,6 +173,14 @@ export default function FilterSidebar({
     update({ status: next });
   };
 
+  const toggleKeuangan = (keuangan: StatsKeuangan) => {
+    const exists = filter.keuangan.includes(keuangan);
+    const next = exists
+      ? filter.keuangan.filter((k) => k !== keuangan)
+      : [...filter.keuangan, keuangan];
+    update({ keuangan: next });
+  };
+
   const toggleJurusan = (jurusan: string) => {
     const exists = filter.jurusan.includes(jurusan);
     const nextJurusan = exists
@@ -190,6 +208,7 @@ export default function FilterSidebar({
     filter.jenisDokumen.length === 0 &&
     filter.kategori.length === 0 &&
     filter.iku.length === 0 &&
+    filter.keuangan.length === 0 &&
     filter.status.length === 0 &&
     filter.jurusan.length === 0 &&
     filter.prodi.length === 0;
@@ -560,7 +579,32 @@ export default function FilterSidebar({
           </>
         )}
 
-        {/* 5. Status */}
+        {/* 5. Pendanaan / Keuangan */}
+        <FacetSection
+          title="Pendanaan / Keuangan"
+          badge={filter.keuangan.length > 0 ? `${filter.keuangan.length}` : undefined}
+          collapsed={collapsed.keuangan}
+          onToggle={() => toggleSection('keuangan')}
+        >
+          <div className="space-y-1">
+            {KEUANGAN_OPTIONS.map((opt) => {
+              const checked = filter.keuangan.includes(opt.value);
+              const count = keuanganCounts[opt.value];
+              return (
+                <CheckboxRow
+                  key={opt.value}
+                  label={opt.label}
+                  count={count}
+                  checked={checked}
+                  dotClass={opt.dotClass}
+                  onChange={() => toggleKeuangan(opt.value)}
+                />
+              );
+            })}
+          </div>
+        </FacetSection>
+
+        {/* 6. Status */}
         <FacetSection
           title={viewMode === 'kegiatan' ? 'Status Kerja Sama' : 'Status Dokumen'}
           badge={filter.status.length > 0 ? `${filter.status.length}` : undefined}

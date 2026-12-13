@@ -33,6 +33,8 @@ export const DOKUMEN_COLUMNS: Column[] = [
   { key: 'ruang_lingkup', label: 'Ruang Lingkup', defaultVisible: false, type: 'text' },
   { key: 'unit_terafiliasi', label: 'Unit yang Terafiliasi', defaultVisible: false, type: 'text' },
   { key: 'wilayah_kerjasama', label: 'Wilayah', defaultVisible: false, type: 'category' },
+  { key: 'alokasi_anggaran', label: 'Alokasi Anggaran', defaultVisible: false, type: 'currency' },
+  { key: 'income_generate', label: 'Income Generate', defaultVisible: false, type: 'currency' },
 ];
 
 export const COLUMNS = DOKUMEN_COLUMNS;
@@ -51,6 +53,8 @@ export const KEGIATAN_COLUMNS: Column[] = [
   { key: 'tanggal_berakhir', label: 'Tgl Berakhir', defaultVisible: false, type: 'date' },
   { key: 'iku', label: 'IKU', defaultVisible: false, type: 'category' },
   { key: 'units', label: 'Unit', defaultVisible: false, type: 'text' },
+  { key: 'alokasi_anggaran', label: 'Alokasi Anggaran', defaultVisible: false, type: 'currency' },
+  { key: 'income_generate', label: 'Income Generate', defaultVisible: false, type: 'currency' },
 ];
 
 export const MITRA_COLUMNS: Column[] = [
