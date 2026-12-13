@@ -1,57 +1,87 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import type { JoinedDokumen, MitraInfo } from '@/types';
-import { 
-  Search, Eye, Download, 
-  RefreshCw, FolderDown,
-  BarChart3, FilterX
+import { AnimatePresence, motion } from 'framer-motion';
+import type {
+  DatasetViewMode,
+  JoinedDokumen,
+  JoinedKegiatan,
+  MitraInfo,
+  StatsFilter,
+  ZipDownloadState,
+} from '@/types';
+import {
+  Search, Download,
+  FolderDown,
+  ChevronUp, ChevronDown, ChevronLeft, ChevronRight, FilterX, SlidersHorizontal,
 } from 'lucide-react';
 import HeaderBanner from './dashboard/HeaderBanner';
 import StatsOverview from './dashboard/StatsOverview';
-import StatsFilterBar from './dashboard/StatsFilterBar';
+import FilterSidebar from './dashboard/FilterSidebar';
 import ZipProgressModal from './ui/ZipProgressModal';
 import MitraDetailModal from './tables/MitraDetailModal';
-import MainCooperationTable, { COLUMNS } from './tables/MainCooperationTable';
+import KegiatanDetailModal from './tables/KegiatanDetailModal';
+import MainCooperationTable, { DOKUMEN_COLUMNS, KEGIATAN_COLUMNS } from './tables/MainCooperationTable';
 import { checkStatus, parseDateForSort, formatDisplayDate } from '@/lib/dateUtils';
 import { getCellValue } from '@/lib/tableUtils';
 import { exportToExcel } from '@/lib/exportExcel';
 import { downloadDocumentsAsZip } from '@/lib/zipDownload';
-import type { StatsFilter, ZipDownloadState } from '@/types';
 import {
-  getDefaultStatsFilter, applyStatsFilter, applyPreviousStatsFilter, getJurusanOptions, getProdiGroups,
-  applyPeriodAndWilayah, applyAttributeFilters, countByMultiField, countByYear, getPeriodLabel, getComparisonLabel, getTrendSeries,
+  getDefaultStatsFilter,
+  applyStatsFilter,
+  applyPreviousStatsFilter,
+  getJurusanOptions,
+  getProdiGroups,
+  getJenisDokumenOptions,
+  getKategoriOptions,
+  getIkuOptions,
+  applyAttributeFilters,
+  countByMultiField,
+  countByYear,
+  countByWilayah,
+  countByJenisDokumen,
+  countByKategori,
+  countByIku,
+  countByStatus,
+  getPeriodLabel,
+  getComparisonLabel,
+  getTrendSeries,
 } from '@/lib/statsFilter';
 
 interface DataTableProps {
   data: JoinedDokumen[];
+  activities?: JoinedKegiatan[];
   jurusanProdiMap?: Record<string, string[]>;
 }
 
-
-
-export default function DataTable({ data, jurusanProdiMap }: DataTableProps) {
-  const [globalSearch, setGlobalSearch] = useState('');
-  const [visibleCols, setVisibleCols] = useState<Set<string>>(
-    new Set(COLUMNS.filter(c => c.defaultVisible).map(c => c.key))
+const getDefaultVisibleCols = (mode: DatasetViewMode) =>
+  new Set(
+    (mode === 'kegiatan' ? KEGIATAN_COLUMNS : DOKUMEN_COLUMNS)
+      .filter(c => c.defaultVisible)
+      .map(c => c.key)
   );
-  const [showColMenu, setShowColMenu] = useState(false);
+
+export default function DataTable({ data, activities = [], jurusanProdiMap }: DataTableProps) {
+  const [viewMode, setViewMode] = useState<DatasetViewMode>('kegiatan');
+  const [globalSearch, setGlobalSearch] = useState('');
+  const [visibleCols, setVisibleCols] = useState<Set<string>>(() => getDefaultVisibleCols('kegiatan'));
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [sortConfig, setSortConfig] = useState<{key: string, direction: 'asc'|'desc'}>({ key: 'tanggal_penetapan', direction: 'desc' });
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({
+    key: 'tanggal_mulai',
+    direction: 'desc',
+  });
   const [colFilters, setColFilters] = useState<Record<string, string>>({});
   const [selectedMitra, setSelectedMitra] = useState<MitraInfo | null>(null);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [syncMessage, setSyncMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
-  
+  const [selectedKegiatan, setSelectedKegiatan] = useState<(JoinedKegiatan & { status: string }) | null>(null);
+
   // Dashboard & Filter states
   const [showStats, setShowStats] = useState(true);
-  const [activePillFilter, setActivePillFilter] = useState('Semua');
-  // Stats-card-only filter (independent from table filters)
+  const [showDesktopSidebar, setShowDesktopSidebar] = useState(true);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [statsFilter, setStatsFilter] = useState<StatsFilter>(getDefaultStatsFilter);
 
   // ZIP Download State
-
   const [zipState, setZipState] = useState<ZipDownloadState>({
     isOpen: false,
     total: 0,
@@ -68,28 +98,30 @@ export default function DataTable({ data, jurusanProdiMap }: DataTableProps) {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
-    setZipState(prev => ({ ...prev, isOpen: false, stage: 'error', errorMessage: 'Pengunduhan dibatalkan.' }));
+    setZipState(prev => ({
+      ...prev,
+      isOpen: false,
+      stage: 'error',
+      errorMessage: 'Pengunduhan dibatalkan.',
+    }));
   };
 
-  const handleSync = async () => {
-    if (isSyncing) return;
-    setIsSyncing(true);
-    setSyncMessage(null);
-    try {
-      const res = await fetch('/api/sync', { method: 'POST' });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || 'Sinkronisasi gagal');
-      }
-      setSyncMessage({ text: 'Data berhasil diperbarui dari Firestore! Memuat ulang...', type: 'success' });
-      setTimeout(() => {
-        window.location.reload();
-      }, 1200);
-    } catch (err) {
-      setSyncMessage({ text: (err instanceof Error && err.message) || 'Terjadi kesalahan saat sinkronisasi', type: 'error' });
-    } finally {
-      setIsSyncing(false);
-    }
+  const activeColumns = viewMode === 'kegiatan' ? KEGIATAN_COLUMNS : DOKUMEN_COLUMNS;
+
+  const handleChangeViewMode = (mode: DatasetViewMode) => {
+    if (mode === viewMode) return;
+    setViewMode(mode);
+    setVisibleCols(getDefaultVisibleCols(mode));
+    setSortConfig({
+      key: mode === 'kegiatan' ? 'tanggal_mulai' : 'tanggal_penetapan',
+      direction: 'desc',
+    });
+    setGlobalSearch('');
+    setColFilters({});
+    setStatsFilter(getDefaultStatsFilter());
+    setCurrentPage(1);
+    setMobileFilterOpen(false);
+    setSelectedKegiatan(null);
   };
 
   const toggleCol = (key: string) => {
@@ -107,63 +139,92 @@ export default function DataTable({ data, jurusanProdiMap }: DataTableProps) {
     setSortConfig({ key, direction });
   };
 
-  // Pill filter handler from Header
-  const handlePillFilter = (pill: string) => {
-    setActivePillFilter(pill);
-    if (pill === 'Semua') {
-      setColFilters(prev => {
-        const next = { ...prev };
-        delete next.wilayah_kerjasama;
-        delete next.jenis_dokumen;
-        delete next.status;
-        return next;
-      });
-    } else if (pill === 'Nasional' || pill === 'Internasional') {
-      setColFilters(prev => ({ ...prev, wilayah_kerjasama: pill }));
-    } else if (pill === 'MOU' || pill === 'PKS') {
-      setColFilters(prev => ({ ...prev, jenis_dokumen: pill }));
-    }
-    setCurrentPage(1);
-  };
-
-  const handleResetFilters = () => {
-    setGlobalSearch('');
-    setColFilters({});
-    setActivePillFilter('Semua');
-    setCurrentPage(1);
-  };
+  const activeRawData = useMemo<(JoinedDokumen | JoinedKegiatan)[]>(
+    () => (viewMode === 'kegiatan' ? activities : data),
+    [viewMode, activities, data]
+  );
 
   const enrichedData = useMemo(() => {
-    return data.map((row, idx) => ({
+    return activeRawData.map((row, idx) => ({
       ...row,
       no: idx + 1,
-      status: checkStatus(row.tanggal_berakhir)
+      status: checkStatus(row.tanggal_berakhir),
     }));
-  }, [data]);
+  }, [activeRawData]);
 
-  // Statistics filter derived data (does not affect the table below)
-  const jurusanOptions = useMemo(() => getJurusanOptions(data, jurusanProdiMap), [data, jurusanProdiMap]);
-  const prodiGroups = useMemo(() => getProdiGroups(data, statsFilter.jurusan, jurusanProdiMap), [data, statsFilter.jurusan, jurusanProdiMap]);
+  const jenisDokumenOptions = useMemo(() => getJenisDokumenOptions(activeRawData), [activeRawData]);
+  const kategoriOptions = useMemo(() => getKategoriOptions(activeRawData), [activeRawData]);
+  const ikuOptions = useMemo(() => getIkuOptions(activeRawData), [activeRawData]);
+  const jurusanOptions = useMemo(
+    () => getJurusanOptions(activeRawData, jurusanProdiMap),
+    [activeRawData, jurusanProdiMap]
+  );
+  const prodiGroups = useMemo(
+    () => getProdiGroups(activeRawData, statsFilter.jurusan, jurusanProdiMap),
+    [activeRawData, statsFilter.jurusan, jurusanProdiMap]
+  );
+
+  // Contextual counts per facet
   const yearCounts = useMemo(
     () => countByYear(applyAttributeFilters(enrichedData, statsFilter, jurusanProdiMap)),
     [enrichedData, statsFilter, jurusanProdiMap]
   );
-  const statsOptionBase = useMemo(() => applyPeriodAndWilayah(enrichedData, statsFilter), [enrichedData, statsFilter]);
-  const jurusanCounts = useMemo(() => countByMultiField(statsOptionBase, 'jurusan'), [statsOptionBase]);
-  const prodiCounts = useMemo(() => countByMultiField(statsOptionBase, 'prodi'), [statsOptionBase]);
-  const statsData = useMemo(() => applyStatsFilter(enrichedData, statsFilter, jurusanProdiMap), [enrichedData, statsFilter, jurusanProdiMap]);
+  const wilayahCounts = useMemo(
+    () => countByWilayah(applyStatsFilter(enrichedData, { ...statsFilter, wilayah: 'all' }, jurusanProdiMap)),
+    [enrichedData, statsFilter, jurusanProdiMap]
+  );
+  const jenisDokumenCounts = useMemo(
+    () => countByJenisDokumen(applyStatsFilter(enrichedData, { ...statsFilter, jenisDokumen: [] }, jurusanProdiMap)),
+    [enrichedData, statsFilter, jurusanProdiMap]
+  );
+  const kategoriCounts = useMemo(
+    () => countByKategori(applyStatsFilter(enrichedData, { ...statsFilter, kategori: [] }, jurusanProdiMap)),
+    [enrichedData, statsFilter, jurusanProdiMap]
+  );
+  const ikuCounts = useMemo(
+    () => countByIku(applyStatsFilter(enrichedData, { ...statsFilter, iku: [] }, jurusanProdiMap)),
+    [enrichedData, statsFilter, jurusanProdiMap]
+  );
+  const statusCounts = useMemo(
+    () => countByStatus(applyStatsFilter(enrichedData, { ...statsFilter, status: [] }, jurusanProdiMap)),
+    [enrichedData, statsFilter, jurusanProdiMap]
+  );
+  const unitOptionBase = useMemo(
+    () => applyStatsFilter(enrichedData, { ...statsFilter, jurusan: [], prodi: [] }, jurusanProdiMap),
+    [enrichedData, statsFilter, jurusanProdiMap]
+  );
+  const jurusanCounts = useMemo(() => countByMultiField(unitOptionBase, 'jurusan'), [unitOptionBase]);
+  const prodiCounts = useMemo(() => countByMultiField(unitOptionBase, 'prodi'), [unitOptionBase]);
+
+  const statsData = useMemo(
+    () => applyStatsFilter(enrichedData, statsFilter, jurusanProdiMap),
+    [enrichedData, statsFilter, jurusanProdiMap]
+  );
   const statsPreviousCount = useMemo(
     () => applyPreviousStatsFilter(enrichedData, statsFilter, jurusanProdiMap)?.length,
     [enrichedData, statsFilter, jurusanProdiMap]
   );
   const statsTrend = useMemo(() => getTrendSeries(statsData, statsFilter), [statsData, statsFilter]);
 
+  const handleSidebarFilterChange = (nextFilter: StatsFilter) => {
+    setStatsFilter(nextFilter);
+    setCurrentPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setGlobalSearch('');
+    setColFilters({});
+    setStatsFilter(getDefaultStatsFilter());
+    setCurrentPage(1);
+  };
+
   const filteredData = useMemo(() => {
     const result = statsData.filter(d => {
-      const matchGlobal = !globalSearch || 
-        Object.values(d).some(val => String(val).toLowerCase().includes(globalSearch.toLowerCase())) || 
+      const matchGlobal =
+        !globalSearch ||
+        Object.values(d).some(val => String(val).toLowerCase().includes(globalSearch.toLowerCase())) ||
         d.mitras.some(m => m.nama.toLowerCase().includes(globalSearch.toLowerCase()));
-      
+
       if (!matchGlobal) return false;
 
       for (const [key, value] of Object.entries(colFilters)) {
@@ -171,6 +232,9 @@ export default function DataTable({ data, jurusanProdiMap }: DataTableProps) {
         if (key === 'mitra') {
           const matchMitra = d.mitras.some(m => m.nama.toLowerCase().includes(value.toLowerCase()));
           if (!matchMitra) return false;
+        } else if (key === 'units') {
+          const unitsText = 'units' in d ? d.units.join(', ').toLowerCase() : '';
+          if (!unitsText.includes(value.toLowerCase())) return false;
         } else if (['tanggal_penetapan', 'tanggal_mulai', 'tanggal_berakhir'].includes(key)) {
           const cellValue = getCellValue(d, key);
           const filterValue = value.trim();
@@ -185,13 +249,21 @@ export default function DataTable({ data, jurusanProdiMap }: DataTableProps) {
               if (effectiveCellDate > filterDate) return false;
             } else {
               const displayDate = formatDisplayDate(cellValue);
-              if (!cellValue.toLowerCase().includes(filterValue.toLowerCase()) &&
-                  !displayDate.toLowerCase().includes(filterValue.toLowerCase())) return false;
+              if (
+                !cellValue.toLowerCase().includes(filterValue.toLowerCase()) &&
+                !displayDate.toLowerCase().includes(filterValue.toLowerCase())
+              ) {
+                return false;
+              }
             }
           } else {
             const displayDate = formatDisplayDate(cellValue);
-            if (!cellValue.toLowerCase().includes(filterValue.toLowerCase()) &&
-                !displayDate.toLowerCase().includes(filterValue.toLowerCase())) return false;
+            if (
+              !cellValue.toLowerCase().includes(filterValue.toLowerCase()) &&
+              !displayDate.toLowerCase().includes(filterValue.toLowerCase())
+            ) {
+              return false;
+            }
           }
         } else {
           const cellValue = getCellValue(d, key).toLowerCase();
@@ -207,11 +279,17 @@ export default function DataTable({ data, jurusanProdiMap }: DataTableProps) {
       if (key === 'mitra') {
         valA = a.mitras.map(m => m.nama).join(', ');
         valB = b.mitras.map(m => m.nama).join(', ');
+      } else if (key === 'units') {
+        valA = 'units' in a ? a.units.join(', ') : '';
+        valB = 'units' in b ? b.units.join(', ') : '';
       }
 
       if (['tanggal_penetapan', 'tanggal_mulai', 'tanggal_berakhir'].includes(key)) {
         valA = parseDateForSort(valA);
         valB = parseDateForSort(valB);
+      } else if (['no', 'nilai_kontrak', 'alokasi_anggaran', 'income_generate'].includes(key)) {
+        valA = Number((a as unknown as Record<string, unknown>)[key]) || 0;
+        valB = Number((b as unknown as Record<string, unknown>)[key]) || 0;
       } else {
         valA = String(valA || '').toLowerCase();
         valB = String(valB || '').toLowerCase();
@@ -231,7 +309,6 @@ export default function DataTable({ data, jurusanProdiMap }: DataTableProps) {
     return filteredData.slice(start, start + itemsPerPage);
   }, [filteredData, currentPage, itemsPerPage]);
 
-  // Reset to page 1 when the current page no longer exists (adjust state during render).
   if (currentPage > totalPages) {
     setCurrentPage(1);
   }
@@ -262,241 +339,367 @@ export default function DataTable({ data, jurusanProdiMap }: DataTableProps) {
   };
 
   const handleExport = () =>
-    exportToExcel(filteredData, COLUMNS.filter(col => visibleCols.has(col.key) && col.key !== 'id'));
+    exportToExcel(
+      filteredData,
+      activeColumns.filter(col => visibleCols.has(col.key) && col.key !== 'id'),
+      viewMode === 'kegiatan' ? 'data_kerja_sama' : 'data_dokumen_kerja_sama'
+    );
 
-  const hasActiveFilters = Boolean(globalSearch || Object.values(colFilters).some(Boolean) || activePillFilter !== 'Semua');
+  const hasTableFilters = Boolean(globalSearch || Object.values(colFilters).some(Boolean));
+
+  const activeSidebarBadgeCount =
+    (statsFilter.wilayah !== 'all' ? 1 : 0) +
+    (viewMode === 'dokumen' ? statsFilter.jenisDokumen.length : 0) +
+    (viewMode === 'kegiatan' ? statsFilter.kategori.length + statsFilter.iku.length : 0) +
+    statsFilter.status.length +
+    statsFilter.jurusan.length +
+    statsFilter.prodi.length;
+
+  const sidebarProps = {
+    viewMode,
+    filter: statsFilter,
+    onChange: handleSidebarFilterChange,
+    jurusanOptions,
+    prodiGroups,
+    jurusanProdiMap,
+    jenisDokumenOptions,
+    kategoriOptions,
+    ikuOptions,
+    yearCounts,
+    wilayahCounts,
+    jenisDokumenCounts,
+    kategoriCounts,
+    ikuCounts,
+    statusCounts,
+    jurusanCounts,
+    prodiCounts,
+    resultCount: statsData.length,
+    onResetAll: handleResetFilters,
+  };
+
+  const isKegiatan = viewMode === 'kegiatan';
 
   return (
     <div className="w-full min-h-screen flex flex-col bg-[#F4F9FD] text-slate-800 font-sans selection:bg-sky-500/20">
-      {/* Top Header Banner matching SDGs screenshot */}
-      <HeaderBanner 
-        activePillFilter={activePillFilter}
-        onSelectPillFilter={handlePillFilter}
+      {/* Top Header Banner with 2-Button Data Switcher */}
+      <HeaderBanner
+        viewMode={viewMode}
+        onChangeViewMode={handleChangeViewMode}
       />
 
       {/* Main Page Body */}
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 flex flex-col">
-        {/* Sync message alert banner */}
-        {syncMessage && (
-          <div className={`px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between border shadow-xs transition-all ${
-            syncMessage.type === 'success' 
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800' 
-              : 'bg-rose-50 border-rose-200 text-rose-800'
-          }`}>
-            <span>{syncMessage.text}</span>
-            <button onClick={() => setSyncMessage(null)} className="ml-3 hover:opacity-75 font-bold text-sm">✕</button>
+      <main className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-5 flex-1 flex flex-col">
+        {/* Amazon-style 2-Column Layout: Left Sidebar + Right Cards & Table */}
+        <div className={`lg:flex lg:items-start flex-1 ${showDesktopSidebar ? 'lg:gap-5' : 'lg:gap-4'}`}>
+          {/* Desktop Left Filter Sidebar + Collapse Handle */}
+          <div className="hidden lg:flex items-center shrink-0 sticky top-20 z-20 h-[calc(100vh-6rem)]">
+            <AnimatePresence initial={false}>
+              {showDesktopSidebar && (
+                <motion.div
+                  key="desktop-sidebar"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: 276, opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ duration: 0.25, ease: 'easeOut' }}
+                  className="overflow-hidden shrink-0 self-start"
+                >
+                  <div className="w-[276px] max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
+                    <FilterSidebar {...sidebarProps} />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <button
+              type="button"
+              onClick={() => setShowDesktopSidebar(prev => !prev)}
+              aria-expanded={showDesktopSidebar}
+              title={showDesktopSidebar ? 'Sembunyikan filter' : 'Tampilkan filter'}
+              className={
+                showDesktopSidebar
+                  ? '-ml-3 z-20 w-6 h-12 rounded-full bg-white border border-sky-200/80 text-slate-500 hover:text-sky-700 hover:border-sky-300 hover:bg-sky-50/70 shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0'
+                  : 'px-1.5 py-2.5 rounded-xl bg-white border border-sky-200/80 text-slate-500 hover:text-sky-700 hover:border-sky-300 hover:bg-sky-50/70 shadow-2xs flex flex-col items-center gap-1.5 transition-all cursor-pointer shrink-0'
+              }
+            >
+              {showDesktopSidebar ? (
+                <ChevronLeft className="w-3.5 h-3.5" />
+              ) : (
+                <>
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-sky-600" />
+                  {activeSidebarBadgeCount > 0 && (
+                    <span className="px-1 py-0.2 rounded-full bg-sky-600 text-white text-[9px] font-bold leading-tight">
+                      {activeSidebarBadgeCount}
+                    </span>
+                  )}
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </>
+              )}
+            </button>
           </div>
-        )}
 
-        {/* SECTION: SDGs Analytics & Progress Charts (matching screenshot) */}
-        {showStats && (
-          <>
-          <StatsFilterBar
-            filter={statsFilter}
-            onChange={(nextFilter) => {
-              setStatsFilter(nextFilter);
-              setColFilters({});
-              setCurrentPage(1);
-            }}
-            jurusanOptions={jurusanOptions}
-            prodiGroups={prodiGroups}
-            jurusanProdiMap={jurusanProdiMap}
-            yearCounts={yearCounts}
-            jurusanCounts={jurusanCounts}
-            prodiCounts={prodiCounts}
-            resultCount={statsData.length}
-          />
-          <StatsOverview
-            data={statsData}
-            periodLabel={getPeriodLabel(statsFilter)}
-            comparisonLabel={getComparisonLabel(statsFilter)}
-            previousCount={statsPreviousCount}
-            trend={statsTrend}
-            onFilterStatus={(status) => {
-              setColFilters(prev => ({ ...prev, status }));
-              setCurrentPage(1);
-            }}
-            onFilterJenis={(jenis) => {
-              setColFilters(prev => ({ ...prev, jenis_dokumen: jenis }));
-              setCurrentPage(1);
-            }}
-            onFilterProgram={(program) => {
-              setColFilters(prev => ({ ...prev, program }));
-              setCurrentPage(1);
-            }}
-            onFilterIku={(iku) => {
-              setColFilters(prev => ({ ...prev, iku }));
-              setCurrentPage(1);
-            }}
-          />
-          </>
-        )}
+          {/* Right Main Content Column */}
+          <div className="flex-1 min-w-0 space-y-5 flex flex-col">
+            {/* Top 3 Stat Cards + Compact Collapse Handle */}
+            <div className="space-y-2">
+              <AnimatePresence initial={false}>
+                {showStats && (
+                  <motion.div
+                    key="stats-overview"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: 'easeOut' }}
+                    className="overflow-hidden"
+                  >
+                    <StatsOverview
+                      viewMode={viewMode}
+                      data={statsData}
+                      periodLabel={getPeriodLabel(statsFilter)}
+                      comparisonLabel={getComparisonLabel(statsFilter)}
+                      previousCount={statsPreviousCount}
+                      trend={statsTrend}
+                      onFilterStatus={status => {
+                        setStatsFilter(prev => ({ ...prev, status: [status] }));
+                        setColFilters(prev => {
+                          const next = { ...prev };
+                          delete next.status;
+                          return next;
+                        });
+                        setCurrentPage(1);
+                      }}
+                      onFilterKategori={kategori => {
+                        setStatsFilter(prev => ({ ...prev, kategori: [kategori] }));
+                        setCurrentPage(1);
+                      }}
+                      onFilterUnit={unit => {
+                        setColFilters(prev => ({ ...prev, units: unit }));
+                        setCurrentPage(1);
+                      }}
+                      onFilterIku={iku => {
+                        setStatsFilter(prev => ({ ...prev, iku: [iku] }));
+                        setCurrentPage(1);
+                      }}
+                      onFilterProgram={program => {
+                        setColFilters(prev => ({ ...prev, program }));
+                        setCurrentPage(1);
+                      }}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-        {/* SECTION: Toolbar Controls Card */}
-        <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-4 sm:p-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            {/* Title & Filter Badges info */}
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-800 tracking-tight">
-                  Tabel Data Dokumen Kerja Sama
-                </h2>
-                <span className="text-xs bg-sky-100 text-sky-800 font-bold px-2 py-0.5 rounded-full">
-                  {filteredData.length} Dokumen
-                </span>
+              {/* Centered Compact Collapse/Expand Handle */}
+              <div className="relative flex items-center justify-center py-0.5">
+                <div className="absolute inset-x-0 border-t border-sky-200/70" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => setShowStats(prev => !prev)}
+                  aria-expanded={showStats}
+                  title={showStats ? 'Sembunyikan ringkasan statistik' : 'Tampilkan ringkasan statistik'}
+                  className="relative z-10 px-3 py-0.5 rounded-full bg-white border border-sky-200/80 text-[11px] font-semibold text-slate-500 hover:text-sky-700 hover:border-sky-300 hover:bg-sky-50/70 shadow-2xs inline-flex items-center gap-1 transition-all cursor-pointer"
+                >
+                  {showStats ? (
+                    <>
+                      <ChevronUp className="w-3.5 h-3.5" />
+                      <span>Sembunyikan Ringkasan</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                      <span>Tampilkan Ringkasan</span>
+                    </>
+                  )}
+                </button>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Data interaktif dokumen kerja sama dapat disortir, disaring, dan diatur visibilitas kolomnya secara dinamis.
-              </p>
             </div>
 
-            {/* Quick Actions & Search Toolbar */}
-            <div className="flex items-center gap-2.5 flex-wrap">
-              {/* Search Box */}
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
-                <input 
-                  type="text" 
-                  placeholder="Cari Cepat (Semua Baris)..." 
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all bg-slate-50/60 text-slate-800 placeholder-slate-400 font-medium"
-                  value={globalSearch}
-                  onChange={e => setGlobalSearch(e.target.value)}
-                />
-              </div>
-
-              {/* Toggle Stats Overview Button */}
-              <button
-                onClick={() => setShowStats(!showStats)}
-                className="px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-xs"
-                title={showStats ? 'Sembunyikan grafik statistik' : 'Tampilkan grafik statistik'}
-              >
-                <BarChart3 className="w-4 h-4 text-sky-600" />
-                <span>{showStats ? 'Sembunyikan Statistik' : 'Lihat Statistik Kerja Sama'}</span>
-              </button>
-
-              {/* Sync Firestore Cache Button */}
-              <button
-                onClick={handleSync}
-                disabled={isSyncing}
-                className="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 disabled:bg-sky-300 text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-xs shadow-sky-600/20"
-                title="Perbarui data terbaru dari Firestore"
-              >
-                <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
-                <span>{isSyncing ? 'Menyinkronkan...' : 'Sync Data'}</span>
-              </button>
-
-              {/* Export Excel Button */}
-              <button 
-                onClick={handleExport}
-                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-xs shadow-emerald-600/20"
-              >
-                <Download className="w-4 h-4" /> 
-                <span>Excel</span>
-              </button>
-
-              {/* Download ZIP Button */}
-              <button 
-                onClick={handleDownloadAllZip}
-                disabled={zipState.isOpen && zipState.stage !== 'completed' && zipState.stage !== 'error'}
-                className="px-3.5 py-2 bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300 text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-xs shadow-orange-500/20"
-                title="Unduh seluruh file dokumen hasil filter saat ini dalam format ZIP"
-              >
-                <FolderDown className="w-4 h-4" /> 
-                <span>ZIP Dokumen</span>
-              </button>
-
-              {/* Column Selection Dropdown */}
-              <div className="relative">
-                <button 
-                  className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-xs"
-                  onClick={() => setShowColMenu(!showColMenu)}
+            {/* Full-Width Search Bar Card */}
+            <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-3 sm:p-4">
+              <div className="flex items-center gap-2.5">
+                {/* Mobile/Tablet Filter Drawer Trigger */}
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterOpen(true)}
+                  className="lg:hidden px-3 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs shrink-0"
                 >
-                  <Eye className="w-4 h-4 text-sky-600" /> 
-                  <span>Pilih Kolom</span>
+                  <SlidersHorizontal className="w-4 h-4 text-sky-600" />
+                  <span>Filter</span>
+                  {activeSidebarBadgeCount > 0 && (
+                    <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-sky-600 text-white text-[10px] font-bold">
+                      {activeSidebarBadgeCount}
+                    </span>
+                  )}
                 </button>
 
-                {showColMenu && (
-                  <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-2.5 grid grid-cols-1 gap-1 max-h-96 overflow-y-auto custom-scrollbar">
-                    <div className="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 mb-1">
-                      Visibilitas Kolom
-                    </div>
-                    {COLUMNS.map(c => (
-                      <label key={c.key} className="flex items-center gap-2.5 px-2.5 py-1.5 hover:bg-sky-50/70 rounded-lg cursor-pointer transition-colors">
-                        <input 
-                          type="checkbox" 
-                          className="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
-                          checked={visibleCols.has(c.key)}
-                          onChange={() => toggleCol(c.key)}
-                        />
-                        <span className="text-xs font-medium text-slate-700">{c.label}</span>
-                      </label>
-                    ))}
+                {/* Full-Width Search Input */}
+                <div className="relative flex-1 min-w-0">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+                  <input
+                    type="text"
+                    placeholder={
+                      isKegiatan
+                        ? 'Cari kegiatan kerja sama, ruang lingkup, mitra, IKU, atau unit...'
+                        : 'Cari dokumen kerja sama, nomor dokumen, tentang, atau mitra...'
+                    }
+                    className="w-full pl-10 pr-9 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all bg-slate-50/60 focus:bg-white text-slate-800 placeholder-slate-400 font-medium"
+                    value={globalSearch}
+                    onChange={e => setGlobalSearch(e.target.value)}
+                  />
+                  {globalSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setGlobalSearch('')}
+                      aria-label="Hapus pencarian"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+
+                {/* Result Count Badge */}
+                <span className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200/80 text-xs font-bold text-sky-800 shrink-0">
+                  {filteredData.length} {isKegiatan ? 'Kegiatan' : 'Dokumen'}
+                </span>
+              </div>
+
+              {/* Active Table Search / Column Filter Chips */}
+              {hasTableFilters && (
+                <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-slate-500 font-semibold">Filter Tabel Aktif:</span>
+                    {globalSearch && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-medium">
+                        Pencarian: &quot;{globalSearch}&quot;
+                        <button onClick={() => setGlobalSearch('')} className="hover:text-sky-900 font-bold ml-1">
+                          ✕
+                        </button>
+                      </span>
+                    )}
+                    {Object.entries(colFilters).map(([k, v]) =>
+                      v ? (
+                        <span
+                          key={k}
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-medium"
+                        >
+                          {k}: &quot;{v}&quot;
+                          <button
+                            onClick={() =>
+                              setColFilters(prev => {
+                                const n = { ...prev };
+                                delete n[k];
+                                return n;
+                              })
+                            }
+                            className="hover:text-sky-900 font-bold ml-1"
+                          >
+                            ✕
+                          </button>
+                        </span>
+                      ) : null
+                    )}
                   </div>
-                )}
-              </div>
+                  <button
+                    onClick={handleResetFilters}
+                    className="text-xs font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1 hover:underline"
+                  >
+                    <FilterX className="w-3.5 h-3.5" />
+                    Reset Semua Filter
+                  </button>
+                </div>
+              )}
             </div>
+
+            {/* Data Table Card */}
+            <MainCooperationTable
+              columns={activeColumns}
+              visibleCols={visibleCols}
+              sortConfig={sortConfig}
+              onSort={handleSort}
+              colFilters={colFilters}
+              onColFilterChange={(key, value) => setColFilters(prev => ({ ...prev, [key]: value }))}
+              enrichedData={statsData}
+              paginatedData={paginatedData}
+              totalFilteredCount={filteredData.length}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+              onItemsPerPageChange={size => {
+                setItemsPerPage(size);
+                setCurrentPage(1);
+              }}
+              onSelectMitra={setSelectedMitra}
+              onResetFilters={handleResetFilters}
+              onToggleCol={toggleCol}
+              onResetCols={() => setVisibleCols(getDefaultVisibleCols(viewMode))}
+              onRowClick={
+                isKegiatan
+                  ? (row) => setSelectedKegiatan(row as JoinedKegiatan & { status: string })
+                  : undefined
+              }
+              footerActions={
+                <>
+                  <button
+                    type="button"
+                    onClick={handleExport}
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all shadow-xs shadow-emerald-600/20 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Excel</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadAllZip}
+                    disabled={zipState.isOpen && zipState.stage !== 'completed' && zipState.stage !== 'error'}
+                    className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all shadow-xs shadow-orange-500/20 cursor-pointer"
+                    title="Unduh seluruh file dokumen terkait hasil filter saat ini dalam format ZIP"
+                  >
+                    <FolderDown className="w-3.5 h-3.5" />
+                    <span>ZIP Dokumen</span>
+                  </button>
+                </>
+              }
+              emptyMessage={
+                isKegiatan
+                  ? 'Tidak ada data kerja sama yang sesuai dengan filter.'
+                  : 'Tidak ada dokumen yang sesuai dengan filter.'
+              }
+            />
           </div>
-
-          {/* Active Filter Chips / Reset */}
-          {hasActiveFilters && (
-            <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-slate-500 font-semibold">Filter Aktif:</span>
-                {globalSearch && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-medium">
-                    Pencarian: &quot;{globalSearch}&quot;
-                    <button onClick={() => setGlobalSearch('')} className="hover:text-sky-900 font-bold ml-1">✕</button>
-                  </span>
-                )}
-                {Object.entries(colFilters).map(([k, v]) => v ? (
-                  <span key={k} className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-medium">
-                    {k}: &quot;{v}&quot;
-                    <button onClick={() => setColFilters(prev => { const n = {...prev}; delete n[k]; return n; })} className="hover:text-sky-900 font-bold ml-1">✕</button>
-                  </span>
-                ) : null)}
-              </div>
-              <button
-                onClick={handleResetFilters}
-                className="text-xs font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1 hover:underline"
-              >
-                <FilterX className="w-3.5 h-3.5" />
-                Reset Semua Filter
-              </button>
-            </div>
-          )}
         </div>
-
-        {/* SECTION: Data Table Card */}
-        <MainCooperationTable
-          columns={COLUMNS}
-          visibleCols={visibleCols}
-          sortConfig={sortConfig}
-          onSort={handleSort}
-          colFilters={colFilters}
-          onColFilterChange={(key, value) => setColFilters(prev => ({ ...prev, [key]: value }))}
-          enrichedData={statsData}
-          paginatedData={paginatedData}
-          totalFilteredCount={filteredData.length}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage}
-          onItemsPerPageChange={(size) => {
-            setItemsPerPage(size);
-            setCurrentPage(1);
-          }}
-          onSelectMitra={setSelectedMitra}
-          onResetFilters={handleResetFilters}
-        />
       </main>
 
-      {/* MODAL 1: Mitra Detail Modal (SDGs Theme Clean White & Sky) */}
+      {/* Mobile / Tablet Filter Slide-Over Drawer */}
+      {mobileFilterOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            onClick={() => setMobileFilterOpen(false)}
+          />
+          <div className="relative z-10 w-80 max-w-[85vw] h-full bg-[#F4F9FD] p-3 overflow-y-auto shadow-2xl">
+            <FilterSidebar
+              {...sidebarProps}
+              onClose={() => setMobileFilterOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 1: Kegiatan Detail Modal */}
+      <KegiatanDetailModal
+        kegiatan={selectedKegiatan}
+        onClose={() => setSelectedKegiatan(null)}
+        onSelectMitra={(m) => setSelectedMitra(m)}
+      />
+
+      {/* MODAL 2: Mitra Detail Modal (stacked above Kegiatan modal if opened from it) */}
       <MitraDetailModal
         mitra={selectedMitra}
         onClose={() => setSelectedMitra(null)}
       />
 
-      {/* MODAL 2: ZIP Download Progress Modal (SDGs Theme) */}
+      {/* MODAL 2: ZIP Download Progress Modal */}
       <ZipProgressModal
         state={zipState}
         onCancel={handleCancelZip}

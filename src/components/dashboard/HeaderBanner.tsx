@@ -1,27 +1,25 @@
 'use client';
 
 import React from 'react';
-import { Globe, Sparkles } from 'lucide-react';
-import { SDGS_THEME } from '@/lib/theme';
+import { FileText, Handshake } from 'lucide-react';
+import type { DatasetViewMode } from '@/types';
 
 interface HeaderBannerProps {
-  activePillFilter?: string;
-  onSelectPillFilter?: (filter: string) => void;
+  viewMode: DatasetViewMode;
+  onChangeViewMode: (mode: DatasetViewMode) => void;
 }
 
-export default function HeaderBanner({ activePillFilter = 'Semua', onSelectPillFilter }: HeaderBannerProps) {
-  const pillOptions = ['Semua', 'Nasional', 'MOU', 'PKS', 'Internasional'];
-
+export default function HeaderBanner({ viewMode, onChangeViewMode }: HeaderBannerProps) {
   return (
     <header className="w-full bg-white/95 backdrop-blur-md border-b border-sky-100 shadow-xs sticky top-0 z-40">
       {/* Top Navbar Row */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100/80">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
         {/* Left Branding & Official POLNEP Logo */}
         <div className="flex items-center gap-3">
           <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
-            <img 
-              src="/assets/logo-polnep.png" 
-              alt="Logo Politeknik Negeri Pontianak" 
+            <img
+              src="/assets/logo-polnep.png"
+              alt="Logo Politeknik Negeri Pontianak"
               className="w-10 h-10 object-contain hover:scale-105 transition-transform duration-200"
             />
           </div>
@@ -40,55 +38,40 @@ export default function HeaderBanner({ activePillFilter = 'Semua', onSelectPillF
           </div>
         </div>
 
-        {/* Right Badges & Quick Nav Pills */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Orange Year / Data Terkini Badge */}
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-600 text-white shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-orange-200" />
-            {SDGS_THEME.assets.yearPill}
-          </span>
+        {/* Right 2-Button Data Mode Switcher */}
+        <div
+          role="group"
+          aria-label="Pilih acuan data"
+          className="bg-sky-50/80 p-1 rounded-xl border border-sky-200/80 inline-flex items-center gap-1"
+        >
+          <button
+            type="button"
+            onClick={() => onChangeViewMode('kegiatan')}
+            aria-pressed={viewMode === 'kegiatan'}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm transition-all cursor-pointer ${
+              viewMode === 'kegiatan'
+                ? 'bg-sky-600 text-white shadow-xs font-semibold'
+                : 'text-slate-600 hover:text-sky-800 hover:bg-white/70 font-medium'
+            }`}
+          >
+            <Handshake className="w-3.5 h-3.5 shrink-0" />
+            <span>Data Kerja Sama</span>
+          </button>
 
-          {/* Nav Pills in dark slate */}
-          <div className="hidden md:flex items-center gap-1 bg-slate-100 p-0.5 rounded-full border border-slate-200 text-xs">
-            {pillOptions.map((pill) => {
-              const isActive = activePillFilter.toLowerCase() === pill.toLowerCase();
-              return (
-                <button
-                  key={pill}
-                  onClick={() => onSelectPillFilter?.(pill)}
-                  className={`px-3 py-1 rounded-full font-medium transition-all duration-150 ${
-                    isActive
-                      ? 'bg-slate-900 text-white shadow-xs font-semibold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-                  }`}
-                >
-                  {pill}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Language Switcher Pill */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-slate-200 text-slate-600 text-xs font-medium hover:bg-slate-50 transition-colors cursor-default">
-            <Globe className="w-3.5 h-3.5 text-sky-600" />
-            <span>ID</span>
-            <span className="text-slate-300">/</span>
-            <span className="text-slate-400">EN</span>
-          </div>
+          <button
+            type="button"
+            onClick={() => onChangeViewMode('dokumen')}
+            aria-pressed={viewMode === 'dokumen'}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm transition-all cursor-pointer ${
+              viewMode === 'dokumen'
+                ? 'bg-sky-600 text-white shadow-xs font-semibold'
+                : 'text-slate-600 hover:text-sky-800 hover:bg-white/70 font-medium'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5 shrink-0" />
+            <span>Data Dokumen Kerja Sama</span>
+          </button>
         </div>
-      </div>
-
-      {/* Main Title Banner Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 text-center">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-sky-600">
-          PORTAL DATA KERJA SAMA
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm md:text-base font-bold tracking-wide uppercase">
-          <span className="text-sky-800">{SDGS_THEME.assets.headerSubtitlePrefix} </span>
-          <span className="text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200/80">
-            {SDGS_THEME.assets.headerSubtitleHighlight}
-          </span>
-        </p>
       </div>
     </header>
   );

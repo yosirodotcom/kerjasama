@@ -1,24 +1,26 @@
 'use client';
 
 import React from 'react';
-import type { JoinedDokumen } from '@/types';
-import { TrendingUp, FileText, MapPin, ChevronRight, ChevronLeft, Layers } from 'lucide-react';
-import { parseAppDate } from '@/lib/dateUtils';
-import { isBefore } from 'date-fns';
+import type { DatasetViewMode, JoinedDokumen, JoinedKegiatan } from '@/types';
+import { FileText, ChevronRight, ChevronLeft } from 'lucide-react';
+import { checkStatus } from '@/lib/dateUtils';
+import { splitIku, splitMulti } from '@/lib/statsFilter';
 
 interface StatsOverviewProps {
-  data: JoinedDokumen[];
-  onFilterStatus?: (status: string) => void;
-  onFilterJenis?: (jenis: string) => void;
+  viewMode: DatasetViewMode;
+  data: (JoinedDokumen | JoinedKegiatan)[];
+  onFilterStatus?: (status: 'Active' | 'Expired') => void;
   onFilterProgram?: (program: string) => void;
+  onFilterKategori?: (kategori: string) => void;
+  onFilterUnit?: (unit: string) => void;
   onFilterIku?: (iku: string) => void;
   /** Label of the active filter period, e.g. "Tahun 2026". */
   periodLabel?: string;
   /** Label of the comparison period, e.g. "vs 2025". */
   comparisonLabel?: string;
-  /** Document count in the comparison period (same attribute filters). */
+  /** Record count in the comparison period (same attribute filters). */
   previousCount?: number;
-  /** Document counts per time bucket within the active period. */
+  /** Record counts per time bucket within the active period. */
   trend?: number[];
 }
 
@@ -32,191 +34,42 @@ function buildTrendPaths(series: number[]) {
 }
 
 export default function StatsOverview({
+  viewMode,
   data,
   onFilterStatus,
-  onFilterJenis,
   onFilterProgram,
+  onFilterKategori,
+  onFilterUnit,
   onFilterIku,
   periodLabel = 'Semua Periode',
   comparisonLabel = '',
   previousCount,
   trend = [],
 }: StatsOverviewProps) {
-  // Aggregate real-time statistics
-  const total = data.length || 1;
-
-  // Proporsi dan jumlah kerja sama yang mendukung IKU (mengacu pada T_kegiatan.iku)
-  const ikuStats = React.useMemo(() => {
-    const ksList = data.filter((d) => {
-      const j = (d.jenis_dokumen || '').toUpperCase();
-      return (
-        j.includes('PKS') ||
-        j.includes('PERJANJIAN KERJA') ||
-        j.includes('PSM') ||
-        j.includes('KONTRAK')
-      );
-    });
-
-    const targetList = ksList.length > 0 ? ksList : data;
-    const totalKS = targetList.length || 1;
-
-    const countMap: Record<string, number> = {};
-    let totalWithIku = 0;
-    let nonIkuCount = 0;
-
-    targetList.forEach((d) => {
-      const rawIku = (d.iku || '').trim();
-      if (!rawIku || rawIku === '-' || rawIku.toLowerCase() === 'non-iku' || rawIku.toLowerCase() === 'nan') {
-        nonIkuCount++;
-      } else {
-        const items = rawIku.split(',').map((s) => s.trim()).filter(Boolean);
-        if (items.length === 0) {
-          nonIkuCount++;
-        } else {
-          items.forEach((item) => {
-            countMap[item] = (countMap[item] || 0) + 1;
-          });
-          totalWithIku++;
-        }
-      }
-    });
-
-    const colorConfig: Record<string, { stroke: string; dotClass: string }> = {
-      'IKU 5': { stroke: '#0284C7', dotClass: 'bg-sky-600' },
-      'IKU 9': { stroke: '#7C3AED', dotClass: 'bg-violet-600' },
-      'IKU 2': { stroke: '#0D9488', dotClass: 'bg-teal-600' },
-      'IKU 1': { stroke: '#EA580C', dotClass: 'bg-orange-600' },
-      'IKU 3': { stroke: '#2563EB', dotClass: 'bg-blue-600' },
-      'IKU 4': { stroke: '#D97706', dotClass: 'bg-amber-600' },
-      'IKU 6': { stroke: '#E11D48', dotClass: 'bg-rose-600' },
-      'IKU 7': { stroke: '#4F46E5', dotClass: 'bg-indigo-600' },
-      'IKU 8': { stroke: '#059669', dotClass: 'bg-emerald-600' },
-    };
-
-    const ikuItems = Object.entries(countMap)
-      .sort((a, b) => b[1] - a[1])
-      .map(([name, count]) => {
-        const pctNumber = (count / totalKS) * 100;
-        const cfg = colorConfig[name] || { stroke: '#64748B', dotClass: 'bg-slate-500' };
-        return {
-          name,
-          count,
-          pct: pctNumber,
-          pctFormatted: pctNumber >= 10 ? pctNumber.toFixed(0) : pctNumber.toFixed(1),
-          stroke: cfg.stroke,
-          dotClass: cfg.dotClass,
-        };
-      });
-
-    const nonIkuPct = (nonIkuCount / totalKS) * 100;
-    const allSlices: {
-      name: string;
-      count: number;
-      pct: number;
-      stroke: string;
-      dotClass: string;
-      offset: number;
-    }[] = [];
-
-    let currentOffset = 0;
-    ikuItems.forEach((item) => {
-      allSlices.push({
-        name: item.name,
-        count: item.count,
-        pct: item.pct,
-        stroke: item.stroke,
-        dotClass: item.dotClass,
-        offset: currentOffset,
-      });
-      currentOffset += item.pct;
-    });
-
-    if (nonIkuCount > 0) {
-      allSlices.push({
-        name: 'Belum Terpetakan',
-        count: nonIkuCount,
-        pct: nonIkuPct,
-        stroke: '#CBD5E1',
-        dotClass: 'bg-slate-300',
-        offset: currentOffset,
-      });
-    }
-
-    const totalIkuPct = Math.round((totalWithIku / totalKS) * 100);
-
-    return {
-      totalKS,
-      totalWithIku,
-      totalIkuPct,
-      ikuItems,
-      nonIkuCount,
-      nonIkuPct: nonIkuPct >= 10 ? nonIkuPct.toFixed(0) : nonIkuPct.toFixed(1),
-      allSlices,
-    };
-  }, [data]);
-
-  // Rasio kerja sama aktif mengacu pada T_kegiatan.tgl_selesai
-  const kerjaSamaStatusCounts = React.useMemo(() => {
-    const ksList = data.filter((d) => {
-      const j = (d.jenis_dokumen || '').toUpperCase();
-      return j.includes('PKS') || j.includes('PERJANJIAN KERJA') || j.includes('PSM') || j.includes('KONTRAK');
-    });
-
-    const targetList = ksList.length > 0 ? ksList : data;
-    const totalKS = targetList.length || 1;
-
+  const statusCounts = React.useMemo(() => {
+    const total = data.length || 1;
     let active = 0;
     let expired = 0;
     let unknown = 0;
 
-    targetList.forEach((d) => {
-      const effectiveEnd = d.tgl_selesai_kegiatan || d.tanggal_berakhir;
-      if (!effectiveEnd) {
-        unknown++;
-        return;
-      }
-      const parsed = parseAppDate(effectiveEnd);
-      if (!parsed) {
-        unknown++;
-      } else if (isBefore(parsed, new Date())) {
-        expired++;
-      } else {
-        active++;
-      }
+    data.forEach((d) => {
+      const s = checkStatus(d.tanggal_berakhir);
+      if (s === 'Active') active++;
+      else if (s === 'Expired') expired++;
+      else unknown++;
     });
 
     return {
-      total: totalKS,
+      total,
       active,
       expired,
       unknown,
-      activePct: Math.round((active / totalKS) * 100),
-      expiredPct: Math.round((expired / totalKS) * 100),
+      activePct: Math.round((active / total) * 100),
+      expiredPct: Math.round((expired / total) * 100),
     };
   }, [data]);
 
-  const jenisCounts = React.useMemo(() => {
-    let mou = 0;
-    let pks = 0;
-    let lainnya = 0;
-
-    data.forEach((d) => {
-      const j = (d.jenis_dokumen || '').toUpperCase();
-      if (j.includes('MOU')) mou++;
-      else if (j.includes('PKS') || j.includes('PERJANJIAN KERJASAMA') || j.includes('PERJANJIAN KERJA SAMA')) pks++;
-      else lainnya++;
-    });
-
-    return {
-      mou,
-      pks,
-      lainnya,
-      mouPct: Math.round((mou / total) * 100),
-      pksPct: Math.round((pks / total) * 100),
-      lainnyaPct: Math.max(0, 100 - Math.round((mou / total) * 100) - Math.round((pks / total) * 100)),
-    };
-  }, [data, total]);
-
+  // Mode 'dokumen': breakdown jenis dokumen & tindak lanjut MoU
   const detailedDocCounts = React.useMemo(() => {
     let pks = 0;
     let mou = 0;
@@ -237,17 +90,131 @@ export default function StatsOverview({
   }, [data]);
 
   const pksFollowUpCount = React.useMemo(() => {
-    return data.filter((d) => {
+    if (viewMode !== 'dokumen') return 0;
+    return (data as JoinedDokumen[]).filter((d) => {
       const j = (d.jenis_dokumen || '').toUpperCase();
       const isPks = j.includes('PKS') || j.includes('PERJANJIAN KERJASAMA') || j.includes('PERJANJIAN KERJA SAMA');
       return isPks && Boolean(d.ref_mou && d.ref_mou.trim());
     }).length;
-  }, [data]);
+  }, [data, viewMode]);
 
-  // Kerja sama implementatif/operasional (PKS, PSM, Kontrak)
-  const totalKerjaSama = React.useMemo(() => {
-    return detailedDocCounts.pks + detailedDocCounts.psm + detailedDocCounts.kontrak;
-  }, [detailedDocCounts]);
+  // Mode 'kegiatan': dukungan IKU, jenis dokumen (MoU, PKS, Kontrak, IA, PSM), & jumlah mitra unik
+  const kegiatanSummary = React.useMemo(() => {
+    const empty = {
+      withIku: 0,
+      ikuPct: 0,
+      uniqueMitraCount: 0,
+      ikuBreakdown: [] as { name: string; count: number; stroke: string; dotClass: string }[],
+      ikuSlices: [] as { name: string; pct: number; offset: number; stroke: string }[],
+      docTypeList: [] as { label: string; count: number; dotClass: string; barClass: string; title: string }[],
+      totalDocs: 0,
+    };
+    if (viewMode !== 'kegiatan') return empty;
+
+    let withIku = 0;
+    const ikuMap = new Map<string, { name: string; count: number }>();
+    const docTypeCounts = { mou: 0, pks: 0, kontrak: 0, ia: 0, psm: 0 };
+    const uniqueMitras = new Set<string>();
+
+    (data as JoinedKegiatan[]).forEach((k) => {
+      k.mitras.forEach((m) => {
+        const mName = (m.nama || '').trim().toUpperCase();
+        if (mName) uniqueMitras.add(mName);
+      });
+
+      const ikus = splitIku(k.iku);
+      if (ikus.length > 0) {
+        withIku++;
+        const seenIku = new Set<string>();
+        ikus.forEach((item) => {
+          const key = item.toUpperCase();
+          if (seenIku.has(key)) return;
+          seenIku.add(key);
+          const existing = ikuMap.get(key);
+          if (existing) existing.count++;
+          else ikuMap.set(key, { name: item, count: 1 });
+        });
+      }
+
+      const rawTypes = k.linked_dokumen.length > 0
+        ? k.linked_dokumen.map((doc) => doc.jenis_dokumen)
+        : splitMulti(k.jenis_dokumen);
+      const flags = { mou: false, pks: false, kontrak: false, ia: false, psm: false };
+
+      rawTypes.forEach((raw) => {
+        const j = (raw || '').trim().toUpperCase();
+        if (!j) return;
+        if (j.includes('MOU') || j.includes('NOTA KESEPAHAMAN')) flags.mou = true;
+        if (j.includes('PKS') || j.includes('PERJANJIAN KERJA')) flags.pks = true;
+        if (j.includes('KONTRAK')) flags.kontrak = true;
+        if (j === 'IA' || j.includes('IMPLEMENTATION') || j.includes('RENCANA IMPLEMENTASI')) flags.ia = true;
+        if (j.includes('PSM') || j.includes('SWAKELOLA')) flags.psm = true;
+      });
+
+      if (flags.mou) docTypeCounts.mou++;
+      if (flags.pks) docTypeCounts.pks++;
+      if (flags.kontrak) docTypeCounts.kontrak++;
+      if (flags.ia) docTypeCounts.ia++;
+      if (flags.psm) docTypeCounts.psm++;
+    });
+
+    const ikuPalette = [
+      { stroke: '#0284C7', dotClass: 'bg-sky-600' },
+      { stroke: '#0D9488', dotClass: 'bg-teal-600' },
+      { stroke: '#7C3AED', dotClass: 'bg-violet-600' },
+      { stroke: '#EA580C', dotClass: 'bg-orange-600' },
+      { stroke: '#059669', dotClass: 'bg-emerald-600' },
+      { stroke: '#2563EB', dotClass: 'bg-blue-600' },
+      { stroke: '#D97706', dotClass: 'bg-amber-600' },
+      { stroke: '#E11D48', dotClass: 'bg-rose-600' },
+    ];
+
+    const ikuBreakdown = Array.from(ikuMap.values())
+      .sort((a, b) => a.name.localeCompare(b.name, 'id', { numeric: true }))
+      .map((item, idx) => ({
+        ...item,
+        ...ikuPalette[idx % ikuPalette.length],
+      }));
+
+    const nonIkuCount = Math.max(0, data.length - withIku);
+    const ikuMentionSum = ikuBreakdown.reduce((acc, item) => acc + item.count, 0);
+    const ikuDenom = ikuMentionSum + nonIkuCount || 1;
+    const ikuSlices: { name: string; pct: number; offset: number; stroke: string }[] = [];
+    let ikuOffset = 0;
+    ikuBreakdown.forEach((item) => {
+      const pct = (item.count / ikuDenom) * 100;
+      ikuSlices.push({ name: item.name, pct, offset: ikuOffset, stroke: item.stroke });
+      ikuOffset += pct;
+    });
+    if (nonIkuCount > 0) {
+      ikuSlices.push({
+        name: 'Non-IKU',
+        pct: (nonIkuCount / ikuDenom) * 100,
+        offset: ikuOffset,
+        stroke: '#E2E8F0',
+      });
+    }
+
+    const docTypeList = [
+      { label: 'MoU', count: docTypeCounts.mou, dotClass: 'bg-teal-500', barClass: 'bg-teal-500', title: 'Nota Kesepahaman' },
+      { label: 'PKS', count: docTypeCounts.pks, dotClass: 'bg-sky-600', barClass: 'bg-sky-600', title: 'Perjanjian Kerja Sama' },
+      { label: 'Kontrak', count: docTypeCounts.kontrak, dotClass: 'bg-orange-500', barClass: 'bg-orange-500', title: 'Kontrak' },
+      { label: 'IA', count: docTypeCounts.ia, dotClass: 'bg-violet-600', barClass: 'bg-violet-600', title: 'Implementation Arrangement' },
+      { label: 'PSM', count: docTypeCounts.psm, dotClass: 'bg-emerald-600', barClass: 'bg-emerald-600', title: 'Perjanjian Swakelola Mitra' },
+    ];
+
+    const totalDocs = docTypeList.reduce((acc, d) => acc + d.count, 0);
+
+    return {
+      withIku,
+      ikuPct: Math.round((withIku / (data.length || 1)) * 100),
+      uniqueMitraCount: uniqueMitras.size,
+      ikuBreakdown,
+      ikuSlices,
+      docTypeList,
+      totalDocs,
+    };
+  }, [data, viewMode]);
 
   const growth = React.useMemo(() => {
     if (previousCount === undefined) return null;
@@ -258,171 +225,268 @@ export default function StatsOverview({
 
   const trendPaths = React.useMemo(() => buildTrendPaths(trend), [trend]);
 
-  // Ranking Kategori Kerja Sama (Top 5 per halaman)
+  // Ranking Kategori / Ruang Lingkup (Top 5 per halaman)
   const [categoryPage, setCategoryPage] = React.useState(0);
+  const [unitPage, setUnitPage] = React.useState(0);
+
+  const rankedUnits = React.useMemo(() => {
+    if (viewMode !== 'kegiatan') return [];
+    const counts: Record<string, number> = {};
+    (data as JoinedKegiatan[]).forEach((k) => {
+      new Set(k.units).forEach((u) => {
+        if (u) counts[u] = (counts[u] || 0) + 1;
+      });
+    });
+    return Object.entries(counts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'id'));
+  }, [data, viewMode]);
 
   const rankedCategories = React.useMemo(() => {
     const counts: Record<string, number> = {};
     data.forEach((d) => {
-      const j = (d.jenis_dokumen || '').toUpperCase();
-      const isKs = j.includes('PKS') || j.includes('PERJANJIAN KERJA') || j.includes('PSM') || j.includes('KONTRAK');
-      if (!isKs) return;
-      const cat = d.program?.trim() || 'Lainnya';
-      counts[cat] = (counts[cat] || 0) + 1;
+      const items = splitMulti(d.program);
+      if (items.length === 0) {
+        counts['Lainnya'] = (counts['Lainnya'] || 0) + 1;
+      } else {
+        new Set(items).forEach((cat) => {
+          counts[cat] = (counts[cat] || 0) + 1;
+        });
+      }
     });
-
-    if (Object.keys(counts).length === 0) {
-      data.forEach((d) => {
-        const cat = d.program?.trim() || 'Lainnya';
-        counts[cat] = (counts[cat] || 0) + 1;
-      });
-    }
 
     return Object.entries(counts)
       .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count);
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'id'));
   }, [data]);
 
-  const pageSize = 5;
-  const totalCategoryPages = Math.ceil(rankedCategories.length / pageSize) || 1;
-  const safeCategoryPage = Math.min(categoryPage, totalCategoryPages - 1);
-  const currentCategories = rankedCategories.slice(
-    safeCategoryPage * pageSize,
-    (safeCategoryPage + 1) * pageSize
-  );
-  const maxCategoryCount = rankedCategories[0]?.count || 1;
+  const isKegiatan = viewMode === 'kegiatan';
+  const expiredLabel = isKegiatan ? 'Selesai' : 'Kedaluwarsa';
 
   return (
-    <div className="w-full space-y-5">
-      {/* SECTION 1: Capaian & Perkembangan Kerja Sama */}
-      <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-5 md:p-6 transition-all">
-        {/* Section Header */}
-        <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600">
-              <TrendingUp className="w-4 h-4" />
-            </div>
+    <div className="w-full space-y-4">
+      {data.length === 0 && (
+        <div className="flex items-center gap-2 rounded-2xl border border-dashed border-orange-200 bg-orange-50/70 px-4 py-3 text-xs font-medium text-orange-800">
+          <FileText className="h-4 w-4 shrink-0 text-orange-500" />
+          Tidak ada data {isKegiatan ? 'kerja sama' : 'dokumen kerja sama'} yang cocok dengan filter pada periode {periodLabel}.
+        </div>
+      )}
+
+      {/* 3 Main Stat Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Card 1: Total Kerja Sama / Total Dokumen Kerja Sama */}
+        <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-slate-800">Capaian Kerja Sama POLNEP</h2>
-              <p className="text-xs text-slate-500">Statistik dokumen kerja sama • {periodLabel}</p>
+              <span className="text-xs font-bold text-sky-800 uppercase tracking-wider">
+                {isKegiatan ? 'Total Kerja Sama' : 'Total Dokumen Kerja Sama'}
+              </span>
+              <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                <span className="text-3xl font-extrabold text-slate-900">{data.length}</span>
+                <span className="text-xs text-slate-500 font-semibold">
+                  {isKegiatan ? 'kegiatan' : 'dokumen'}
+                </span>
+                {isKegiatan && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80 text-[11px] font-bold">
+                    {kegiatanSummary.uniqueMitraCount} Mitra
+                  </span>
+                )}
+              </div>
             </div>
+            {growth && (
+              <span
+                title={`${previousCount} ${isKegiatan ? 'kegiatan' : 'dokumen'} ${comparisonLabel}`}
+                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                  growth.positive
+                    ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                    : 'text-rose-700 bg-rose-50 border-rose-200'
+                }`}
+              >
+                {growth.text} <span className="font-medium opacity-75">{comparisonLabel}</span>
+              </span>
+            )}
           </div>
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping"></span>
-            Data Terverifikasi
-          </span>
+
+          {isKegiatan ? (
+            <div className="my-2 space-y-2.5 flex-1 flex flex-col justify-center">
+              {/* Single Compact Donut Row: Dukungan IKU */}
+              <div className="flex items-center gap-3 px-2.5 py-2 rounded-xl bg-sky-50/50 border border-sky-100">
+                <MiniDonut
+                  slices={kegiatanSummary.ikuSlices}
+                  centerPrimary={`${kegiatanSummary.ikuPct}%`}
+                  centerSecondary={`${kegiatanSummary.withIku} KS`}
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-900">
+                      Dukungan IKU
+                    </span>
+                    <span className="text-[10px] font-semibold text-sky-700">
+                      {kegiatanSummary.withIku}/{data.length}
+                    </span>
+                  </div>
+                  {kegiatanSummary.ikuBreakdown.length === 0 ? (
+                    <p className="text-[11px] text-slate-400">Belum ada IKU</p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
+                      {kegiatanSummary.ikuBreakdown.map((item) => (
+                        <button
+                          key={item.name}
+                          type="button"
+                          onClick={() => onFilterIku?.(item.name)}
+                          title={`Klik untuk filter ${item.name} (${item.count} kegiatan)`}
+                          className="flex items-center justify-between px-1 py-0.5 rounded hover:bg-sky-100/70 transition-colors cursor-pointer"
+                        >
+                          <span className="flex items-center gap-1 text-slate-700 font-medium truncate">
+                            <span className={`w-2 h-2 rounded-full ${item.dotClass} shrink-0`} />
+                            <span className="truncate">{item.name}</span>
+                          </span>
+                          <span className="font-bold text-slate-900 tabular-nums shrink-0 ml-1">
+                            {item.count}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Compact Segmented Bar + Inline Legend: Jenis Dokumen */}
+              <div className="space-y-1.5 px-0.5">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="font-bold uppercase tracking-wider text-slate-600">
+                    Dokumen Pendukung
+                  </span>
+                  <span className="font-bold text-slate-800">
+                    {kegiatanSummary.totalDocs} Dokumen
+                  </span>
+                </div>
+
+                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex">
+                  {kegiatanSummary.totalDocs > 0 &&
+                    kegiatanSummary.docTypeList.map((doc) => {
+                      if (doc.count === 0) return null;
+                      const pct = (doc.count / kegiatanSummary.totalDocs) * 100;
+                      return (
+                        <div
+                          key={doc.label}
+                          style={{ width: `${pct}%` }}
+                          className={`h-full ${doc.barClass} transition-all duration-500`}
+                          title={`${doc.label} (${doc.title}): ${doc.count}`}
+                        />
+                      );
+                    })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px]">
+                  {kegiatanSummary.docTypeList.map((doc) => (
+                    <span
+                      key={doc.label}
+                      title={doc.title}
+                      className="inline-flex items-center gap-1 text-slate-600"
+                    >
+                      <span className={`w-1.5 h-1.5 rounded-full ${doc.dotClass} shrink-0`} />
+                      <span className="font-medium">{doc.label}</span>
+                      <span className="font-bold text-slate-800 tabular-nums">{doc.count}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="my-2.5 space-y-2">
+                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-sky-50/80 border border-sky-200/60 text-xs">
+                  <span className="text-slate-600 font-medium">Tindak Lanjut MoU Sebelumnya:</span>
+                  <span className="font-bold text-sky-800">{pksFollowUpCount} PKS</span>
+                </div>
+
+                <div className="pt-1.5 border-t border-slate-100">
+                  <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-600">
+                    <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold" title="Perjanjian Kerja Sama">
+                      PKS: {detailedDocCounts.pks}
+                    </span>
+                    {detailedDocCounts.psm > 0 && (
+                      <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold" title="Perjanjian Swakelola Mitra">
+                        PSM: {detailedDocCounts.psm}
+                      </span>
+                    )}
+                    {detailedDocCounts.kontrak > 0 && (
+                      <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold" title="Kontrak">
+                        Kontrak: {detailedDocCounts.kontrak}
+                      </span>
+                    )}
+                    <span className="px-1.5 py-0.5 rounded bg-slate-100 font-medium text-slate-600" title="Nota Kesepahaman (Payung)">
+                      MoU: {detailedDocCounts.mou}
+                    </span>
+                    {detailedDocCounts.lainnya > 0 && (
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 font-medium text-slate-600" title="Rencana Implementasi / Lainnya">
+                        Lainnya: {detailedDocCounts.lainnya}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Trend Line Chart (dokumen mode only) */}
+              <div className="w-full h-12 my-1 relative">
+                {trendPaths ? (
+                  <svg viewBox="0 0 200 60" preserveAspectRatio="none" className="w-full h-full overflow-visible">
+                    <defs>
+                      <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#0284C7" stopOpacity="0.25" />
+                        <stop offset="100%" stopColor="#0284C7" stopOpacity="0.0" />
+                      </linearGradient>
+                    </defs>
+                    <path d={trendPaths.area} fill="url(#areaGradient)" className="transition-all duration-500" />
+                    <path
+                      d={trendPaths.line}
+                      fill="none"
+                      stroke="#0284C7"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                      className="transition-all duration-500"
+                    />
+                  </svg>
+                ) : (
+                  <div className="h-full flex items-center justify-center text-[11px] text-slate-400">
+                    Tren tidak tersedia
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
+            <span>{periodLabel}</span>
+          </div>
         </div>
 
-        {data.length === 0 && (
-          <div className="mb-5 flex items-center gap-2 rounded-xl border border-dashed border-orange-200 bg-orange-50/60 px-4 py-3 text-xs font-medium text-orange-800">
-            <FileText className="h-4 w-4 shrink-0 text-orange-500" />
-            Tidak ada dokumen kerja sama yang cocok dengan filter pada periode {periodLabel}.
-          </div>
-        )}
-
-        {/* 3 Main Stat Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* Card 1: Perkembangan Kerja Sama & Dokumen */}
-          <div className="bg-gradient-to-b from-sky-50/50 to-white p-4 sm:p-5 rounded-xl border border-sky-100 flex flex-col justify-between relative overflow-hidden group">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-bold text-sky-800 uppercase tracking-wider">Total Kerja Sama</span>
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-3xl font-extrabold text-slate-900">{totalKerjaSama}</span>
-                  <span className="text-xs text-slate-500 font-semibold">kerja sama</span>
-                </div>
-              </div>
-              {growth && (
-                <span
-                  title={`${previousCount} dokumen ${comparisonLabel}`}
-                  className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${
-                    growth.positive
-                      ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                      : 'text-rose-700 bg-rose-50 border-rose-200'
-                  }`}
-                >
-                  {growth.text} <span className="font-medium opacity-75">{comparisonLabel}</span>
-                </span>
-              )}
-            </div>
-
-            {/* Sub-info: Tindak Lanjut MoU & Rincian Dokumen per Jenis */}
-            <div className="my-2.5 space-y-2">
-              {/* Keterangan Tindak Lanjut MoU */}
-              <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-sky-50/80 border border-sky-200/60 text-xs">
-                <span className="text-slate-600 font-medium">Tindak Lanjut MoU Sebelumnya:</span>
-                <span className="font-bold text-sky-800">
-                  {pksFollowUpCount} PKS
-                </span>
-              </div>
-
-              {/* Keterangan Dokumen per Jenis */}
-              <div className="pt-1.5 border-t border-slate-100">
-                <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-                  <span className="font-semibold text-slate-700">Total {data.length} Dokumen:</span>
-                  <span className="text-[10px] text-slate-400">({totalKerjaSama} Kerja Sama + {detailedDocCounts.mou} MoU{detailedDocCounts.lainnya > 0 ? ` + ${detailedDocCounts.lainnya} Lainnya` : ''})</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-600">
-                  <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold" title="Perjanjian Kerja Sama">PKS: {detailedDocCounts.pks}</span>
-                  {detailedDocCounts.psm > 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold" title="Perjanjian Swakelola Mitra">PSM: {detailedDocCounts.psm}</span>
-                  )}
-                  {detailedDocCounts.kontrak > 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold" title="Kontrak">Kontrak: {detailedDocCounts.kontrak}</span>
-                  )}
-                  <span className="px-1.5 py-0.5 rounded bg-slate-100 font-medium text-slate-600" title="Nota Kesepahaman (Payung)">MoU: {detailedDocCounts.mou}</span>
-                  {detailedDocCounts.lainnya > 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-slate-100 font-medium text-slate-600" title="Rencana Implementasi / Lainnya">Lainnya: {detailedDocCounts.lainnya}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Trend Line Chart (documents per bucket in the active period) */}
-            <div className="w-full h-12 my-1 relative">
-              {trendPaths ? (
-                <svg viewBox="0 0 200 60" preserveAspectRatio="none" className="w-full h-full overflow-visible">
-                  <defs>
-                    <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#0284C7" stopOpacity="0.25" />
-                      <stop offset="100%" stopColor="#0284C7" stopOpacity="0.0" />
-                    </linearGradient>
-                  </defs>
-                  <path d={trendPaths.area} fill="url(#areaGradient)" className="transition-all duration-500" />
-                  <path
-                    d={trendPaths.line}
-                    fill="none"
-                    stroke="#0284C7"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    vectorEffect="non-scaling-stroke"
-                    className="transition-all duration-500"
-                  />
-                </svg>
-              ) : (
-                <div className="h-full flex items-center justify-center text-[11px] text-slate-400">Tren tidak tersedia</div>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-              <span>{periodLabel}</span>
-              <span className="text-sky-600 font-semibold flex items-center gap-0.5">
-                Berdasarkan Tgl Mulai <ChevronRight className="w-3 h-3" />
-              </span>
-            </div>
-          </div>
-
-          {/* Card 2: Circular Gauge Capaian Kerja Sama Aktif */}
-          <div className="bg-gradient-to-b from-sky-50/50 to-white p-4 sm:p-5 rounded-xl border border-sky-100 flex flex-col items-center justify-between text-center">
+        {/* Card 2: Top Unit (kegiatan) or Rasio Aktif (dokumen) */}
+        {isKegiatan ? (
+          <RankedBarCard
+            title="Top Unit Kerja Sama"
+            unitNoun="Unit"
+            emptyText="Tidak ada data unit"
+            countSuffix="KS"
+            footerRight={`${rankedUnits.length} Unit Aktif`}
+            items={rankedUnits}
+            page={unitPage}
+            onPageChange={setUnitPage}
+            tone="teal"
+            onSelect={(name) => onFilterUnit?.(name)}
+          />
+        ) : (
+          <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-4 sm:p-5 flex flex-col items-center justify-between text-center">
             <span className="text-xs font-bold text-sky-800 uppercase tracking-wider self-start">
-              Capaian Rasio Aktif
+              Rasio Dokumen Aktif
             </span>
-            
+
             {/* Donut Gauge Ring */}
             <div className="relative w-28 h-28 my-2 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                {/* Background Ring */}
                 <circle
                   cx="18"
                   cy="18"
@@ -431,7 +495,6 @@ export default function StatsOverview({
                   stroke="#E0F2FE"
                   strokeWidth="3.5"
                 />
-                {/* Active Segment */}
                 <circle
                   cx="18"
                   cy="18"
@@ -439,14 +502,13 @@ export default function StatsOverview({
                   fill="none"
                   stroke="#0284C7"
                   strokeWidth="3.5"
-                  strokeDasharray={`${kerjaSamaStatusCounts.activePct}, 100`}
+                  strokeDasharray={`${statusCounts.activePct}, 100`}
                   strokeLinecap="round"
                 />
               </svg>
-              {/* Inner Text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-2xl font-black text-slate-800">
-                  {kerjaSamaStatusCounts.activePct}%
+                  {statusCounts.activePct}%
                 </span>
                 <span className="text-[10px] text-slate-500 font-bold uppercase tracking-tight">
                   Status Aktif
@@ -458,321 +520,204 @@ export default function StatsOverview({
               <span
                 onClick={() => onFilterStatus?.('Active')}
                 className="font-medium text-slate-700 cursor-pointer hover:text-sky-700 transition-colors"
-                title="Klik untuk filter kerja sama aktif"
+                title="Klik untuk filter status aktif"
               >
-                <span className="font-bold text-sky-700">{kerjaSamaStatusCounts.active}</span> Kerja Sama Aktif
+                <span className="font-bold text-sky-700">{statusCounts.active}</span> Dokumen Aktif
               </span>
               <span
                 onClick={() => onFilterStatus?.('Expired')}
                 className="text-slate-500 font-medium cursor-pointer hover:text-rose-700 transition-colors"
-                title="Klik untuk filter kerja sama selesai"
+                title={`Klik untuk filter status ${expiredLabel.toLowerCase()}`}
               >
-                <span className="font-semibold text-rose-600">{kerjaSamaStatusCounts.expired}</span> Selesai
+                <span className="font-semibold text-rose-600">{statusCounts.expired}</span> {expiredLabel}
               </span>
             </div>
           </div>
+        )}
 
-          {/* Card 3: Top Kategori Kerja Sama Horizontal Bar */}
-          <div className="bg-gradient-to-b from-sky-50/50 to-white p-4 sm:p-5 rounded-xl border border-sky-100 flex flex-col justify-between">
-            {/* Header: Title and Pagination Next/Prev */}
-            <div className="flex items-start justify-between pb-1">
-              <div>
-                <span className="text-xs font-bold text-sky-800 uppercase tracking-wider block">
-                  Top Kategori Kerja Sama
-                </span>
-                <span className="text-[11px] text-slate-500 font-medium">
-                  {rankedCategories.length === 0
-                    ? '0 Kategori'
-                    : `Rank ${safeCategoryPage * pageSize + 1}–${Math.min(
-                        (safeCategoryPage + 1) * pageSize,
-                        rankedCategories.length
-                      )} dari ${rankedCategories.length} Kategori`}
-                </span>
-              </div>
+        {/* Card 3: Top Kategori / Ruang Lingkup Horizontal Bar */}
+        <RankedBarCard
+          title={isKegiatan ? 'Top Kategori Kerja Sama' : 'Top Ruang Lingkup Dokumen'}
+          unitNoun="Kategori"
+          emptyText="Tidak ada data kategori"
+          countSuffix={isKegiatan ? 'KS' : 'Dok'}
+          footerRight={`${data.length} ${isKegiatan ? 'Kegiatan' : 'Dokumen'}`}
+          items={rankedCategories}
+          page={categoryPage}
+          onPageChange={setCategoryPage}
+          tone="sky"
+          onSelect={(name) => {
+            if (isKegiatan && onFilterKategori) onFilterKategori(name);
+            else onFilterProgram?.(name);
+          }}
+        />
+      </div>
+    </div>
+  );
+}
 
-              {/* Prev / Next Pagination Buttons */}
-              <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => setCategoryPage((p) => Math.max(0, p - 1))}
-                  disabled={safeCategoryPage === 0}
-                  className="w-6 h-6 rounded flex items-center justify-center text-slate-600 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  title="5 Kategori Sebelumnya"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <span className="text-[10px] font-bold text-slate-600 px-1 select-none">
-                  {safeCategoryPage + 1}/{totalCategoryPages}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCategoryPage((p) =>
-                      Math.min(totalCategoryPages - 1, p + 1)
-                    )
-                  }
-                  disabled={safeCategoryPage >= totalCategoryPages - 1}
-                  className="w-6 h-6 rounded flex items-center justify-center text-slate-600 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  title="5 Kategori Berikutnya"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+function RankedBarCard({
+  title,
+  unitNoun,
+  emptyText,
+  countSuffix,
+  footerRight,
+  items,
+  page,
+  onPageChange,
+  tone,
+  onSelect,
+}: {
+  title: string;
+  unitNoun: string;
+  emptyText: string;
+  countSuffix: string;
+  footerRight: string;
+  items: { name: string; count: number }[];
+  page: number;
+  onPageChange: React.Dispatch<React.SetStateAction<number>>;
+  tone: 'sky' | 'teal';
+  onSelect: (name: string) => void;
+}) {
+  const pageSize = 5;
+  const totalPages = Math.ceil(items.length / pageSize) || 1;
+  const safePage = Math.min(page, totalPages - 1);
+  const currentItems = items.slice(safePage * pageSize, (safePage + 1) * pageSize);
+  const maxCount = items[0]?.count || 1;
 
-            {/* Horizontal Bar Chart List */}
-            <div className="my-2 space-y-1.5 flex-1 flex flex-col justify-center">
-              {currentCategories.length === 0 ? (
-                <div className="text-center py-6 text-xs text-slate-400">
-                  Tidak ada data kategori
-                </div>
-              ) : (
-                currentCategories.map((item, idx) => {
-                  const rank = safeCategoryPage * pageSize + idx + 1;
-                  const pct = Math.max(
-                    8,
-                    Math.round((item.count / maxCategoryCount) * 100)
-                  );
-                  return (
-                    <div
-                      key={item.name}
-                      onClick={() => onFilterProgram?.(item.name)}
-                      className="group relative w-full h-7 rounded-lg bg-slate-100/80 overflow-hidden border border-slate-200/60 hover:border-sky-300 transition-all cursor-pointer"
-                      title={`Klik untuk filter tabel: ${item.name} (${item.count} kerja sama)`}
-                    >
-                      {/* Horizontal Bar Fill */}
-                      <div
-                        className="h-full bg-gradient-to-r from-sky-200 via-sky-100 to-sky-50 border-r-2 border-sky-500 group-hover:from-sky-300 group-hover:via-sky-200 transition-all duration-300"
-                        style={{ width: `${pct}%` }}
-                      />
+  const fillClasses =
+    tone === 'teal'
+      ? 'from-teal-200 via-teal-100 to-teal-50 border-teal-500 group-hover:from-teal-300 group-hover:via-teal-200'
+      : 'from-sky-200 via-sky-100 to-sky-50 border-sky-500 group-hover:from-sky-300 group-hover:via-sky-200';
+  const rankTextClass = tone === 'teal' ? 'text-teal-900' : 'text-sky-900';
 
-                      {/* Text content inside the bar */}
-                      <div className="absolute inset-0 px-2.5 flex items-center justify-between pointer-events-none">
-                        <div className="flex items-center gap-1.5 truncate pr-2">
-                          <span className="text-[10px] font-extrabold text-sky-900 shrink-0">
-                            #{rank}
-                          </span>
-                          <span
-                            className="truncate font-semibold text-slate-800 text-[11px]"
-                            title={item.name}
-                          >
-                            {item.name}
-                          </span>
-                        </div>
-                        <span className="text-[11px] font-bold text-slate-900 shrink-0">
-                          {item.count}{' '}
-                          <span className="font-normal text-[10px] text-slate-500">
-                            KS
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
+  return (
+    <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-4 sm:p-5 flex flex-col justify-between">
+      <div className="flex items-start justify-between pb-1">
+        <div>
+          <span className="text-xs font-bold text-sky-800 uppercase tracking-wider block">
+            {title}
+          </span>
+          <span className="text-[11px] text-slate-500 font-medium">
+            {items.length === 0
+              ? `0 ${unitNoun}`
+              : `Rank ${safePage * pageSize + 1}–${Math.min(
+                  (safePage + 1) * pageSize,
+                  items.length
+                )} dari ${items.length} ${unitNoun}`}
+          </span>
+        </div>
 
-            {/* Footer */}
-            <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-              <span className="text-sky-600 font-medium">
-                Klik bar untuk filter tabel
-              </span>
-              <span className="font-semibold text-slate-600">
-                {rankedCategories.reduce((acc, c) => acc + c.count, 0)} Kerja Sama
-              </span>
-            </div>
-          </div>
+        <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 shadow-2xs">
+          <button
+            type="button"
+            onClick={() => onPageChange((p) => Math.max(0, p - 1))}
+            disabled={safePage === 0}
+            className="w-6 h-6 rounded flex items-center justify-center text-slate-600 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            title={`5 ${unitNoun} Sebelumnya`}
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <span className="text-[10px] font-bold text-slate-600 px-1 select-none">
+            {safePage + 1}/{totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => onPageChange((p) => Math.min(totalPages - 1, p + 1))}
+            disabled={safePage >= totalPages - 1}
+            className="w-6 h-6 rounded flex items-center justify-center text-slate-600 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            title={`5 ${unitNoun} Berikutnya`}
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
-      {/* SECTION 2: Status Breakdown & Jenis Dokumen Stacked Bars */}
-      <div className="bg-white rounded-2xl border border-sky-100 shadow-xs p-5 md:p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* Left: Donut Chart IKU (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col p-4 bg-slate-50/60 rounded-xl border border-slate-100">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h3 className="font-bold text-slate-800 text-sm">
-                  Dukungan IKU Kerja Sama
-                </h3>
-                <p className="text-[11px] text-slate-500 font-medium">
-                  Indikator Kinerja Utama
-                </p>
-              </div>
-              <span className="text-[11px] font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
-                {ikuStats.totalWithIku} / {ikuStats.totalKS} KS ({ikuStats.totalIkuPct}%)
-              </span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center gap-5">
-              {/* Donut representation */}
-              <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
-                <svg className="w-full h-full -rotate-90" viewBox="0 0 42 42">
-                  <circle cx="21" cy="21" r="16" fill="none" stroke="#F1F5F9" strokeWidth="5" />
-                  {ikuStats.allSlices.map((slice) => (
-                    <circle
-                      key={slice.name}
-                      cx="21"
-                      cy="21"
-                      r="16"
-                      pathLength={100}
-                      fill="none"
-                      stroke={slice.stroke}
-                      strokeWidth="5"
-                      strokeDasharray={`${slice.pct} 100`}
-                      strokeDashoffset={-slice.offset}
-                      className="transition-all duration-500"
-                    />
-                  ))}
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-xl font-black text-slate-900 leading-none">
-                    {ikuStats.totalWithIku}
-                  </span>
-                  <span className="text-[9px] text-sky-700 font-bold uppercase tracking-tight mt-0.5">
-                    Mendukung IKU
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-semibold">
-                    {ikuStats.totalIkuPct}% KS
+      <div className="my-2 space-y-1.5 flex-1 flex flex-col justify-center">
+        {currentItems.length === 0 ? (
+          <div className="text-center py-6 text-xs text-slate-400">{emptyText}</div>
+        ) : (
+          currentItems.map((item, idx) => {
+            const rank = safePage * pageSize + idx + 1;
+            const pct = Math.max(8, Math.round((item.count / maxCount) * 100));
+            return (
+              <div
+                key={item.name}
+                onClick={() => onSelect(item.name)}
+                className="group relative w-full h-7 rounded-lg bg-slate-100/80 overflow-hidden border border-slate-200/60 hover:border-sky-300 transition-all cursor-pointer"
+                title={`Klik untuk filter: ${item.name} (${item.count})`}
+              >
+                <div
+                  className={`h-full bg-gradient-to-r border-r-2 transition-all duration-300 ${fillClasses}`}
+                  style={{ width: `${pct}%` }}
+                />
+                <div className="absolute inset-0 px-2.5 flex items-center justify-between pointer-events-none">
+                  <div className="flex items-center gap-1.5 truncate pr-2">
+                    <span className={`text-[10px] font-extrabold shrink-0 ${rankTextClass}`}>
+                      #{rank}
+                    </span>
+                    <span
+                      className="truncate font-semibold text-slate-800 text-[11px]"
+                      title={item.name}
+                    >
+                      {item.name}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-900 shrink-0">
+                    {item.count}{' '}
+                    <span className="font-normal text-[10px] text-slate-500">
+                      {countSuffix}
+                    </span>
                   </span>
                 </div>
               </div>
+            );
+          })
+        )}
+      </div>
 
-              {/* Legend & Details: Proporsi diikuti jumlah kerja sama */}
-              <div className="space-y-1.5 text-xs w-full">
-                {ikuStats.ikuItems.map((item) => (
-                  <div
-                    key={item.name}
-                    onClick={() => onFilterIku?.(item.name)}
-                    className="flex items-center justify-between p-1.5 rounded-lg hover:bg-sky-50/80 transition-colors cursor-pointer group"
-                    title={`Klik untuk filter tabel: ${item.name} (${item.count} kerja sama)`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className={`w-2.5 h-2.5 rounded-full ${item.dotClass} shrink-0`} />
-                      <span className="font-semibold text-slate-700 group-hover:text-sky-700 transition-colors">
-                        {item.name}
-                      </span>
-                    </div>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="font-bold text-slate-900">
-                        {item.pctFormatted}%
-                      </span>
-                      <span className="text-[11px] text-slate-500 font-medium">
-                        ({item.count} Kerja Sama)
-                      </span>
-                    </div>
-                  </div>
-                ))}
+      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
+        <span className="text-sky-600 font-medium">Klik bar untuk filter tabel</span>
+        <span className="font-semibold text-slate-600">{footerRight}</span>
+      </div>
+    </div>
+  );
+}
 
-                {/* Non-IKU / Belum Terpetakan */}
-                <div
-                  onClick={() => onFilterIku?.('')}
-                  className="flex items-center justify-between p-1.5 rounded-lg hover:bg-slate-100/80 transition-colors cursor-pointer group"
-                  title={`Klik untuk reset filter IKU: Belum Terpetakan (${ikuStats.nonIkuCount} kerja sama)`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0" />
-                    <span className="font-medium text-slate-500 group-hover:text-slate-700 transition-colors">
-                      Belum Terpetakan
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-semibold text-slate-700">
-                      {ikuStats.nonIkuPct}%
-                    </span>
-                    <span className="text-[11px] text-slate-400 font-medium">
-                      ({ikuStats.nonIkuCount} Kerja Sama)
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Stacked Bar Jenis Dokumen (MoU vs PKS) (7 cols) */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-                <Layers className="w-4 h-4 text-sky-600" />
-                Proporsi Berdasarkan Jenis Dokumen Kerja Sama
-              </h3>
-              <span className="text-xs text-slate-400">MoU • PKS • Perjanjian Kerja Sama</span>
-            </div>
-
-            {/* Segmented Progress Bar */}
-            <div className="space-y-1.5">
-              <div className="w-full bg-slate-100 h-6 rounded-full overflow-hidden flex shadow-inner border border-slate-200/70 p-0.5">
-                <div
-                  style={{ width: `${jenisCounts.mouPct}%` }}
-                  className="bg-sky-600 h-full rounded-l-full flex items-center justify-center text-[10px] text-white font-bold transition-all duration-500"
-                  title={`MoU: ${jenisCounts.mou} (${jenisCounts.mouPct}%)`}
-                >
-                  {jenisCounts.mouPct > 15 ? `MoU ${jenisCounts.mouPct}%` : ''}
-                </div>
-                <div
-                  style={{ width: `${jenisCounts.pksPct}%` }}
-                  className="bg-teal-500 h-full flex items-center justify-center text-[10px] text-white font-bold transition-all duration-500"
-                  title={`PKS: ${jenisCounts.pks} (${jenisCounts.pksPct}%)`}
-                >
-                  {jenisCounts.pksPct > 15 ? `PKS ${jenisCounts.pksPct}%` : ''}
-                </div>
-                <div
-                  style={{ width: `${jenisCounts.lainnyaPct}%` }}
-                  className="bg-orange-500 h-full rounded-r-full flex items-center justify-center text-[10px] text-white font-bold transition-all duration-500"
-                  title={`Lainnya: ${jenisCounts.lainnya} (${jenisCounts.lainnyaPct}%)`}
-                >
-                  {jenisCounts.lainnyaPct > 10 ? `${jenisCounts.lainnyaPct}%` : ''}
-                </div>
-              </div>
-
-              {/* Progress Bar Footer Labels */}
-              <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
-                <button 
-                  onClick={() => onFilterJenis?.('MOU')}
-                  className="flex items-center gap-1.5 hover:text-sky-700 font-medium"
-                >
-                  <span className="w-2.5 h-2.5 rounded-sm bg-sky-600"></span>
-                  <span>MoU ({jenisCounts.mou})</span>
-                </button>
-                <button 
-                  onClick={() => onFilterJenis?.('PKS')}
-                  className="flex items-center gap-1.5 hover:text-teal-700 font-medium"
-                >
-                  <span className="w-2.5 h-2.5 rounded-sm bg-teal-500"></span>
-                  <span>PKS ({jenisCounts.pks})</span>
-                </button>
-                <div className="flex items-center gap-1.5 font-medium text-slate-500">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-orange-500"></span>
-                  <span>Lainnya ({jenisCounts.lainnya})</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Action Badges matching bottom of Section 2 in screenshot */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-sky-600 text-white shadow-xs">
-                <div className="flex items-center gap-2.5">
-                  <FileText className="w-5 h-5 text-sky-200" />
-                  <span className="text-xs font-bold">Dokumen Kerja Sama Nasional</span>
-                </div>
-                <span className="text-xs font-mono font-semibold bg-white/20 px-2 py-0.5 rounded-md">
-                  POLNEP Kalbar
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between p-3 rounded-xl bg-teal-600 text-white shadow-xs">
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="w-5 h-5 text-teal-200" />
-                  <span className="text-xs font-bold">Jaringan Kerja Sama</span>
-                </div>
-                <span className="text-xs font-mono font-semibold bg-white/20 px-2 py-0.5 rounded-md">
-                  Mitra POLNEP
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+function MiniDonut({
+  slices,
+  centerPrimary,
+  centerSecondary,
+  sizeClass = 'w-16 h-16',
+}: {
+  slices: { name: string; pct: number; offset: number; stroke: string }[];
+  centerPrimary: string;
+  centerSecondary: string;
+  sizeClass?: string;
+}) {
+  return (
+    <div className={`relative ${sizeClass} flex items-center justify-center shrink-0`}>
+      <svg className="w-full h-full -rotate-90" viewBox="0 0 42 42">
+        <circle cx="21" cy="21" r="16" fill="none" stroke="#E2E8F0" strokeWidth="5" />
+        {slices.map((slice) => (
+          <circle
+            key={slice.name}
+            cx="21"
+            cy="21"
+            r="16"
+            pathLength={100}
+            fill="none"
+            stroke={slice.stroke}
+            strokeWidth="5"
+            strokeDasharray={`${slice.pct} 100`}
+            strokeDashoffset={-slice.offset}
+            className="transition-all duration-500"
+          />
+        ))}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
+        <span className="text-xs font-black text-slate-900">{centerPrimary}</span>
+        <span className="text-[9px] font-semibold text-slate-500">{centerSecondary}</span>
       </div>
     </div>
   );

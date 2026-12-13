@@ -1,0 +1,951 @@
+id	ref_person	jenis_afiliasi	ref_mitra	ref_unit_polnep	jabatan	status_aktif
+5ca76d05	db0b83dd	Internal Polnep	""	lfd6ewh	Dosen Ilmu Kelautan dan Perikanan Polnep	TRUE
+1599bf57	13d118c3	Mitra Eksternal	7f10cd41	""	Head of International Affairs	TRUE
+bcc4f800	8c62ba3f	Mitra Eksternal	bf3bcb83	""	Admin BKD	TRUE
+ea151fc5	36703284	Mitra Eksternal	""	""	Admin Service Astra Daihatsu	TRUE
+691e659c	d057830a	Mitra Eksternal	3829c5ce	""	Admin	TRUE
+61ce1ea8	afd608ee	Mitra Eksternal	""	""	Pejabat Pembuat Komitmen BBPSDMP Kominfo Medan	TRUE
+b9b24fb9	12b0c39f	Internal Polnep	""	yhj6qi3	Direktur Politeknik Negeri Pontianak	TRUE
+aa01b906	e65f60ba	Mitra Eksternal	""	""	Ketua Program Studi D3 Budidaya Ikan Politeknik Seruyan	TRUE
+4825e5b2	dcc7a34f	Internal Polnep	""	yhj6qi3	Wakil Direktur I Politeknik Seruyan	TRUE
+fb234e1a	4c2c76f6	Internal Polnep	""	yhj6qi3	Ketua Program Studi D3 Budidaya Perikanan Politeknik Negeri Pontianak	TRUE
+ba380eb8	96e5adcc	Mitra Eksternal	1bde5a49	""	Pemimpin Wilayah	TRUE
+f86ce72f	cd3144af	Mitra Eksternal	7f10cd41	""	Vice-President for International	TRUE
+76bc754a	3b0b5d63	Mitra Eksternal	3829c5ce	""	Manager	TRUE
+c5312de3	f94e01bf	Internal Polnep	""	yhj6qi3	Wakil Direktur Bidang Kerja Sama Politeknik Negeri Pontianak	TRUE
+bdb239df	2b7d36b8	Mitra Eksternal	bf3bcb83	""	Wakil Direktur III	TRUE
+cb2e822c	7b6f992e	Mitra Eksternal	e7e03566	""	Pimpinan	TRUE
+5518d000	a01bd5f8	Internal Polnep	""	0e8jpea	Dosen D4 Teknik Mesin Polnep	TRUE
+57243fc0	bb079a25	Mitra Eksternal	b1bfda60	""	Ketua	TRUE
+34aeb179	9aa20500	Internal Polnep	""	0e8jpea	Dosen D3 Teknik Mesin	TRUE
+c297d55a	492ff550	Mitra Eksternal	deb408fa	""	President	TRUE
+08b2461a	295ec9e0	Internal Polnep	""	hqwccn9	Ketua Jurusan Akuntansi Polnep	TRUE
+a87be612	aebfa1e6	Mitra Eksternal	76a29e09	""	""	TRUE
+589175d8	a8c4ded4	Mitra Eksternal	76a29e09	""	Branch Manager	TRUE
+c2e61346	b7b7f27c	Mitra Eksternal	30f54fc4	""	Direktur Utama	TRUE
+434ef60c	706935fd	Mitra Eksternal	d10714ba	""	Direktur	TRUE
+c230e39f	b5a18dea	Mitra Eksternal	4b29144a	""	Ketua	TRUE
+81ec6863	784f38b8	Mitra Eksternal	062bfe77	""	Ketua	TRUE
+de311043	17e132f7	Mitra Eksternal	4716e54e	""	Ketua	TRUE
+06ade9f0	c26c6140	Mitra Eksternal	59c470d0	""	Kepala	TRUE
+6c1a8b13	231b1675	Mitra Eksternal	965a21f8	""	Kepala	TRUE
+45eb8933	c6f0993b	Mitra Eksternal	df0a19e0	""	Kepala	TRUE
+ed6ff719	5acbe84a	Internal Polnep	""	hqwccn9	Dosen Akuntansi Polnep	TRUE
+a96a4917	7d5864d1	Internal Polnep	""	hqwccn9	Dosen Akuntansi Polnep	TRUE
+a26528bf	0bd53596	Internal Polnep	""	hqwccn9	Dosen Akuntansi Polnep	TRUE
+bf0de890	f5f9d9f8	Internal Polnep	""	hqwccn9	Dosen Akuntansi Polnep	TRUE
+4117268c	e8104b0b	Internal Polnep	""	hqwccn9	Dosen Akuntansi Polnep	TRUE
+55e990a0	5dd05cd7	Internal Polnep	""	hqwccn9	Dosen Akuntansi Polnep	TRUE
+0929cee4	2f533f76	Internal Polnep	""	hqwccn9	Dosen AKuntansi Polnep	TRUE
+4595c606	4ef76424	Mitra Eksternal	d10714ba	""	Manajer Operasional	TRUE
+9791c9ae	56b4ebe2	Internal Polnep	""	hqwccn9	Dosen Akuntansi Polnep	TRUE
+6f5df413	7e5e3435	Internal Polnep	""	lfd6ewh	Dosen Ilmu Kelautan dan Perikanan Polnep	TRUE
+77473f65	49c8b55a	Internal Polnep	""	yhj6qi3	Kepala Kantor Urusan Internasional Polnep	TRUE
+3f8e6988	bed249c3	Internal Polnep	""	1y7wa60	Dosen Teknologi Pertanian Polnep	TRUE
+69624f3c	2fbacce6	Mitra Eksternal	9542ea70	""	Kepala Sekolah	TRUE
+447764de	5b09a9bb	Mitra Eksternal	698acf49	""	Consultant Advisor	TRUE
+6adfea83	6e8bb094	Internal Polnep	""	7xe8qu3	Koordinator PPMPP Polnep	TRUE
+b8dfcb1a	f1bb0de6	Mitra Eksternal	749ca80a	""	Admin	TRUE
+911de4e1	0a227175	Mitra Eksternal	5cfc75de	""	Ketua	TRUE
+6cc5f32e	7278d28c	Mitra Eksternal	ae4e4e92	""	Rektor	TRUE
+7a6700f2	c3d5925d	Mitra Eksternal	ae4e4e92	""	Ketua Program Studi Bioteknologi	TRUE
+8ee667b6	5f5d0e98	Mitra Eksternal	8d395d60	""	Kepala Cabang Pontianak	TRUE
+aadf5c94	3a8e1035	Mitra Eksternal	8d395d60	""	Admin Service	TRUE
+cc2a07dd	055e0d69	Mitra Eksternal	f29cbbe2	""	Rektor	TRUE
+c9144552	ac399fe7	Mitra Eksternal	a4d1e7e1	""	Panglima	TRUE
+d100a243	6941c93f	Mitra Eksternal	609c3d2c	""	Penasihat Utama	TRUE
+c27392c3	a1a9363e	Mitra Eksternal	609c3d2c	""	Penasehat Digital dan Monitoring	TRUE
+52ec138e	a0459bc9	Internal Polnep	""	3a0eiw1	Koordinator Layanan Kerja Sama, Hubungan Masyarakat, Kemahasiswaan dan Alumni (PDD Kapuas Hulu)	TRUE
+cda44b24	3ff1a42a	Mitra Eksternal	5a026554	""	Bupati	TRUE
+7ced8c9d	7b23d034	Mitra Eksternal	bdbd230a	""	Pemilik	TRUE
+1499adfe	0b850379	Mitra Eksternal	282a6cc0	""	Direktur Utama	TRUE
+d1b9ca5d	7719c1d6	Mitra Eksternal	282a6cc0	""	Admin	TRUE
+af079c8f	89053e7e	Mitra Eksternal	77a698d8	""	Kepala	TRUE
+d2a842ee	ddaf1590	Mitra Eksternal	77a698d8	""	Pranata Hubungan Masyarakat RRI Entikong	TRUE
+a75580c5	05bf3510	Internal Polnep	""	lfd6ewh	Dosen Ilmu Kelautan dan Perikanan Polnep	TRUE
+2a61f7d9	9e6a087a	Mitra Eksternal	858f54aa	""	Kepala	TRUE
+7368c457	0b82aca0	Internal Polnep	""	1y7wa60	Dosen Jurusan Teknologi Pertanian	TRUE
+de34ff78	b1f7427e	Internal Polnep	""	lfd6ewh	Dosen Jurusan Ilmu Kelautan dan Perikanan Polnep	TRUE
+06f737b9	28960cc5	Internal Polnep	""	1y7wa60	Dosen Jurusan Teknologi Pertanian Polnep	TRUE
+92fb245b	5ec23ce6	Internal Polnep	""	lfd6ewh	Dosen Jurusan Ilmu Kelautan dan Perikanan Polnep	TRUE
+16766464	279545fd	Internal Polnep	""	kiaykya	Wakil Direktur Bidang Akademik dan Perencanaan	TRUE
+eca5487c	612c0771	Internal Polnep	""	yhj6qi3	Koordinator Kerumahtanggaan dan Pengelolaan Barang Milik Negara Polnep	TRUE
+1b8cf015	62ce5d60	Internal Polnep	""	ob8eskq	Dosen Arsitektur Polnep	TRUE
+e925bb19	f0e20f1f	Internal Polnep	""	ob8eskq	Dosen Arsitektur Polnep	TRUE
+910cc621	67942012	Internal Polnep	""	ob8eskq	Dosen Arsitektur Polnep	TRUE
+47c40077	b29c7021	Internal Polnep	""	26i4rpn	Dosen Teknik Sipil Polnep	TRUE
+be9047bc	ccf4bca5	Internal Polnep	""	ob8eskq	Dosen Arsitektur Polnep	TRUE
+c9492572	cbb84b30	Internal Polnep	""	26i4rpn	Dosen Teknik Sipil Polnep	TRUE
+375a5566	b78a1bd1	Internal Polnep	""	lfd6ewh	Dosen Ilmu Kelautan dan Perikanan Polnep	TRUE
+af896f08	9d4e22e6	Internal Polnep	""	yhj6qi3	Dosen Teknik Informatika Polnep	TRUE
+5be518cd	32ec3961	Internal Polnep	""	lfd6ewh	Dosen Ilmu Kelautan dan Perikanan Polnep	TRUE
+c3c4040f	7e34f5d7	Internal Polnep	""	ob8eskq	Dosen Teknik Arsitektur Polnep	TRUE
+e7d39783	86bff462	Internal Polnep	""	ob8eskq	Dosen Teknik Arsitektur Polnep	TRUE
+01edc8d9	802adfb8	Internal Polnep	""	hqwccn9	Dosen Akuntansi PSKDU Polnep Sanggau	TRUE
+6ac3861e	5fb95181	Internal Polnep	""	sjfkj40	Dosen Administrasi Bisnis Polnep	TRUE
+97f8f2aa	6dfa0f5d	Internal Polnep	""	1y7wa60	Dosen Teknologi Pertanian Polnep	TRUE
+5eed89f6	4705640c	Internal Polnep	""	ob8eskq	Dosen Teknik Arsitektur Polnep	TRUE
+3c454c4a	3f72d7f4	Internal Polnep	""	26i4rpn	Dosen Teknik Sipil PDD Polnep Kapuas Hulu	TRUE
+d28d8efb	7c7d364b	Mitra Eksternal	6de1ae15	""	Rektor	TRUE
+15bc7f99	9c24a8b8	Internal Polnep	""	yhj6qi3	Dosen Teknik Informatika Polnep	TRUE
+d88029fa	cdeaa80a	Internal Polnep	""	1y7wa60	Dosen Teknologi Pertanian Polnep	TRUE
+6180fb0f	dfeeed74	Internal Polnep	""	sjfkj40	Dosen Administrasi Bisnis Polnep	TRUE
+06395f59	14447a08	Internal Polnep	""	sjfkj40	Dosen Administrasi Bisnis Polnep	TRUE
+f062d099	0f66b9e6	Internal Polnep	""	sjfkj40	Dosen Administrasi Bisnis Polnep	TRUE
+125360b0	6303d3de	Internal Polnep	""	1y7wa60	Dosen Administrasi Bisnis Polnep	TRUE
+4a6e66db	0f039e35	Internal Polnep	""	kiaykya	Dosen Teknik Elektro Polnep	TRUE
+1ada0291	f23c1c80	Internal Polnep	""	lfd6ewh	Ketua Jurusan Ilmu Kelautan dan Perikanan Polnep	TRUE
+3bcb18af	721ef545	Mitra Eksternal	2c94c739	""	Kuasa Pengguna Anggaran (KPA) Bidang Tata Ruang dan Pengendalian	TRUE
+5a5b2cba	30395d7e	Internal Polnep	""	26i4rpn	Dosen Teknik Sipil Polnep	TRUE
+ea3a7d28	64590a64	Internal Polnep	""	yhj6qi3	Dosen Teknik Informatika	TRUE
+a3412ed3	890e4c10	Mitra Eksternal	a2aa3a24	""	Pejabat Pembuat Komitmen	TRUE
+50d8a532	e57ed5e1	Mitra Eksternal	f28920bc	""	Kepala Desa	TRUE
+63dc9a67	007c0304	Mitra Eksternal	5bc4a82f	""	Kepala Desa	TRUE
+5022e872	4f7a1603	Mitra Eksternal	de107b53	""	Direktur	TRUE
+20903605	8f511f42	Mitra Eksternal	cb40ffa5	""	Business Development Assistant Director	TRUE
+0db8cb8d	5db34990	Mitra Eksternal	6e382c30	""	Direktur Utama	TRUE
+d383abc7	fff3cb13	Mitra Eksternal	3ef8f93e	""	Bupati	TRUE
+f24b6a86	cd5059d6	Mitra Eksternal	5bf904e4	""	Lurah	TRUE
+dfac6d3f	19749a97	Mitra Eksternal	1ab0e041	""	Komisaris	TRUE
+e9eee0b0	ad3babf6	Mitra Eksternal	de107b53	""	Wakil Direktur	TRUE
+d05fe04a	5d66b16c	Mitra Eksternal	848eacc1	""	Direktur Utama	TRUE
+97a4947b	d967cb2c	Mitra Eksternal	50b62890	""	Chairman, Board of Directors, UBS	TRUE
+e0741cd9	5d18601d	Mitra Eksternal	8560f645	""	Kepala Sekolah	TRUE
+a2e575b0	57a79d10	Mitra Eksternal	f2a7ef7f	""	Kepala	TRUE
+31c28b16	a4372974	Mitra Eksternal	20e600d3	""	Director	TRUE
+3735e7b1	edcd3683	Mitra Eksternal	c3542b9f	""	Kepala	TRUE
+763da823	3659a4dd	Mitra Eksternal	d25464c0	""	Operation Office Supervisor	TRUE
+0cddc980	dfa15eab	Mitra Eksternal	671112aa	""	Branch Manager	TRUE
+2445cac8	d21d909f	Mitra Eksternal	f0ed6db1	""	Pimpinan	TRUE
+9189b86a	9548b8f6	Mitra Eksternal	660e09d0	""	Pimpinan	TRUE
+d5a9c62f	595bc694	Mitra Eksternal	5c86664b	""	Pimpinan	TRUE
+01b76aeb	b5be5e2d	Mitra Eksternal	53d15170	""	Pimpinan	TRUE
+5c88ca5c	fdb57e94	Mitra Eksternal	f9643c91	""	Direktur	TRUE
+165d323c	834aea55	Mitra Eksternal	be95c3c3	""	Direktur Utama	TRUE
+3a6e605e	bbed8624	Mitra Eksternal	535ca58c	""	Pembantu Direktur I	TRUE
+a0133e67	6afef51b	Mitra Eksternal	6bca09f9	""	Ketua Pelaksana Kelompok Kerja Pelaksanaan Program Penguatan Ekosistem Kemitraan	TRUE
+ef34baf7	c3f95e4e	Mitra Eksternal	0049bc9e	""	President	TRUE
+753f40da	1a03fb5c	Mitra Eksternal	05afc3d0	""	Pimpinan	TRUE
+9fed4abd	45e5b9e1	Mitra Eksternal	58a3bbc4	""	Kepala	TRUE
+5b78f32c	424ae3e0	Mitra Eksternal	37132691	""	Manager HRGA	TRUE
+4d3b1302	644bfffe	Mitra Eksternal	2a5e7882	""	Learning Center Head	TRUE
+8a47a5cc	d7836490	Mitra Eksternal	b7d9edca	""	Kepala	TRUE
+2c52e80a	c59fe006	Mitra Eksternal	23d9794f	""	Direktur	TRUE
+ac2fa85c	261f373e	Mitra Eksternal	ea4b626e	""	Kepala	TRUE
+9fb79dc3	65a80a4d	Mitra Eksternal	dea22475	""	Ketua	TRUE
+9377a504	94a61c90	Mitra Eksternal	4765cb13	""	Kepala	TRUE
+ad80ce01	b2e1a41e	Mitra Eksternal	14d9d24e	""	Direktur	TRUE
+37ecfa70	1c1224cd	Mitra Eksternal	3fde5ce1	""	Kepala	TRUE
+015f271d	c041be11	Mitra Eksternal	f4eb29fd	""	Ketua	TRUE
+95884347	937061fb	Mitra Eksternal	9fcd5887	""	Kepala	TRUE
+3ee10a6d	7ad38b9e	Mitra Eksternal	d780a1b7	""	Direktur	TRUE
+2afa6ec1	944c52ea	Mitra Eksternal	058c3b33	""	Regional Manager	TRUE
+d8479c2b	0f7aa325	Mitra Eksternal	40429a30	""	Kepala	TRUE
+be275c08	84d98fc1	Mitra Eksternal	41a3d03b	""	Pimpinan	TRUE
+a4c36ab4	28079b6f	Mitra Eksternal	6276114c	""	Kepala	TRUE
+daaf6a63	885cf1d6	Internal Polnep	""	kiaykya	Dosen Teknik Elektro Polnep	TRUE
+d3dc2a93	aaa45674	Mitra Eksternal	b819f131	""	Ketua	TRUE
+3ca46d69	e5c20556	Internal Polnep	""	1y7wa60	Dosen Teknologi Pertanian Polnep	TRUE
+9552962a	1c4f1c80	Mitra Eksternal	6f59d213	""	Ketua	TRUE
+d24ba069	d2f66f2b	Internal Polnep	""	1y7wa60	Dosen Teknologi Pertanian Polnep	TRUE
+aed40e87	c50e2cb1	Internal Polnep	""	1y7wa60	Dosen Teknologi Pertanian Polnep	TRUE
+f7741615	8887da08	Mitra Eksternal	eed010dc	""	""	TRUE
+22081d4f	4efc210e	Mitra Eksternal	77a698d8	""	""	TRUE
+2a3fc55d	40b797f8	Internal Polnep	""	26i4rpn	""	TRUE
+1974c5cc	1640ba61	Mitra Eksternal	aec36076	""	""	TRUE
+dec82893	45950f8d	Mitra Eksternal	1df6e3fd	""	""	TRUE
+e210a012	3fc4b7ce	Mitra Eksternal	94f5a9ff	""	""	TRUE
+87dc9d7b	e523533a	Mitra Eksternal	f417a111	""	""	TRUE
+b060000d	f8ed5941	Mitra Eksternal	f417a111	""	""	TRUE
+2e02480c	f2ff59c8	Mitra Eksternal	be95c3c3	""	""	TRUE
+ece8a2a6	c36f894e	Mitra Eksternal	c3114b0e	""	""	TRUE
+fad5eb51	21bf38ed	Mitra Eksternal	826fbf1c	""	""	TRUE
+dc270f8d	6599c8b1	Mitra Eksternal	00d6ad58	""	""	TRUE
+bf64450f	9ee1884d	Mitra Eksternal	8d395d60	""	""	TRUE
+bf745809	350ae11f	Mitra Eksternal	54a8b558	""	""	TRUE
+2003703e	28a8c40d	Mitra Eksternal	671112aa	""	""	TRUE
+c7fd7615	7d662b27	Mitra Eksternal	94f5a9ff	""	""	TRUE
+07989aff	e4550855	Mitra Eksternal	aadae7c3	""	""	TRUE
+c5a34344	85acfea3	Mitra Eksternal	f5e162e9	""	""	TRUE
+adfa2b2a	d705dc57	Internal Polnep	""	hqwccn9	""	TRUE
+297606e5	6383a381	Internal Polnep	""	0e8jpea	""	TRUE
+10a1e2dd	fe05ef0a	Internal Polnep	""	kiaykya	""	TRUE
+3bdf5d16	a1c8e34e	Mitra Eksternal	787c30e2	""	""	TRUE
+f09aebb7	a572445d	Internal Polnep	""	kiaykya	""	TRUE
+1defda51	c542251b	Internal Polnep	""	1y7wa60	""	TRUE
+c9bc933b	f4725363	Internal Polnep	""	26i4rpn	""	TRUE
+29a1ed51	dfdc082f	Internal Polnep	""	1y7wa60	""	TRUE
+dbb03f01	94a69933	Internal Polnep	""	26i4rpn	""	TRUE
+19d128e3	9fcbf704	Internal Polnep	""	26i4rpn	""	TRUE
+dedc472d	7bae2f95	Mitra Eksternal	9fc1d8f5	""	""	TRUE
+6b7b197b	9a14e5e3	Mitra Eksternal	f0c56dc6	""	""	TRUE
+d724acdf	ed94b7a0	Internal Polnep	""	1y7wa60	""	TRUE
+c8486e99	9c70fedb	Internal Polnep	""	lfd6ewh	""	TRUE
+5b135a12	52f637f5	Internal Polnep	""	wlhu2m7	""	TRUE
+d16d4cad	9757e8e4	Internal Polnep	""	sjfkj40	""	TRUE
+135df837	2ef4defb	Internal Polnep	""	ob8eskq	""	TRUE
+86a3e79d	b4f69296	Internal Polnep	""	sjfkj40	""	TRUE
+5f44b3ab	f1f918b4	Internal Polnep	""	kiaykya	""	TRUE
+c7d90cb3	12e2a84e	Internal Polnep	""	wlhu2m7	""	TRUE
+c83955ee	af9cd5b0	Internal Polnep	""	26i4rpn	""	TRUE
+3a97eec9	c97024af	Internal Polnep	""	kiaykya	""	TRUE
+84cee2e2	ea669127	Internal Polnep	""	sjfkj40	""	TRUE
+625edfe6	0c4b07c1	Mitra Eksternal	5e7de3ca	""	""	TRUE
+c70651e4	d9996ac9	Internal Polnep	""	sjfkj40	""	TRUE
+82d3935e	9e1e0f61	Internal Polnep	""	sjfkj40	""	TRUE
+28ca2826	fcfb81a4	Internal Polnep	""	sjfkj40	""	TRUE
+f42b3204	9fd54653	Internal Polnep	""	sjfkj40	""	TRUE
+b8122b14	3a62c373	Internal Polnep	""	sjfkj40	""	TRUE
+0da1572b	6363c320	Internal Polnep	""	sjfkj40	""	TRUE
+0398bee8	909b8711	Internal Polnep	""	lfd6ewh	""	TRUE
+1944f1f6	d514f960	Internal Polnep	""	lfd6ewh	""	TRUE
+96bada0b	a13b9a35	Internal Polnep	""	lfd6ewh	""	TRUE
+3e9971d9	5b897dae	Internal Polnep	""	lfd6ewh	""	TRUE
+f1597cad	93168046	Internal Polnep	""	lfd6ewh	""	TRUE
+031364ad	5a7afa59	Internal Polnep	""	1y7wa60	""	TRUE
+5805bbb4	88e6de24	Internal Polnep	""	1y7wa60	""	TRUE
+fc8a5922	a29597e0	Internal Polnep	""	1y7wa60	""	TRUE
+74870fc4	357f995d	Internal Polnep	""	kiaykya	""	TRUE
+84ff2402	913afa33	Internal Polnep	""	kiaykya	""	TRUE
+5dd3ead3	1208ec6a	Internal Polnep	""	kiaykya	""	TRUE
+a2282e9c	0e1b5bbb	Internal Polnep	""	kiaykya	""	TRUE
+5f9e5940	50837138	Internal Polnep	""	0e8jpea	""	TRUE
+b29b4603	e562294a	Internal Polnep	""	kiaykya	""	TRUE
+9ee85025	b21abe42	Internal Polnep	""	kiaykya	""	TRUE
+3c6af9e4	e0dee4df	Internal Polnep	""	kiaykya	""	TRUE
+47839498	382326c3	Internal Polnep	""	kiaykya	""	TRUE
+28145510	d36ee5e5	Internal Polnep	""	1y7wa60	""	TRUE
+986189bc	82c79a6e	Internal Polnep	""	1y7wa60	""	TRUE
+19960ebb	e0e885e5	Internal Polnep	""	1y7wa60	""	TRUE
+f0f3efca	b63940b8	Internal Polnep	""	1y7wa60	""	TRUE
+48b0c5a9	7bcae28f	Internal Polnep	""	1y7wa60	""	TRUE
+9944980c	4234cd45	Internal Polnep	""	1y7wa60	""	TRUE
+1e836b8c	8928a4d7	Internal Polnep	""	1y7wa60	""	TRUE
+820958fc	75f96556	Internal Polnep	""	1y7wa60	""	TRUE
+05b77091	5289abfb	Internal Polnep	""	1y7wa60	""	TRUE
+f7908edc	dec7c4f9	Internal Polnep	""	1y7wa60	""	TRUE
+6b1b5284	54cc3662	Internal Polnep	""	1y7wa60	""	TRUE
+f9060ab9	26ffec38	Internal Polnep	""	1y7wa60	""	TRUE
+534b9032	f46f983c	Internal Polnep	""	sjfkj40	""	TRUE
+4ac5ab7b	6c363aef	Mitra Eksternal	7677c6f6	""	""	TRUE
+0d611e01	e83805ce	Internal Polnep	""	1y7wa60	""	TRUE
+8004b30c	2b446caa	Internal Polnep	""	1y7wa60	""	TRUE
+4fc5c387	cafb2976	Internal Polnep	""	1y7wa60	""	TRUE
+387e7b93	4f12c567	Internal Polnep	""	1y7wa60	""	TRUE
+f7d36240	d6dd3c4a	Internal Polnep	""	hqwccn9	""	TRUE
+c8e5cc50	bec9ef68	Internal Polnep	""	hqwccn9	""	TRUE
+c84b5d75	0a20c03a	Internal Polnep	""	hqwccn9	""	TRUE
+6164e873	5e04b269	Internal Polnep	""	hqwccn9	""	TRUE
+c98a0f56	d6f09a3c	Internal Polnep	""	26i4rpn	""	TRUE
+3ee0cda8	b154e5d7	Internal Polnep	""	lfd6ewh	""	TRUE
+e5e4b76e	adfad691	Internal Polnep	""	lfd6ewh	""	TRUE
+924a3016	d740e065	Internal Polnep	""	lfd6ewh	""	TRUE
+3b897911	d5a151db	Internal Polnep	""	lfd6ewh	""	TRUE
+c2365368	7053bbd0	Internal Polnep	""	lfd6ewh	""	TRUE
+50f75819	cfad9373	Internal Polnep	""	lfd6ewh	""	TRUE
+61d18133	771895b0	Internal Polnep	""	lfd6ewh	""	TRUE
+4c56a31a	92075c58	Internal Polnep	""	lfd6ewh	""	TRUE
+8cea0bef	410deaca	Internal Polnep	""	lfd6ewh	""	TRUE
+3a52e9bf	9bbfc81c	Internal Polnep	""	lfd6ewh	""	TRUE
+9da6bd0c	2076ea98	Internal Polnep	""	lfd6ewh	""	TRUE
+77abb33a	e1a076d6	Internal Polnep	""	1y7wa60	""	TRUE
+6b2a9a33	b37cdef9	Internal Polnep	""	1y7wa60	""	TRUE
+68352fac	cbe5033f	Internal Polnep	""	1y7wa60	""	TRUE
+8d2fd114	2c54af6c	Internal Polnep	""	1y7wa60	""	TRUE
+6600edf2	eed736dc	Internal Polnep	""	1y7wa60	""	TRUE
+e2ec25b0	642bc408	Internal Polnep	""	1y7wa60	""	TRUE
+8e0ad4a2	d224154b	Internal Polnep	""	1y7wa60	""	TRUE
+fcac6f91	ccacb0f0	Internal Polnep	""	1y7wa60	""	TRUE
+16a0536e	ee142654	Internal Polnep	""	1y7wa60	""	TRUE
+d2bf2ce1	70cbe78a	Internal Polnep	""	1y7wa60	""	TRUE
+47980bfa	13fcbfc2	Internal Polnep	""	1y7wa60	""	TRUE
+15005477	50d08748	Internal Polnep	""	1y7wa60	""	TRUE
+8d9d5e5b	c5be95fa	Internal Polnep	""	1y7wa60	""	TRUE
+44e9d57b	a1c9f7b0	Internal Polnep	""	1y7wa60	""	TRUE
+fab48f88	4421f6f9	Internal Polnep	""	1y7wa60	""	TRUE
+7fd396bc	70eda926	Internal Polnep	""	1y7wa60	""	TRUE
+7371b557	871eca13	Internal Polnep	""	26i4rpn	""	TRUE
+7a502258	da1c8e76	Internal Polnep	""	26i4rpn	""	TRUE
+d749e492	2039ec94	Internal Polnep	""	26i4rpn	""	TRUE
+ca5a942f	8d272a7d	Internal Polnep	""	26i4rpn	""	TRUE
+3f843e42	fe2f5509	Internal Polnep	""	26i4rpn	""	TRUE
+d1c0cd08	84f5bcbc	Internal Polnep	""	26i4rpn	""	TRUE
+1ad74003	7f72bfe2	Internal Polnep	""	26i4rpn	""	TRUE
+ae6d041d	e62bddbf	Internal Polnep	""	26i4rpn	""	TRUE
+e5132ba6	d692856d	Internal Polnep	""	26i4rpn	""	TRUE
+d27e768a	a539eadf	Internal Polnep	""	26i4rpn	""	TRUE
+2b7d7d45	599c24ad	Internal Polnep	""	26i4rpn	""	TRUE
+49b0b66c	f019893b	Internal Polnep	""	26i4rpn	""	TRUE
+01dab609	0a81c96c	Internal Polnep	""	26i4rpn	""	TRUE
+c8c1a7c9	c1d6ece4	Internal Polnep	""	1y7wa60	""	TRUE
+80c9fdcc	ca595eee	Internal Polnep	""	1y7wa60	""	TRUE
+598d0771	7a565a76	Internal Polnep	""	1y7wa60	""	TRUE
+8426b0a5	997bcdf1	Internal Polnep	""	1y7wa60	""	TRUE
+900b855c	926d6d83	Internal Polnep	""	1y7wa60	""	TRUE
+3b3fc691	7eae9706	Internal Polnep	""	1y7wa60	""	TRUE
+52676638	b4756aa8	Internal Polnep	""	kiaykya	""	TRUE
+5b661629	fae8a914	Internal Polnep	""	kiaykya	""	TRUE
+4f7965d2	47e6ffd3	Internal Polnep	""	kiaykya	""	TRUE
+500aae2b	c4e4f7ee	Internal Polnep	""	kiaykya	""	TRUE
+b8c2ed1a	d1ddfac7	Internal Polnep	""	kiaykya	""	TRUE
+ea34d356	eee7b4a1	Internal Polnep	""	kiaykya	""	TRUE
+f774d98d	47e14b2a	Internal Polnep	""	kiaykya	""	TRUE
+05e3bf2e	cfd574d0	Internal Polnep	""	hqwccn9	""	TRUE
+3d1c35c2	ef75004c	Internal Polnep	""	hqwccn9	""	TRUE
+39b4faa3	615823ac	Internal Polnep	""	hqwccn9	""	TRUE
+fd24c520	a4b047a9	Internal Polnep	""	hqwccn9	""	TRUE
+fe5ad0fa	56bfca6f	Internal Polnep	""	hqwccn9	""	TRUE
+26eca69e	15f3497b	Internal Polnep	""	hqwccn9	""	TRUE
+13546e7f	3fa7ccf3	Internal Polnep	""	hqwccn9	""	TRUE
+8aa2460f	bbdb367a	Internal Polnep	""	1y7wa60	""	TRUE
+ef7919b7	51120239	Internal Polnep	""	0e8jpea	""	TRUE
+0fe0893a	912857b3	Internal Polnep	""	0e8jpea	""	TRUE
+02117612	a65b2b4b	Internal Polnep	""	0e8jpea	""	TRUE
+a5aa43e8	99b454e6	Internal Polnep	""	0e8jpea	""	TRUE
+29afab15	3d4d3d60	Internal Polnep	""	0e8jpea	""	TRUE
+d8751ee8	95641014	Internal Polnep	""	0e8jpea	""	TRUE
+888395c6	55467226	Internal Polnep	""	0e8jpea	""	TRUE
+63f3a570	7f6e2b68	Internal Polnep	""	1y7wa60	""	TRUE
+8dbdabc7	f3c687a3	Internal Polnep	""	1y7wa60	""	TRUE
+43ecd2c6	fd6a2b22	Internal Polnep	""	1y7wa60	""	TRUE
+21356bcb	ae369cb7	Internal Polnep	""	1y7wa60	""	TRUE
+7e7cac22	8503ab1c	Internal Polnep	""	1y7wa60	""	TRUE
+46e5d802	a2839444	Internal Polnep	""	1y7wa60	""	TRUE
+58db0871	be6d1aaf	Internal Polnep	""	1y7wa60	""	TRUE
+d4ca8fe9	181e06a1	Internal Polnep	""	hqwccn9	""	TRUE
+b7163a90	d66497ba	Internal Polnep	""	hqwccn9	""	TRUE
+3d35a4bd	d6ed4ef7	Internal Polnep	""	hqwccn9	""	TRUE
+203ce29c	33863458	Internal Polnep	""	hqwccn9	""	TRUE
+72d0aa46	4764d8f5	Internal Polnep	""	hqwccn9	""	TRUE
+fc6e0cfd	b8101d22	Internal Polnep	""	hqwccn9	""	TRUE
+1b92c8de	086d3e88	Internal Polnep	""	hqwccn9	""	TRUE
+f1933c37	f9b09f04	Internal Polnep	""	hqwccn9	""	TRUE
+4b9dcc99	aec18ae6	Internal Polnep	""	hqwccn9	""	TRUE
+67e21a5c	b479d779	Internal Polnep	""	hqwccn9	""	TRUE
+1569d4d3	199ba437	Internal Polnep	""	hqwccn9	""	TRUE
+73327e15	ce9f0e6b	Internal Polnep	""	hqwccn9	""	TRUE
+4587e807	4eceafd8	Internal Polnep	""	hqwccn9	""	TRUE
+3dfefe5f	c9f6dca9	Internal Polnep	""	hqwccn9	""	TRUE
+f9803261	e2dece7b	Internal Polnep	""	hqwccn9	""	TRUE
+84474cce	819bed0f	Internal Polnep	""	hqwccn9	""	TRUE
+0ee84567	85c50260	Mitra Eksternal	b68e4d56	""	""	TRUE
+6537a932	ad9b76fd	Internal Polnep	""	kiaykya	""	TRUE
+31cecbe4	21d15758	Internal Polnep	""	kiaykya	""	TRUE
+eefdb67a	b29d6c24	Internal Polnep	""	kiaykya	""	TRUE
+4ee94916	a2484bdd	Internal Polnep	""	kiaykya	""	TRUE
+f5a858bf	ea7e3702	Internal Polnep	""	kiaykya	""	TRUE
+0567d7aa	9396c197	Internal Polnep	""	kiaykya	""	TRUE
+2afdf992	ccbe1309	Internal Polnep	""	kiaykya	""	TRUE
+5497c1b7	2a6aa9fd	Internal Polnep	""	kiaykya	""	TRUE
+d3c6f582	1ff36ce9	Internal Polnep	""	kiaykya	""	TRUE
+a19fd77a	7a9a17a5	Internal Polnep	""	hqwccn9	""	TRUE
+70b1ee2d	3a1e2f04	Internal Polnep	""	lfd6ewh	""	TRUE
+448d09ce	874b0225	Internal Polnep	""	lfd6ewh	""	TRUE
+4c7a1e91	961b17dc	Internal Polnep	""	lfd6ewh	""	TRUE
+a2b2e762	f18a8202	Internal Polnep	""	lfd6ewh	""	TRUE
+d8879f98	b0f60448	Internal Polnep	""	lfd6ewh	""	TRUE
+915fcb1e	ef1f869b	Internal Polnep	""	lfd6ewh	""	TRUE
+f5f25820	34146cd8	Internal Polnep	""	lfd6ewh	""	TRUE
+6f74ba64	3c5152e8	Internal Polnep	""	1y7wa60	""	TRUE
+ce6c6426	f5a0bdcb	Internal Polnep	""	1y7wa60	""	TRUE
+7be83890	6cf759fd	Internal Polnep	""	1y7wa60	""	TRUE
+75851a67	bcadf275	Internal Polnep	""	1y7wa60	""	TRUE
+b064a94c	109ca64e	Internal Polnep	""	26i4rpn	""	TRUE
+325d8a0c	a894d8da	Internal Polnep	""	26i4rpn	""	TRUE
+0dbed0c8	4713c1a0	Internal Polnep	""	26i4rpn	""	TRUE
+d9d5e9b2	e16e7046	Internal Polnep	""	26i4rpn	""	TRUE
+fc24e3e7	015d3c29	Internal Polnep	""	26i4rpn	""	TRUE
+cc38d920	dec846b2	Internal Polnep	""	26i4rpn	""	TRUE
+c1f937ba	1d548a30	Internal Polnep	""	26i4rpn	""	TRUE
+687f8105	9c0c10a9	Internal Polnep	""	0e8jpea	""	TRUE
+17dc574c	b2a440d6	Internal Polnep	""	yhj6qi3	Direktur	TRUE
+dbbc1b3d	12b0c39f	Internal Polnep	""	yhj6qi3	Pembantu Direktur IV	FALSE
+026eeaf0	12b0c39f	Internal Polnep	""	yhj6qi3	Direktur	TRUE
+eed794e8	127db50c	Internal Polnep	""	yhj6qi3	Ketua Tim Pelaksana Swakelola	TRUE
+c3c10b99	30395d7e	Internal Polnep	""	ob8eskq	Ketua Jurusan Teknik Arsitektur	TRUE
+f126e9b5	6e8bb094	Internal Polnep	""	7xe8qu3	Ketua Pusat Pengembangan dan Peningkatan Aktivitas Instruksional (P3AI)	TRUE
+5c87bb13	a41f97d2	Internal Polnep	""	pqnzafw	Ketua Program Studi D3 Administrasi Bisnis, Politeknik Negeri Pontianak	TRUE
+483756d1	12b0c39f	Internal Polnep	""	yhj6qi3	Wakil Direktur Bidang Kerja Sama	TRUE
+ee2c2617	f94e01bf	Internal Polnep	""	yhj6qi3	Wakil Direktur Bidang Kerja Sama	TRUE
+12ab162c	127db50c	Internal Polnep	""	yhj6qi3	Wakil Direktur Bidang Kemahasiswaan dan Alumni	TRUE
+1360ce23	b1f7427e	Internal Polnep	""	lfd6ewh	Dosen Ilmu Kelautan dan Perikanan	TRUE
+eabba292	55b32be3	Internal Polnep	""	ud23aq8	Dosen Teknik Informatika	TRUE
+3b2ec0c3	316c1d5d	Internal Polnep	""	sjfkj40	Dosen Administrasi Bisnis	TRUE
+a9cbeab8	279545fd	Internal Polnep	""	yhj6qi3	Wakil Direktur Bidang Akademik dan Perencanaan	TRUE
+4cf91b0d	3a19f96d	Mitra Eksternal	c6e53f66	""	President	TRUE
+588bb416	295ec9e0	Internal Polnep	""	hqwccn9	Ketua Jurusan Akuntansi	TRUE
+4fdddba8	a5e1a266	Internal Polnep	""	sjfkj40	Ketua Jurusan Administrasi Bisnis	TRUE
+1d3169e8	af9cd5b0	Internal Polnep	""	wlhu2m7	Ketua UPA Bahasa	TRUE
+74be1920	dd5a3d3c	Internal Polnep	""	26i4rpn	Ketua Jurusan Teknik Sipil	TRUE
+6caf7eef	d6f09a3c	Internal Polnep	""	yhj6qi3	Koordinator Pelaksana Swakelola	TRUE
+2afbf0d2	ab3614e4	Mitra Eksternal	47131ba8	""	""	TRUE
+1772861f	6afef51b	Mitra Eksternal	dd856675	""	Pejabat Pembuat Komitmen	TRUE
+5e8aae9b	3c0dd70e	Mitra Eksternal	0dd35432	""	Pejabat Pembuat Komitmen	TRUE
+58efbcd8	e03594b8	Mitra Eksternal	47131ba8	""	Registrar and Secretary	TRUE
+0820a3c0	d59a3180	Mitra Eksternal	5beffaba	""	Direktur Utama	TRUE
+40439232	3e44d8f6	Mitra Eksternal	86b231ec	""	Ketua II	TRUE
+7b79ccef	460ebf67	Mitra Eksternal	dfd30093	""	General Manager	TRUE
+d66509fe	76cfcc07	Mitra Eksternal	f28c64f4	""	Kepala	TRUE
+e03eaf37	c8c538dd	Mitra Eksternal	1e79a138	""	Kepala	TRUE
+09aa930d	c0192f0c	Mitra Eksternal	0d98f993	""	Wali Kota	TRUE
+d34f1a01	06c0c28b	Mitra Eksternal	87ef3b7c	""	Direktur	TRUE
+fb031ea6	e2ccc311	Mitra Eksternal	0923446f	""	CEO	TRUE
+ba5ca11d	bbc849eb	Mitra Eksternal	2a9882a8	""	Ketua	TRUE
+aac8568b	a8f9082d	Mitra Eksternal	db0c08cc	""	Direktur SDM dan Umum	TRUE
+c9156c9d	0fbfa0e5	Mitra Eksternal	1650c46c	""	Bupati	TRUE
+8a4dc6c8	471499f6	Mitra Eksternal	4a7a562a	""	Direktur	TRUE
+c66f2206	fbee5ee7	Mitra Eksternal	74dbc60f	""	Wakil Ketua	TRUE
+8a8945b2	aba92f14	Mitra Eksternal	f02989d5	""	Direktur Utama	TRUE
+bf23f345	63de9525	Mitra Eksternal	f452c6b7	""	Direktur	TRUE
+c1bf1945	b43988b4	Mitra Eksternal	f52370d0	""	Rektor	TRUE
+eb8a009d	9f85bc73	Mitra Eksternal	e0eaaa6b	""	Rektor	TRUE
+cfa8e1b6	e921515a	Mitra Eksternal	43e744c1	""	Kepala Divisi Pegadaian Corporate University	TRUE
+8effd88e	aa932c80	Mitra Eksternal	0e6c9ded	""	Rektor	TRUE
+d72b61f4	c8c60ae0	Mitra Eksternal	706750da	""	Rektor	TRUE
+695da834	39083288	Mitra Eksternal	d9f9696d	""	General Manager Witel Kalimantan Barat	TRUE
+cfa1bb7e	3a5151bf	Mitra Eksternal	fe78537c	""	Ketua	TRUE
+8b0b810e	2cb87967	Mitra Eksternal	f0c56dc6	""	Direktur Unit Pelaksana Teknis Unit Program Belajar Jarak Jauh Pontianak	TRUE
+42c31f6c	57202baa	Mitra Eksternal	448efcc6	""	Direktur Utama	TRUE
+d79aaf32	868878de	Mitra Eksternal	9813ab78	""	Direktur Area Kalbar	TRUE
+d5c495c0	82412fba	Mitra Eksternal	b72b472b	""	Direktur	TRUE
+cfee7a4e	902f5999	Mitra Eksternal	d8a2a28f	""	Direktur Utama	TRUE
+3852eda4	f7e0d951	Mitra Eksternal	fceb15f1	""	Kepala	TRUE
+995b43e3	90af37b4	Mitra Eksternal	0d59639b	""	Kepala	TRUE
+de52ba98	8887da08	Mitra Eksternal	4da23d30	""	Kepala	TRUE
+76a8f5fa	82faa6a8	Mitra Eksternal	a2aa3a24	""	Sekretaris	TRUE
+6f012493	c7bb4d3d	Mitra Eksternal	6af2d0a6	""	Direktur Utama	TRUE
+5981ad8d	0205e8fc	Mitra Eksternal	2856e6e3	""	SEVP Business Support	TRUE
+5b2e6b6a	50281ad0	Mitra Eksternal	d52d9c62	""	Direktur	TRUE
+cd1354a8	16a403a4	Mitra Eksternal	d52d9c62	""	Partner kerja dan usaha	TRUE
+e0be4f7d	70c9ba28	Mitra Eksternal	ac257a3b	""	Kepala	TRUE
+6d7148c6	edb162ef	Mitra Eksternal	01821ecf	""	Pemimpin Cabang	TRUE
+a1b6a5c8	4894dd1a	Mitra Eksternal	4c507f96	""	PPK bidang Program dan Evaluasi	TRUE
+eb4e491f	79a11e04	Mitra Eksternal	128caaad	""	Kepala Cabang Pontianak	TRUE
+50418b64	acc2aafa	Mitra Eksternal	953020ce	""	Pimpinan	TRUE
+2b4c03a5	0999bca6	Mitra Eksternal	b4d5fb3c	""	Ketua	TRUE
+be51c04c	13e015b5	Mitra Eksternal	33124b92	""	Pimpinan	TRUE
+cb0ea482	c393ee43	Mitra Eksternal	1df6e3fd	""	Pimpinan	TRUE
+2d8fa9e8	5fd46b00	Mitra Eksternal	2fa2e9cb	""	Ketua	TRUE
+7893234e	c8965c91	Mitra Eksternal	83234924	""	PPK Pengembangan Kawasan Permukiman	TRUE
+54b08653	db1a7a4e	Mitra Eksternal	ba352395	""	Rektor	TRUE
+33e791b7	89bc56ef	Mitra Eksternal	4aff9b33	""	Direktur	TRUE
+7459cb62	5fea0d76	Mitra Eksternal	f9ada992	""	Direktur Utama	TRUE
+d261a9f4	cc72f0d5	Mitra Eksternal	6193599b	""	Kepala	TRUE
+957c3586	e4a92fc3	Mitra Eksternal	516e66d8	""	Dekan	TRUE
+8dfb0d8a	4dfe4f5f	Mitra Eksternal	0cbde08c	""	Kepala	TRUE
+3eb64a27	2edad0d5	Mitra Eksternal	058c3b33	""	Kepala Bengkel	TRUE
+abfa8210	77b8a774	Mitra Eksternal	4496b32c	""	Direktur	TRUE
+a7791d7a	77b8a774	Mitra Eksternal	9fcd5887	""	Direktur	TRUE
+c69bf1a3	a91eb982	Mitra Eksternal	9fcd5887	""	Kepala	TRUE
+0a8de70c	4Feb9092	Mitra Eksternal	473d5037	""	Kepala	TRUE
+91284c9a	61947a72	Mitra Eksternal	8d395d60	""	Kepala Cabang Pontianak	TRUE
+2f28504c	759f4801	Mitra Eksternal	4765cb13	""	Kepala	TRUE
+13e33b7a	b80f1ef6	Mitra Eksternal	d604f5a9	""	Direktur	TRUE
+b1263700	2bd811b9	Mitra Eksternal	92b9faa2	""	HR	TRUE
+abb67415	9804eac7	Mitra Eksternal	60e364ac	""	Kepala	TRUE
+08c0bccc	76f6e7d1	Mitra Eksternal	4d30c3e2	""	Kepala	TRUE
+9a068e3e	2cd55650	Mitra Eksternal	7655d8ab	""	Kepala	TRUE
+da40dcf3	b1b4ed87	Mitra Eksternal	864cc2dd	""	Kepala	TRUE
+5496e342	cca917c5	Mitra Eksternal	c92d3226	""	Pejabat Pembuat Komitmen	TRUE
+b889119c	cc72f0d5	Mitra Eksternal	a9b7efc4	""	Pejabat Pembuat Komitmen	TRUE
+43d4213d	163af77a	Mitra Eksternal	c5b1853f	""	Ketua	TRUE
+a9d25640	2b4c9a8b	Mitra Eksternal	4c507f96	""	Pejabat Pembuat Komitmen Bidang Program dan Evaluasi	TRUE
+0f104cab	13917597	Mitra Eksternal	05f6256c	""	Director	TRUE
+65f43f59	096520fd	Mitra Eksternal	f1b012c1	""	President	TRUE
+2c02f662	02de3909	Mitra Eksternal	bfaec4d5	""	Managing Director	TRUE
+cb1b466c	0a065a5b	Mitra Eksternal	29c9b0f0	""	Kepala	TRUE
+23d6e482	f6d2f361	Mitra Eksternal	1e79a138	""	Kepala	TRUE
+aa01a29c	e7bfb5d1	Mitra Eksternal	bb7ac5ae	""	Rektor	TRUE
+a33caf96	a8268e45	Mitra Eksternal	f4d3cff8	""	Direktur	TRUE
+106e7ebb	8a0242f6	Mitra Eksternal	0db67a3a	""	Direktur	TRUE
+4e321405	16a403a4	Mitra Eksternal	d52d9c62	""	Wakil Direktur	TRUE
+a41a21b4	16a403a4	Mitra Eksternal	d52d9c62	""	Direktur	TRUE
+66531c4b	0bf0b712	Mitra Eksternal	b2be0c76	""	Pemilik	TRUE
+5007ed1a	dcc39ba1	Mitra Eksternal	6d168546	""	Pimpinan	TRUE
+de7fb417	0bf0b712	Mitra Eksternal	6d168546	""	Pemilik	TRUE
+064c6e9f	65c6dfce	Mitra Eksternal	dc59fd37	""	Plt. Direktur	TRUE
+cc285d28	0da81497	Mitra Eksternal	dc59fd37	""	Direktur	TRUE
+8694b398	aebe1524	Mitra Eksternal	989b0b05	""	Kepala	TRUE
+1361efeb	8776a0f5	Mitra Eksternal	e1a347eb	""	Rektor	TRUE
+485541ea	43085c37	Mitra Eksternal	a30a2c16	""	Direktur	TRUE
+f45f050e	9e6eefa9	Mitra Eksternal	ab0eb5f8	""	Bupati	TRUE
+dae9a6d6	d755dc47	Mitra Eksternal	be60fa98	""	Dekan Fakultas Ekonomi dan Bisnis	TRUE
+333577b0	cb197102	Mitra Eksternal	685d0d63	""	Koordinator	TRUE
+f2600b0c	97112a69	Mitra Eksternal	b4b49999	""	GM HRD Corporate Julong Group Indonesia	TRUE
+8280e8db	a0b278ac	Mitra Eksternal	fd363d5f	""	Gubenur	TRUE
+5724cd85	abf00379	Mitra Eksternal	c3114b0e	""	Kepala Cabang Pontianak	TRUE
+2a8d9c10	fe6873e8	Mitra Eksternal	d4c33275	""	Pimpinan	TRUE
+00defb55	2b9ad0f8	Mitra Eksternal	8c91be34	""	HR Regional Manager	TRUE
+79e3bb67	587b3784	Mitra Eksternal	a0a53909	""	Direktur	TRUE
+8011d723	606230f7	Mitra Eksternal	f9f7273d	""	Kepala	TRUE
+3e38672e	fe554f94	Mitra Eksternal	74ee66a3	""	Rektor	TRUE
+7e2351a4	7a372358	Mitra Eksternal	274984ec	""	Kepala	TRUE
+b759f948	2828ed32	Mitra Eksternal	1bde5a49	""	Manager Administrasi dan Keuangan	TRUE
+79c0fc51	6d816803	Mitra Eksternal	3c17bf47	""	Kepala BPOM Pontianak	TRUE
+2396e974	6e2ab1c6	Mitra Eksternal	bf829318	""	Direktur	TRUE
+4bb0af37	f35ee7bb	Mitra Eksternal	8bed9bf0	""	Kepala	TRUE
+002eae24	e9d0ff5e	Mitra Eksternal	f81c22cc	""	Ketua Umum	TRUE
+fb2e2ac7	1c74a523	Mitra Eksternal	640ca9af	""	Direktur SDM dan Hukum	TRUE
+66ed0581	bb5187c1	Mitra Eksternal	c7d2beec	""	Direktur	TRUE
+6b287460	6e219ed2	Mitra Eksternal	9d25b08c	""	Kepal Cabang	TRUE
+ba308c2b	afd608ee	Mitra Eksternal	48bd2388	""	Pejabat Pembuat Komitmen	TRUE
+29b9d079	b5e0b5d1	Mitra Eksternal	535ca58c	""	Direktur	TRUE
+469334fc	45950f8d	Mitra Eksternal	b60ea102	""	Pemimpin Cabang	TRUE
+ec943243	f690ee14	Mitra Eksternal	00d6ad58	""	General Manager Umum	TRUE
+105c7e9b	0b850379	Mitra Eksternal	282a6cc0	""	CEO	TRUE
+f9b1bbb3	7d5864d1	Mitra Eksternal	b7a605b4	""	Direktur	TRUE
+fb67d2ea	d9a7ef35	Mitra Eksternal	bf3bcb83	""	Wakil Direktur I	TRUE
+a68c74cd	90055d09	Mitra Eksternal	8b7af84c	""	Branch Manager cabang Pontianak	TRUE
+f825f5e0	e981ed13	Mitra Eksternal	9b84443a	""	Direktur Utama	TRUE
+37caa18d	750efca7	Mitra Eksternal	1eba2efe	""	Direktur	TRUE
+6583a2ea	1d681f75	Mitra Eksternal	81a31150	""	Business Development Associate	TRUE
+be19fc9a	857a3436	Mitra Eksternal	81a31150	""	Direktur	TRUE
+de614b0e	8188b80c	Mitra Eksternal	bca93679	""	Ketua Umum	TRUE
+f3df1a30	857a3436	Mitra Eksternal	81a31150	""	Presiden Direktur	TRUE
+a480fc66	242a43a4	Mitra Eksternal	967b7b3f	""	General Manager	TRUE
+a5069aee	bbba09aa	Mitra Eksternal	2ae0e2d0	""	Kepala	TRUE
+6099f4fe	cf4510eb	Mitra Eksternal	4fdc8afd	""	Kepala	TRUE
+fd178f3e	e48ea471	Mitra Eksternal	060ff79b	""	Kepala	TRUE
+c04eb338	11ee3b36	Mitra Eksternal	7f1342be	""	Kepala	TRUE
+43680b12	e076ea07	Mitra Eksternal	d9fe2dbc	""	General Manager Operasional dan Umum	TRUE
+8c815524	288f5200	Mitra Eksternal	a6bbc0ab	""	Kepala	TRUE
+19d20580	90d412f5	Mitra Eksternal	1287d5e1	""	Manager HR	TRUE
+20e2431d	c38e0bbc	Mitra Eksternal	ec83640f	""	Kepala	TRUE
+66b9135f	e5cc8b06	Mitra Eksternal	c2045b0d	""	Kepala Perwakilan Provinsi Kalimantan Barat	TRUE
+af421567	29dd85d9	Mitra Eksternal	93fef708	""	Pengguna Anggaran	TRUE
+685562f5	d50d1d96	Mitra Eksternal	50f46365	""	Koordinator Internasional	TRUE
+77b63f20	c52cc905	Mitra Eksternal	50f46365	""	Rektor	TRUE
+67458147	aa51dbd7	Mitra Eksternal	587109a7	""	Rektor	TRUE
+709e490a	f91f7bd6	Mitra Eksternal	07764e0f	""	Presiden	TRUE
+d1fb552e	bf53d7e0	Mitra Eksternal	50f46365	""	International Agreements Coordinators	TRUE
+989fe257	f7f2224f	Mitra Eksternal	989b0b05	""	Kepala	TRUE
+18e4a897	a4fb9f24	Mitra Eksternal	03d8bb74	""	Kepala	TRUE
+e3035499	0f2677de	Mitra Eksternal	23fe8a77	""	Kepala	TRUE
+0f9597b1	2b71e51c	Mitra Eksternal	909b2e97	""	Kepala	TRUE
+b6d2cdb9	2b66b11f	Mitra Eksternal	21af7e1f	""	Kepala	TRUE
+44e36181	ffeb8988	Mitra Eksternal	bc9751fd	""	Plt. Kepala	TRUE
+608aae7e	d2720dca	Mitra Eksternal	a7ada8a3	""	Kepala	TRUE
+521695cc	9dc2eb62	Mitra Eksternal	71d4a4e7	""	Bupati	TRUE
+93fc84fd	e9d0ff5e	Mitra Eksternal	749ca80a	""	Ketua TUK P3SM Kalimantan Barat	TRUE
+2eee3213	07d00fc1	Mitra Eksternal	4e79fc85	""	Direktur	TRUE
+c46ba156	76f6e7d1	Mitra Eksternal	97126d3e	""	Kepala	TRUE
+f2455f1f	cc2f8a0d	Mitra Eksternal	2a646f63	""	Kepala	TRUE
+19ccec9c	21e8220d	Mitra Eksternal	26b91f22	""	Kepala	TRUE
+adb22ed2	fb2fb77c	Mitra Eksternal	f40c889c	""	Pejabat Pembuat Komitmen	TRUE
+3543bac1	c6803526	Mitra Eksternal	ad4765cd	""	Bupati	TRUE
+99013711	f4b913ba	Mitra Eksternal	b4868851	""	Kepala	TRUE
+d8a0136f	2e902fa8	Mitra Eksternal	3bc806e6	""	Direktur	TRUE
+e3fc9988	b5b64d9b	Mitra Eksternal	c5e363b0	""	Kepala	TRUE
+7413841c	342ab9ee	Mitra Eksternal	4bc17335	""	Pelaksana Tugas Direktur	TRUE
+f0443ab4	bab7107c	Mitra Eksternal	b0ea4692	""	Branch Manager Pontianak Sidas	TRUE
+691e356a	dfa15eab	Mitra Eksternal	94f5a9ff	""	Branch Manager	TRUE
+5dced17d	e5768bc6	Mitra Eksternal	6cfb1f38	""	Wali Kota	TRUE
+09bf1c6b	a6dceed3	Mitra Eksternal	93e09ee9	""	Bupati	TRUE
+0c2aca65	6b8d9ec3	Mitra Eksternal	898e46a2	""	Kepala	TRUE
+269bbe1c	6941c93f	Mitra Eksternal	609c3d2c	""	Penasihat Utama proyek Greening Agricultural Smallholder Supply Chains (GRASS)	TRUE
+a4d451ff	5b45042a	Mitra Eksternal	481c37f1	""	Direktur	TRUE
+0094551f	197c7920	Mitra Eksternal	27b7331d	""	Rektor	TRUE
+9227139a	8a970a95	Mitra Eksternal	27b7331d	""	Dekan Fakultas Hukum dan Bahasa	TRUE
+cb16a145	81972d12	Mitra Eksternal	a9fee519	""	Direktur	TRUE
+4063f58d	25cd0d75	Mitra Eksternal	f410b73e	""	Direktur	TRUE
+6ce18661	9bf46a20	Mitra Eksternal	b3e5d6d3	""	Direktur	TRUE
+54c2f083	7ce2f5d1	Mitra Eksternal	3e51bb2b	""	Direktur	TRUE
+d98a5f5d	2ceff12c	Mitra Eksternal	5911028c	""	Ketua	TRUE
+afa633c6	0f068052	Mitra Eksternal	4bae93d2	""	Ketua	TRUE
+15298946	0f068052	Mitra Eksternal	8f37a89c	""	Ketua	TRUE
+1d5f9343	886bdbb5	Mitra Eksternal	bfc7ac18	""	Direktur	TRUE
+5ca722a2	b1ca2517	Mitra Eksternal	3b1fcf0a	""	Direktur	TRUE
+d3cc6027	058807d3	Mitra Eksternal	e6a7f4f9	""	Direktur Utama	TRUE
+8076b1e3	2ceff12c	Mitra Eksternal	9f670727	""	Direktur Utama	TRUE
+e84eba8a	26b56152	Mitra Eksternal	7c7e1efc	""	Ketua	TRUE
+d13be9ed	2f3c09fa	Mitra Eksternal	47ec1f95	""	Ketua	TRUE
+81ff0099	7a601610	Mitra Eksternal	63105f06	""	Ketua	TRUE
+71af3131	0c5cf0ad	Mitra Eksternal	b184bfed	""	Direktur	TRUE
+a282136d	09159abd	Mitra Eksternal	ad91edbf	""	Ketua Umum	TRUE
+9ae297e0	6b798898	Mitra Eksternal	67f26732	""	Pimpinan	TRUE
+5d1c7e6f	4d92cfc4	Mitra Eksternal	24ecc7cb	""	Pimpinan	TRUE
+a1ad7fa9	1f16c205	Mitra Eksternal	ed18f08e	""	Branch Manager Pontianak	TRUE
+fd59f657	90a908c1	Mitra Eksternal	d1727a2b	""	Pimpinan	TRUE
+e86b6d30	11d6cd96	Mitra Eksternal	ce693630	""	Kepala	TRUE
+34dad49a	e909a4e7	Mitra Eksternal	30e7f2a0	""	Kepala	TRUE
+dffe7d66	b1959d87	Mitra Eksternal	59551461	""	Direktur	TRUE
+853b827f	6414d729	Mitra Eksternal	2a77fd43	""	Direktur	TRUE
+eb2fe7c8	c3043bb4	Mitra Eksternal	4bc17335	""	Direktur	TRUE
+7fffc04a	2ab09ea4	Mitra Eksternal	538ffa25	""	Ketua	TRUE
+5dfb5016	88dc418c	Mitra Eksternal	2840b8bc	""	Ketua Umum	TRUE
+1eb7e00c	ee24768f	Mitra Eksternal	ad4765cd	""	Bupati	TRUE
+f052d84f	7e53bfb5	Mitra Eksternal	2f4669c2	""	Kepala	TRUE
+00e2c190	799fb52a	Mitra Eksternal	9eb1f5cf	""	Rektor	TRUE
+0fa70af9	7855ef5c	Mitra Eksternal	9eb1f5cf	""	""	TRUE
+e770f5cc	1f2cde97	Mitra Eksternal	9eb1f5cf	""	Dekan Fakultas Studi Akademik	TRUE
+24c11ffd	0a462423	Mitra Eksternal	aadae7c3	""	Direktur Utama	TRUE
+62f3461a	278e699d	Mitra Eksternal	6276114c	""	""	TRUE
+4bf648a7	b94fd358	Mitra Eksternal	1ad05512	""	""	TRUE
+c8ece353	433f8fb3	Mitra Eksternal	d3f614c6	""	Tim Kerja Bidang Perencanaan dan Kerjasama	TRUE
+ad80a9eb	e0cf16b8	Mitra Eksternal	d3f614c6	""	Wakil Direktur IV	TRUE
+4c7aae53	ce8c723f	Mitra Eksternal	4dcb0d9d	""	""	TRUE
+1a9b2612	8b17be27	Mitra Eksternal	aeed3516	""	""	TRUE
+4033d83b	da074e06	Mitra Eksternal	6e382c30	""	""	TRUE
+386bcabf	a88af701	Mitra Eksternal	5a026554	""	Bupati	TRUE
+392a82b3	dd1bef38	Mitra Eksternal	7b2e96e4	""	Kepala	TRUE
+a034b61f	d96d3cd1	Mitra Eksternal	c202e1e3	""	Kepala	TRUE
+063b7b63	b993e664	Mitra Eksternal	ffed5319	""	Kepala Cabang Pontianak	TRUE
+8e49ec7c	32482fae	Mitra Eksternal	f9f7273d	""	Pejabat Pembuat Komitmen	TRUE
+20727d66	c28e9d85	Mitra Eksternal	2fa28816	""	Pejabat Pembuat Komitmen	TRUE
+a218b6d7	7e3840dd	Mitra Eksternal	0049bc9e	""	President	TRUE
+4939390b	e7a9229a	Mitra Eksternal	6a004df4	""	Rector, CEO	TRUE
+7e12f1a8	3c22987f	Mitra Eksternal	da5386e5	""	Director	TRUE
+a6ba8ab2	4c37f408	Mitra Eksternal	a0add136	""	Pemilik	TRUE
+235215e8	c06177e6	Mitra Eksternal	a2f1d4b3	""	Direktur Eksekutif	TRUE
+68a25da4	1640ba61	Mitra Eksternal	f0a99306	""	Pemilik	TRUE
+0649a4bf	40b797f8	Mitra Eksternal	aec36076	""	Pemilik	TRUE
+140eb823	9ae3d5c7	Mitra Eksternal	daf2b4a6	""	Pemilik	TRUE
+ed1fe41b	df795a43	Mitra Eksternal	2c94c739	""	Kepala Dinas	TRUE
+61a4181a	459aa847	Mitra Eksternal	557f7c7d	""	Direktur	TRUE
+8dbe76da	6afef51b	Mitra Eksternal	6bca09f9	""	Ketua Pelaksana Kelompok Kerja (Project Management Office)	TRUE
+697ddd11	659a9119	Mitra Eksternal	aa2541a1	""	Dean of Faculty of Social and Education Sciences	TRUE
+b7ce748b	7c433549	Mitra Eksternal	7e81e620	""	Dekan	TRUE
+fb237db5	fad37d1d	Mitra Eksternal	32a30f8c	""	Dekan	TRUE
+262c6fe8	d81664c9	Mitra Eksternal	15fde43c	""	Rektor	TRUE
+ef2305c9	c0a92b13	Mitra Eksternal	c449a777	""	Pembina	TRUE
+2509030b	4efc210e	Mitra Eksternal	274984ec	""	Kepala	TRUE
+b90d182a	4551d4e2	Mitra Eksternal	0726c001	""	Direktur Utama	TRUE
+ee57137a	a457a600	Mitra Eksternal	401b0bef	""	Dekan Fakultas Studi Vokasi	TRUE
+601e4fcb	16c4014b	Mitra Eksternal	eed010dc	""	Pelaksana Tugas Sekretaris	TRUE
+9259151c	597925c7	Mitra Eksternal	401b0bef	""	Ketua	TRUE
+b8998453	f24ccf38	Mitra Eksternal	fa0daffd	""	""	TRUE
+6839bdff	379e267e	Mitra Eksternal	274984ec	""	Kepala	TRUE
+5da0fb6d	485e94b3	Mitra Eksternal	8f930cd5	""	Direktur Utama	TRUE
+f7c2d413	f08b8ab7	Mitra Eksternal	50ea054b	""	Pejabat Pembuat Komitmen Riset dan Pengabdian kepada Masyarakat	TRUE
+e14f8d95	73ab56db	Mitra Eksternal	385feb2e	""	Pemilik	TRUE
+0bc4bbd6	4f169400	Mitra Eksternal	b60ea102	""	Pemimpin Cabang Perseroan Terbatas	TRUE
+5ba40545	c8fedede	Mitra Eksternal	2ae0e2d0	""	""	TRUE
+e3843af9	fc448088	Mitra Eksternal	50b62890	""	Vice Chancellor	TRUE
+fbfa0892	6b6a091c	Mitra Eksternal	698acf49	""	""	TRUE
+a11279ba	c0957dcf	Mitra Eksternal	fca56728	""	""	TRUE
+9d396515	51cf1a48	Mitra Eksternal	0dae4a50	""	KEPALA	TRUE
+f3dd86c1	3c191bdc	Mitra Eksternal	f62fc45d	""	""	TRUE
+cfc01590	2d747324	Mitra Eksternal	f28920bc	""	""	TRUE
+743d8499	3e2a12f2	Mitra Eksternal	9bbf2aa4	""	""	TRUE
+6b8a798c	34c9fc78	Mitra Eksternal	f01f248d	""	""	TRUE
+8dcb20f5	bec257ad	Mitra Eksternal	48cde341	""	""	TRUE
+73bfc272	776dfa9b	Mitra Eksternal	5bc4a82f	""	""	TRUE
+a56eb0e9	b5c15a65	Mitra Eksternal	de107b53	""	""	TRUE
+6d4150da	0ef58215	Mitra Eksternal	73441412	""	""	TRUE
+d1a6879c	010ec8d0	Mitra Eksternal	460728bf	""	""	TRUE
+2d00e5fc	e1c76034	Mitra Eksternal	848eacc1	""	""	TRUE
+8a7b72ba	90c9c7a4	Mitra Eksternal	1d07dbe7	""	""	TRUE
+0afdcbb5	0ee96778	Mitra Eksternal	8a62d62a	""	Supervisor	TRUE
+aa225496	68b08fd3	Mitra Eksternal	1a3f1752	""	""	TRUE
+edd7c2f0	c86dd01b	Mitra Eksternal	ed4d5bfa	""	""	TRUE
+cdfced4f	7c325e41	Mitra Eksternal	5dddb9f9	""	""	TRUE
+96e826d9	185a9f46	Mitra Eksternal	89cb8add	""	""	TRUE
+d06847e2	93aad918	Mitra Eksternal	f2a7ef7f	""	""	TRUE
+e16db654	a3c3c149	Mitra Eksternal	e7fd7f56	""	""	TRUE
+ba17acc0	b04bdaa6	Mitra Eksternal	1bc9ce44	""	""	TRUE
+637a4830	6df7f9be	Mitra Eksternal	d5c52fe3	""	""	TRUE
+e77e7e13	d14db7da	Mitra Eksternal	7b1e9200	""	""	TRUE
+2e0fe4fd	dadcb362	Mitra Eksternal	24cc17e2	""	""	TRUE
+fdf284bf	825af46b	Mitra Eksternal	ca565345	""	""	TRUE
+6cf953c1	62bd9a5b	Mitra Eksternal	e911666b	""	""	TRUE
+478c28e9	d6d031e4	Mitra Eksternal	c03546c2	""	""	TRUE
+14fda55d	c0c87340	Mitra Eksternal	3b1bb550	""	Direktur	TRUE
+beb8fe49	41c5034d	Mitra Eksternal	81a31150	""	Senior Business Development Manager	TRUE
+23ddf7f1	2c6443e4	Mitra Eksternal	c3542b9f	""	""	TRUE
+bce6a733	3cef1bad	Mitra Eksternal	8f992bec	""	DAYA Head	TRUE
+c5d31b12	47956698	Mitra Eksternal	de107b53	""	Wakil Direktur II	TRUE
+3b191cbc	b50b76bf	Mitra Eksternal	b7a605b4	""	Wakil Direktur III	TRUE
+fe47aece	0d034172	Mitra Eksternal	bece39d0	""	Dekan	TRUE
+bbda9cd3	b253c9f9	Mitra Eksternal	48bd2388	""	Pejabat Pembuat Komitmen	TRUE
+9e012cbf	c06177e6	Mitra Eksternal	a2f1d4b3	""	Direktur	TRUE
+32545910	9417dc80	Mitra Eksternal	c2eec039	""	Direktur Utama	TRUE
+d204c996	9417dc80	Mitra Eksternal	c2eec039	""	Direktur	TRUE
+8f8dfb07	77afbe45	Mitra Eksternal	538ffa25	""	Plt. Ketua	TRUE
+ce7a370f	89c11869	Mitra Eksternal	2175bedf	""	Direktur	TRUE
+61097d13	f79b35f6	Mitra Eksternal	128caaad	""	""	TRUE
+f433c98b	0944b6da	Mitra Eksternal	128caaad	""	Kepala Cabang	TRUE
+af47f035	3832b2d2	Mitra Eksternal	63a408fd	""	Kepala	TRUE
+05716e5c	be5761ff	Mitra Eksternal	56415303	""	Ketua	TRUE
+f8025dec	a90c7b49	Mitra Eksternal	a93d8d65	""	Ketua	TRUE
+8be0e27c	71ee0670	Mitra Eksternal	6256b138	""	Kepala	TRUE
+3ff63db7	e8da8a02	Mitra Eksternal	3ca6d61d	""	Kepala	TRUE
+22a17e71	7f401b59	Mitra Eksternal	5c53f5d5	""	Kepala	TRUE
+7f46dfa1	0177b989	Mitra Eksternal	bf73e555	""	Kepala	TRUE
+1f77f335	c39ea2d2	Mitra Eksternal	d415d292	""	Ketua	TRUE
+015e13c4	89bc56ef	Mitra Eksternal	4aff9b33	""	Country Head	TRUE
+27aae4b2	31f888c9	Mitra Eksternal	0049bc9e	""	""	TRUE
+acfae035	ee24768f	Mitra Eksternal	ad4765cd	""	Plt. Bupati	TRUE
+1fc5678b	afd608ee	Mitra Eksternal	48bd2388	""	Pejabat Pembuat Komitmen BBPSDMP Kominfo Medan	TRUE
+c21d4855	e65f60ba	Mitra Eksternal	87ef3b7c	""	Ketua Program Studi D3 Budidaya Ikan Politeknik Seruyan	TRUE
+2ae9bb21	dcc7a34f	Mitra Eksternal	87ef3b7c	""	Wakil Direktur I Politeknik Seruyan	TRUE
+1f545f7a	f1bb0de6	Mitra Eksternal	5cfc75de	""	Admin	TRUE
+a9051072	7719c1d6	Mitra Eksternal	61cf8cdf	""	Admin	TRUE
+b7cb9883	0b850379	Mitra Eksternal	61cf8cdf	""	Direktur Utama	TRUE
+b70a8e38	9c97f479	Mitra Eksternal	6de1ae15	""	Dosen	TRUE
+626b435f	1f872ae8	Mitra Eksternal	9ad01bdd	""	President	TRUE
+6cd34588	6b1998f7	Mitra Eksternal	b6006070	""	Vice President	TRUE
+dec323b6	2d1f291e	Mitra Eksternal	6de1ae15	""	Dekan Fakultas Teknik	TRUE
+893f4fc1	41c5034d	Mitra Eksternal	81a31150	""	Senior Businees Development Manager	TRUE
+89cfa391	85be85f8	Mitra Eksternal	23463fb9	""	Dosen	TRUE
+7413a7e6	edf3eb66	Mitra Eksternal	23463fb9	""	Pimpinan	TRUE
+a8fb7b63	1f16c205	Mitra Eksternal	ed18f08e	""	Pemimpin Kantor Cabang Pontianak	TRUE
+c18897ea	914c3a61	Mitra Eksternal	f4b54d85	""	Ketua Umum	TRUE
+56828c69	b0c41335	Mitra Eksternal	94f5a9ff	""	Manajer Kantor Cabang Pontianak	TRUE
+7a8813e5	9d463a84	Mitra Eksternal	2140f155	""	Komisaris Utama	TRUE
+234a9e1e	290cbd9b	Mitra Eksternal	f452c6b7	""	Direktur	TRUE
+12acee80	2d974f9c	Mitra Eksternal	5a026554	""	Pj. Bupati	TRUE
+a6790657	240eff62	Mitra Eksternal	3f99f995	""	Manager	TRUE
+d77aed98	e523533a	Mitra Eksternal	74ee66a3	""	Ketua	TRUE
+25cd09c3	f8ed5941	Mitra Eksternal	74ee66a3	""	Direktur Direktorat Inovasi dan Pusat Unggulan	TRUE
+1aa499a3	30b30dbd	Mitra Eksternal	f088bf2d	""	Lurah	TRUE
+10c56051	8b4b4493	Mitra Eksternal	0d74e524	""	Sekretaris Humas	TRUE
+6ba55b9d	712c9ef2	Mitra Eksternal	0d74e524	""	Rektor	TRUE
+e96860e9	f1be5a26	Mitra Eksternal	f0366c3c	""	Direktur	TRUE
+5757ba49	3b156fc5	Mitra Eksternal	f0366c3c	""	Pejabat Pembuat Komitmen	TRUE
+189d5fbd	26d8c6a6	Mitra Eksternal	d26041b8	""	Sekretaris Kelompok Kerja (Pokja) Sistem Resi Gudang	TRUE
+aba6fb4b	8ebbaea8	Mitra Eksternal	d26041b8	""	Kepala Badan Riset dan Teknologi	TRUE
+96fee9f2	e07eda58	Mitra Eksternal	7d9133f0	""	Staff CSR	TRUE
+db088211	bced5f38	Mitra Eksternal	7d9133f0	""	General Manager CSR	TRUE
+8c2e2ac9	e07eda58	Mitra Eksternal	7d9133f0	""	Staf CSR	TRUE
+15796f27	1ec14335	Mitra Eksternal	4cbccec4	""	Kepala Desa	TRUE
+255ea54f	2da1ac55	Mitra Eksternal	7e43cd57	""	Ketua	TRUE
+7b363c3a	631d1dab	Mitra Eksternal	c202e1e3	""	Sekretaris Desa	TRUE
+3f52731e	d9b26588	Mitra Eksternal	37f88057	""	Pembina	TRUE
+2642502e	dd48448b	Mitra Eksternal	84dfd0d8	""	Kepala Sekolah	TRUE
+c6f36787	5fe3aff4	Mitra Eksternal	b7fe1210	""	Ketua	TRUE
+a8710ea6	f1fdbb0d	Mitra Eksternal	a1bc7f34	""	Kepala Sekolah	TRUE
+dd1c91e7	0ff6b1da	Mitra Eksternal	c34cd592	""	Ketua Kelompok	TRUE
+c94a0433	e7783cef	Mitra Eksternal	9cd802f5	""	Kasi Ekbang	TRUE
+805f77e2	b223ee26	Mitra Eksternal	9cd802f5	""	Plt. Lurah	TRUE
+11fa03d3	d0af8b65	Mitra Eksternal	6693287f	""	Sekretaris Desa	TRUE
+9219ed2a	391a77ef	Mitra Eksternal	6693287f	""	Kepala	TRUE
+bc46a78d	b534bbef	Mitra Eksternal	e2c295b8	""	Kepala Desa Pal IX	TRUE
+2218220b	1b8f4b98	Mitra Eksternal	f5e162e9	""	HRD	TRUE
+0667b5b2	e3cee6c2	Mitra Eksternal	f5e162e9	""	Head Admin & Finance Sub.Dept	TRUE
+d83c355b	08f340cb	Mitra Eksternal	ba352395	""	Dosen Prodi Hukum, Fakultas Hukum	TRUE
+7c49f05c	b0b7d960	Mitra Eksternal	ba352395	""	Wakil Rektor Bidang Kerja Sama	TRUE
+4ad5a654	5612d332	Mitra Eksternal	e57fb977	""	Kepala	TRUE
+4c6e7969	931e9cca	Mitra Eksternal	8f73aab3	""	Kepala Sekolah	TRUE
+4373e891	c6b76358	Mitra Eksternal	48cd0bb3	""	Kepala Dusun Pantura	TRUE
+211a68c9	bb50372a	Mitra Eksternal	48cd0bb3	""	Kepala Desa	TRUE
+df3d2ded	8887da08	Mitra Eksternal	80867d3f	""	Kepala	TRUE
+db44d1e5	4f44a1fb	Mitra Eksternal	b7a605b4	""	Sekretaris Wakil Direktur Bidang Kemahasiswaan, Kerjasama dan Sistem Informasi	TRUE
+932ab7ef	b50b76bf	Mitra Eksternal	b7a605b4	""	Wakil Direktur Bidang Kemahasiswaan, Kerjasama dan Sistem Informasi	TRUE
+5cfeb90d	a1c1b5ad	Mitra Eksternal	4be2f88e	""	Direktur Utama	TRUE
+b2007cfa	5007c734	Mitra Eksternal	831bd523	""	Anggota Pengurus	TRUE
+a77254aa	f0e63681	Mitra Eksternal	831bd523	""	Pimpinan	TRUE
+54eb5c87	ceacb477	Mitra Eksternal	d631d691	""	Ketua	TRUE
+7da0170d	bc1f702a	Mitra Eksternal	683cd066	""	Kepala Sekolah	TRUE
+460bcbba	f616f8ce	Mitra Eksternal	33f2e8cc	""	Ketua Pengurus Masjid At-Taqwa Kelurahan Sagatani Singkawang	TRUE
+daa8dff8	7b0e9fd3	Mitra Eksternal	33f2e8cc	""	Lurah	TRUE
+3591b174	ea5d2c5a	Mitra Eksternal	9fcd5887	""	Wakil Kepala Sekolah	TRUE
+3070301e	937061fb	Mitra Eksternal	9fcd5887	""	Kepala Sekolah	TRUE
+0e763177	ac46c951	Mitra Eksternal	ce693630	""	Waka Humas	TRUE
+5d436ab5	3c64a4f2	Mitra Eksternal	ce693630	""	Kepala Sekolah	TRUE
+e2b04fc6	033f160f	Mitra Eksternal	5211bdf4	""	Direktur	TRUE
+d4055ed3	3657d2a0	Mitra Eksternal	87964295	""	Kepala Desa	TRUE
+808a58f8	739299d4	Mitra Eksternal	f472cdd4	""	Ketua	TRUE
+31b3ce99	56b4ebe2	Mitra Eksternal	2f9527bd	""	Manager	TRUE
+54656afb	7e46b3cf	Mitra Eksternal	787c30e2	""	Deputy General Manager	TRUE
+01cc262c	4db3d62b	Mitra Eksternal	b84f038b	""	Pengasuh Pondok Pesantren	TRUE
+44c6f26f	295ec9e0	Mitra Eksternal	aec36076	""	Penyewa	TRUE
+6c0f1eb1	f2b4c592	Mitra Eksternal	65f47e1a	""	Pengarah DH54 (Memangku)	TRUE
+28cbd283	1626ce02	Mitra Eksternal	784607b0	""	Kepala	TRUE
+8f53b047	d9620952	Mitra Eksternal	74adaf9f	""	Ketua DKM	TRUE
+7ca1abb8	5a2a72af	Mitra Eksternal	0b86b603	""	Sekretaris Panitia Pembangunan	TRUE
+75d11d82	f58ee499	Mitra Eksternal	b3f7f774	""	Ketua	TRUE
+0cd85401	ac90e7d3	Mitra Eksternal	397b88dc	""	Ketua	TRUE
+bf1619c5	4dc5b053	Mitra Eksternal	ddbc56d0	""	Kepala Desa	TRUE
+14f520bf	7b23d034	Mitra Eksternal	bdbd230a	""	Owner	TRUE
+1c6027fb	56b6c003	Mitra Eksternal	a1aab970	""	Ketua	TRUE
+d22115a4	f2b4c592	Mitra Eksternal	65f47e1a	""	Director	TRUE
+ff9c013c	94c28957	Mitra Eksternal	e95990c5	""	Kepala	TRUE
+dfe0618a	b6cb1117	Mitra Eksternal	48ef49b8	""	Kepala Bidang Angkutan Jalan	TRUE
+e945aae8	0f25f11d	Mitra Eksternal	48ef49b8	""	Kepala	TRUE
+c1fe0ba6	1add8915	Mitra Eksternal	8ee525bc	""	Ketua Pengelola	TRUE
+244c7e2f	5493daf4	Mitra Eksternal	c7d4171d	""	Ketua Kelompok Tani	TRUE
+089546e6	cec49670	Mitra Eksternal	c5e363b0	""	Guru	TRUE
+36f9f5f2	73b42907	Mitra Eksternal	f6a2f719	""	Ketua Dewan Pengarah	TRUE
+916b9ccc	de8cbcb3	Mitra Eksternal	3933b5d9	""	Administrasi	TRUE
+76517bcc	9b702390	Mitra Eksternal	3933b5d9	""	Wakil Dekan Bidang Kemahasiswaan dan Alumni	TRUE
+c40467a5	d6e33974	Mitra Eksternal	2936899e	""	Kepala	TRUE
+d55d28b5	9408c4e8	Mitra Eksternal	af5387aa	""	Kuasa Pengguna Anggaran	TRUE
+27af2a35	3c5a3781	Mitra Eksternal	efd4ff7c	""	Komisaris	TRUE
+07b88619	44f55213	Mitra Eksternal	3ac69cb2	""	Journal Manager ISS	TRUE
+fc8dcc55	c8232293	Mitra Eksternal	3ac69cb2	""	Ketua	TRUE
+7fdf7c52	5d9a5071	Mitra Eksternal	9fc1d8f5	""	Editor in Chief Jurnal Agro Industri Perkebunan	TRUE
+6ea39f53	baef09be	Mitra Eksternal	9fc1d8f5	""	Direktur	TRUE
+dc2aac40	67fd7b80	Mitra Eksternal	9fc1d8f5	""	Kepala Pusat Penelitian dan Pengabdian Masyarakat	TRUE
+18e88d4f	29d1be15	Mitra Eksternal	e8975488	""	Direktur Program	TRUE
+e271c43b	8b9ff75c	Mitra Eksternal	e8975488	""	Direktur Utama	TRUE
+2648a150	d32797cb	Mitra Eksternal	e65d1a50	""	Associate Editor	TRUE
+10272f8e	ae896c53	Mitra Eksternal	9fcd5887	""	Guru	TRUE
+0638d13e	7294c9d0	Mitra Eksternal	6d168546	""	Sekretaris Unit	TRUE
+c15c9288	30d7c650	Mitra Eksternal	6d168546	""	Pemilik	TRUE
+f87af403	bcaa241e	Mitra Eksternal	f4d3cff8	""	PLP	TRUE
+43af25fa	a8268e45	Mitra Eksternal	f4d3cff8	""	Direktur Utama	TRUE
+a90e6621	68333f62	Mitra Eksternal	de107b53	""	Kepala KUI	TRUE
+c2c8f840	4b7918fc	Mitra Eksternal	bcc4772b	""	Peneliti Muda	TRUE
+1b512610	fd6e4e3d	Mitra Eksternal	bcc4772b	""	Plt. Kepala	TRUE
+3b5e343a	9583771c	Mitra Eksternal	c7120a6d	""	Kepala Sekolah	TRUE
+e0984789	63ca4e5e	Mitra Eksternal	a1bca0c1	""	Manager Regional Kalbar	TRUE
+43ce7e9a	3ce9dfc7	Mitra Eksternal	a1bca0c1	""	Direktur	TRUE
+2e3cf9ac	9f5b204c	Mitra Eksternal	d3f614c6	""	Manajer ATC	TRUE
+2c31ff89	09f43bd0	Mitra Eksternal	6555a58a	""	Sekretaris Desa	TRUE
+5bb584fb	bffd1fe4	Mitra Eksternal	6555a58a	""	Kepala Desa	TRUE
+e2a51ced	3b156fc5	Mitra Eksternal	f0366c3c	""	Pejabat Pembuat Komitmen (PPK)	TRUE
+579a8c5b	5b4b7da1	Mitra Eksternal	94bfaaeb	""	Kepala Pusat Layanan Kerjasama dan International Office.	TRUE
+6c8746e6	75440b58	Mitra Eksternal	94bfaaeb	""	Rektor	TRUE
+978fdb82	5b4b7da1	Mitra Eksternal	94bfaaeb	""	Kepala Pusat Layanan Kerjasama dan International Office	TRUE
+d11e0ea2	87d032fb	Mitra Eksternal	94bfaaeb	""	Wakil Rektor Bidang Kemahasiswaan, Alumni dan Kerja Sama	TRUE
+ebfa6f29	4534264a	Mitra Eksternal	e6b8fc05	""	Ketua	TRUE
+2c641380	9f44f8ed	Mitra Eksternal	bf3bcb83	""	Wakil Direktur III Bidang Kemahasiswaan, Alumni, dan Kerja Sama	TRUE
+8fd336d2	2793a896	Mitra Eksternal	b72a7523	""	Assistant Manager	TRUE
+9a01bcd3	d7133505	Mitra Eksternal	b72a7523	""	Deputy Bisnis Area Pontianak	TRUE
+a9332e5a	f5adf6ed	Mitra Eksternal	0d74e524	""	Wakil Dekan II FBSK	TRUE
+382e36fc	12b09dfa	Mitra Eksternal	0d74e524	""	Dekan  Fakultas  Bahasa,  Seni,  dan  Kejuruan	TRUE
+d057caa3	d2538255	Mitra Eksternal	3da5462e	""	Humas	TRUE
+35dd4ee1	a76f7f3f	Mitra Eksternal	3da5462e	""	Direktur	TRUE
+8e3cbaf0	bcd523ef	Mitra Eksternal	3da5462e	""	Wakil Direktur IV	TRUE
+362fdc26	12b09dfa	Mitra Eksternal	0d74e524	""	Dekan Fakultas Pendidikan Bahasa dan Seni	TRUE
+16ed2934	c30e6fe5	Mitra Eksternal	535ca58c	""	Wakil Direktur I Bidang Akademik	TRUE
+b2eb5082	1c293b27	Mitra Eksternal	463f0c53	""	Staf Sales & Marketing	TRUE
+8643b71f	07d0c0ad	Mitra Eksternal	463f0c53	""	Plh. Pontianak Branch Office	TRUE
+ec9ba527	29c05b90	Mitra Eksternal	f0c56dc6	""	Dekan	TRUE
+a18f0cb3	295ec9e0	Mitra Eksternal	aec36076	""	Pemilik	TRUE
+f62ece1c	b87806fb	Mitra Eksternal	ffed5319	""	Staf Operasional Junior	TRUE
+7574c4c4	cf532942	Mitra Eksternal	ffed5319	""	Kepala Cabang Pontianak	TRUE
+6bd565df	2b8ccfd7	Mitra Eksternal	daf2b4a6	""	Karyawan	TRUE
+5a28ed86	65bb9dd5	Mitra Eksternal	6c240442	""	Personalia	TRUE
+11a92f74	a92ce8e0	Mitra Eksternal	6c240442	""	HRGA Kalimantan Barat	TRUE
+f6446fba	eeaa0b36	Mitra Eksternal	e22116ad	""	Ketua	TRUE
+09b5b22f	7a3415e1	Mitra Eksternal	cb6feedb	""	Staf	TRUE
+71e6c215	16093aa7	Mitra Eksternal	cb6feedb	""	Kuasa Direksi	TRUE
+e27ba0f3	dddfe3cc	Mitra Eksternal	6cfb1f38	""	Bagian Tata Pemerintahan Setda Kota Pontianak	TRUE
+afd3b513	e5768bc6	Mitra Eksternal	6cfb1f38	""	Wali Kota Pontianak	TRUE
+70534f55	1f16c205	Mitra Eksternal	ed18f08e	""	Pemimpin Cabang Pontianak	TRUE
+f09b38e1	e93967df	Mitra Eksternal	2e36e42a	""	Ka. Kerja Sama	TRUE
+a39cc38c	955024d2	Mitra Eksternal	2e36e42a	""	Ketua	TRUE
+6b3bbc4e	65bb9dd5	Mitra Eksternal	6c240442	""	HR	TRUE
+941fe6b2	914c3a61	Mitra Eksternal	091e676e	""	Founder & Executive Director	TRUE
+64ad9355	624bffe1	Mitra Eksternal	3bc806e6	""	asesor profesional	TRUE
+32aa28be	5fd369d5	Mitra Eksternal	4aff9b33	""	Staf	TRUE
+939e6443	21e8220d	Mitra Eksternal	26b91f22	""	Kepala Sekolah	TRUE
+531c5791	3871424e	Mitra Eksternal	075d89cf	""	Direktur	TRUE
+2729f006	ad3af6b7	Mitra Eksternal	45e680df	""	Pemilik	TRUE
+704dd236	ccb5f8ef	Mitra Eksternal	47131ba8	""	Project Leader	TRUE
+b82b6195	3d5fc9a0	Mitra Eksternal	47131ba8	""	Contracts Manager	TRUE
+9046c2fb	c9dc43f4	Mitra Eksternal	5e7de3ca	""	Kepala Kantor Cabang Pontianak	TRUE
+aef34160	7e00f74a	Mitra Eksternal	77a698d8	""	Kepala	TRUE
+c5fa1475	c41ca2c4	Mitra Eksternal	aa130cde	""	Ketua	TRUE
+fe012386	53ae2a1c	Mitra Eksternal	dd57bc4b	""	Direktur	TRUE
+849a04a1	71b36d69	Mitra Eksternal	b2d65a72	""	Kepala Sekolah	TRUE
+fa32fbbe	de8cbcb3	Mitra Eksternal	3933b5d9	""	Admin	TRUE
+e27fb5a2	c4295489	Mitra Eksternal	abfd1e70	""	Pengurus	TRUE
+3fa59936	c4295489	Mitra Eksternal	abfd1e70	""	Ketua RT 10/RW 004 Kelurahan Sagatani	TRUE
+d0946ad5	dcdfcb2f	Mitra Eksternal	f28920bc	""	Sekretaris	TRUE
+247cdbe7	e57ed5e1	Mitra Eksternal	f28920bc	""	Kepala	TRUE
+a01e3f9a	dcdfcb2f	Mitra Eksternal	f28920bc	""	Sekertaris	TRUE
+3e60be99	c98a7db8	Mitra Eksternal	78864b59	""	Sekretaris	TRUE
+87f04e77	c4504d90	Mitra Eksternal	78864b59	""	Ketua	TRUE
+d395099f	6c363aef	Mitra Eksternal	b417ceba	""	Kepala Desa Sungai Rasau	TRUE
+13a01216	3da5bbd2	Mitra Eksternal	b417ceba	""	Ketua	TRUE
+5d094dcb	6c363aef	Mitra Eksternal	6f59d213	""	Kepala Desa Sungai Rasau	TRUE
+2155860a	9b702390	Mitra Eksternal	3933b5d9	""	Wakil Dekan Bidang Kemhasiswaan dan Alumni	TRUE
+890b3ab4	833c7d0b	Mitra Eksternal	62c1ca94	""	Wakil Sekolah Bidang Humas	TRUE
+746d94e7	b1a84b83	Mitra Eksternal	62c1ca94	""	Kepala Satuan Pendidikan	TRUE
+5a28fd45	0eac83a4	Mitra Eksternal	c6bc372a	""	Ketua	TRUE
+b194f020	1c5a92ac	Mitra Eksternal	5f4154cc	""	HRD	TRUE
+cf2ebfe8	5a967a29	Mitra Eksternal	5f4154cc	""	Direktur Sumber Daya Manusia dan Umum	TRUE
+10877c37	b8067112	Mitra Eksternal	b68e4d56	""	Deputy Director	TRUE
+d85eb67d	4b3231b5	Mitra Eksternal	852b29bf	""	Kepala Desa	TRUE
+6ecd0b47	43efca3e	Mitra Eksternal	1433a812	""	Ketua	TRUE
+a739d60f	8b5d8a4d	Mitra Eksternal	2b8ed3c9	""	Kepala Desa	TRUE
+e5eb3667	c1309d64	Mitra Eksternal	62115157	""	Ketua	TRUE
+c427b649	ed3ec6c2	Mitra Eksternal	84f9b4cd	""	Bendahara	TRUE
+072e27e9	dbd920c4	Mitra Eksternal	84f9b4cd	""	Ketua	TRUE
+ef3cc033	a37fb043	Mitra Eksternal	b7a605b4	""	Unit Kerja Sama	TRUE
+1e4579dd	913fe6c4	Mitra Eksternal	91f60474	""	Ketua	TRUE
+3b37aa81	e6015bef	Mitra Eksternal	13643608	""	Sekretaris	TRUE
+41ca7a42	f5b66b52	Mitra Eksternal	13643608	""	Camat	TRUE
+df4e2439	2795d8ff	Mitra Eksternal	139f2c02	""	Direktur	TRUE
+3f2efade	8b5238fc	Mitra Eksternal	26cd2388	""	Wakil Kepala Sekolah Bidang Kesiswaan	TRUE
+479a9d3e	5fb817f6	Mitra Eksternal	4436048f	""	Sekretaris Desa	TRUE
+a7b52dba	178cf44b	Mitra Eksternal	4436048f	""	Kepala Desa	TRUE
+53b2eb76	85c50260	Mitra Eksternal	f01931e8	""	Deputy Director	TRUE
+e77b228f	2c1c24e1	Mitra Eksternal	018f27be	""	Human Resources Staff	TRUE
+36e91a20	3b843a20	Mitra Eksternal	018f27be	""	Human Resources Manager	TRUE
+97dbde1c	37847578	Mitra Eksternal	a13f8ae6	""	Kepala Sekolah	TRUE
+a1d31667	57738139	Mitra Eksternal	075d89cf	""	Teknisi	TRUE
+9d21ca87	6ef4624b	Mitra Eksternal	239b3362	""	Sekretaris	TRUE
+2a8ec54f	6b46da3d	Mitra Eksternal	239b3362	""	Direktur	TRUE
+ce4ce229	37eabaca	Mitra Eksternal	0f6987ae	""	Plh. Branch Manager	TRUE
+cd12f88e	aeb2fabc	Mitra Eksternal	6d168546	""	Teknisi	TRUE
+39a27b72	30d7c650	Mitra Eksternal	6d168546	""	Kepala	TRUE
+70cc8155	25fe3944	Mitra Eksternal	ac257a3b	""	Kepala	TRUE
+73602379	dcc39ba1	Mitra Eksternal	6d168546	""	Kepala	TRUE
+1d315482	8ffa6cf0	Mitra Eksternal	ac257a3b	""	Kepala	TRUE
+d5f49872	77dfa9ba	Mitra Eksternal	41cf0a40	""	Ketua Jurusan Agribisnis Perikanan Air Tawar	TRUE
+c12a8ad1	b98c3af0	Mitra Eksternal	41cf0a40	""	Kepala Sekolah	TRUE
+3a435c89	a0814242	Mitra Eksternal	e2ce146d	""	Staf Ahli	TRUE
+21e03021	2e2e5639	Mitra Eksternal	e2ce146d	""	Ketua	TRUE
+19b7c3fa	500989ce	Mitra Eksternal	f99f9cb4	""	Perwakilan Desa	TRUE
+e41385e2	18fa6f50	Mitra Eksternal	f99f9cb4	""	Kepala Desa	TRUE
+b09f4706	d6b8d00f	Mitra Eksternal	3ac69cb2	""	Ketua	TRUE
+ea615aec	1e89e403	Mitra Eksternal	139f2c02	""	Pejabat Pembuat Komitmen	TRUE
+d020fa1e	d92193d3	Mitra Eksternal	c75784be	""	Pemilik	TRUE
+d5e2a922	c5abf39e	Internal Polnep	""	""	""	TRUE
+d55b86ef	be66b712	Internal Polnep	""	""	""	TRUE
+a7246147	0bc9a276	Internal Polnep	""	""	""	TRUE
+28b2432a	2c079dba	Internal Polnep	""	g399rdh	""	TRUE
+267b9ef7	03f1f942	Internal Polnep	""	""	""	TRUE
+9929959e	98251f3f	Internal Polnep	""	""	""	TRUE
+0a29b54b	9b015dad	Internal Polnep	""	""	""	TRUE
+615b41ff	77afbe45	Internal Polnep	""	26i4rpn	""	TRUE
+37dec609	85be85f8	Internal Polnep	""	g631sxr	""	TRUE
+10025cde	759aafe9	Internal Polnep	""	yhj6qi3	""	TRUE
+888ce978	6da2a39d	Internal Polnep	""	""	""	TRUE
+6a757691	9b966c2e	Internal Polnep	""	""	""	TRUE
+e0c8f618	c74996da	Internal Polnep	""	ob8eskq	""	TRUE
+7f66c332	9ae3d5c7	Internal Polnep	""	v4wq9v5	""	TRUE
+4227f4c4	45940c74	Internal Polnep	""	""	""	TRUE
+b0e2757b	9311015a	Internal Polnep	""	6ej63e0	""	TRUE
+2fb6ef2c	93b3ec0c	Internal Polnep	""	sj7asln	""	TRUE
+657a57fe	43b68942	Internal Polnep	""	2x927b6	""	TRUE
+aa3eeea3	8c057351	Internal Polnep	""	npzzx8b	""	TRUE
+b85f985b	fccdb75f	Internal Polnep	""	4nozvdu	""	TRUE
+deafcdb6	60dbca63	Internal Polnep	""	ux0a1so	""	TRUE
+4e1063c7	57509506	Internal Polnep	""	ludqoz2	""	TRUE
+94583c06	ed4c38bc	Internal Polnep	""	18izcf5	""	TRUE
+4cf566ed	85acfea3	Internal Polnep	""	hqwccn9	""	TRUE
+acec24c6	82b19de6	Internal Polnep	""	""	""	TRUE
+6cf2e4cc	0bb6875c	Internal Polnep	""	sjfkj40	""	TRUE
+66bb1b47	f5cba8ca	Internal Polnep	""	ud23aq8	""	TRUE
+d1f921ae	166dac1d	Internal Polnep	""	4nozvdu	""	TRUE
+3d39af30	8dcd932b	Internal Polnep	""	r6dohrs	""	TRUE
+63f2a66d	7a6daf81	Internal Polnep	""	d14vleu	""	TRUE
+6f87c66b	79cdc613	Internal Polnep	""	nk0e170	""	TRUE
+4d056da2	38afb989	Internal Polnep	""	kzfbqok	""	TRUE
+e8a0cda8	02b62e39	Internal Polnep	""	lok1luy	""	TRUE
+43ea29d4	8f3e3114	Internal Polnep	""	""	""	TRUE
+30b140b6	71427601	Internal Polnep	""	tzb6i84	""	TRUE
+84ab090c	e3d55e23	Internal Polnep	""	sjfkj40	""	TRUE
+c6c9c6e5	9007f7b8	Internal Polnep	""	""	""	TRUE
+ff978041	c75694ca	Internal Polnep	""	wbmx7df	""	TRUE
+28b863de	4901f12a	Internal Polnep	""	hqwccn9	""	TRUE
+c9256aaa	2ab441af	Internal Polnep	""	""	""	TRUE
+6214bfb7	a4681c04	Internal Polnep	""	airu2xh	""	TRUE
+b1827d76	97dbd667	Internal Polnep	""	npzzx8b	""	TRUE
+da6fb178	a1c30ce4	Internal Polnep	""	26i4rpn	""	TRUE
+8b3be670	cb3f2b14	Internal Polnep	""	26i4rpn	""	TRUE
+96800b8a	1456dc2d	Internal Polnep	""	74g69cy	""	TRUE
+85388096	bbfa6632	Internal Polnep	""	26i4rpn	""	TRUE
+0e1e25e1	91692705	Internal Polnep	""	4ghyjvw	""	TRUE
+6ba70f8c	83661bcc	Internal Polnep	""	""	""	TRUE
+66fcc901	a06ca300	Internal Polnep	""	g631sxr	""	TRUE
+e02592c6	3cdcdfbb	Internal Polnep	""	r6dohrs	Dosen	TRUE
+d45dce26	69fff864	Mitra Eksternal	87964295	""	Pegawai Kantor Camat	TRUE
+6bd25f33	92035e0b	Mitra Eksternal	fa4b40b2	""	Pemimpin Cabang	TRUE
+4b8bfc03	3a04bd10	Mitra Eksternal	c2045b0d	""	Kepala Perwakilan Bank Indonesia Provinsi Kalimantan Barat	TRUE
+25b7fa81	4a83f1f2	Internal Polnep	""	9e5d43e0	""	TRUE
+b018351e	0164bc47	Mitra Eksternal	92198d24	""	Kepala Desa Selat Remis	TRUE

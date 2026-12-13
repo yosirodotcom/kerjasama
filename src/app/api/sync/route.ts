@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { COOPERATION_CACHE_TAG } from '@/lib/firestore';
+import { COOPERATION_CACHE_TAG, invalidateCooperationCache } from '@/lib/firestore';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST() {
   try {
+    invalidateCooperationCache();
     revalidateTag(COOPERATION_CACHE_TAG, { expire: 0 });
     revalidatePath('/', 'page');
 

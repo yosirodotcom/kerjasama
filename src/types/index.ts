@@ -50,8 +50,53 @@ export interface JoinedDokumen {
   mitras: MitraInfo[];
 }
 
+export type DatasetViewMode = 'kegiatan' | 'dokumen';
+
+export interface LinkedDokumenInfo {
+  id: string;
+  jenis_dokumen: string;
+  mitra_names: string[];
+  tentang: string;
+  tanggal_mulai: string;
+  tanggal_berakhir: string;
+  nomor_dokumen_polnep: string;
+  nomor_dokumen_mitra: string;
+  link_dokumen?: string;
+}
+
+export interface JoinedKegiatan {
+  id: string;
+  nama_kegiatan: string;
+  deskripsi_kegiatan?: string;
+  tanggal_mulai: string;
+  tanggal_berakhir: string;
+  wilayah_kerjasama?: string;
+  program?: string;
+  sub_kategori?: string;
+  iku?: string;
+  jurusan?: string;
+  prodi?: string;
+  kampus?: string;
+  rektorat?: string;
+  jenis_dokumen: string;
+  nomor_dokumen: string;
+  link_dokumen?: string;
+  pic_kegiatan?: string;
+  nilai_kontrak?: number | null;
+  alokasi_anggaran?: number | null;
+  income_generate?: number | null;
+  sasaran_kegiatan?: string;
+  indikator_kinerja?: string;
+  link_laporan_kegiatan?: string;
+  foto_kegiatan?: string;
+  units: string[];
+  linked_dokumen: LinkedDokumenInfo[];
+  mitras: MitraInfo[];
+}
+
 export interface CooperationDataset {
   documents: JoinedDokumen[];
+  activities: JoinedKegiatan[];
   jurusanProdiMap: Record<string, string[]>;
 }
 
@@ -61,8 +106,11 @@ export type StatsPeriodMode = 'year' | 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'range';
 /** Cooperation region filter. */
 export type StatsWilayah = 'all' | 'NASIONAL' | 'INTERNASIONAL';
 
+/** Cooperation status filter. */
+export type StatsStatus = 'Active' | 'Expired';
+
 /**
- * Filter state for the statistics cards (StatsOverview).
+ * Filter state for the statistics cards and cooperation table.
  * Date-based filtering is evaluated against `tanggal_mulai`.
  */
 export interface StatsFilter {
@@ -74,6 +122,14 @@ export interface StatsFilter {
   /** Manual range end, `yyyy-MM-dd` (only used when `period === 'range'`). */
   dateTo: string;
   wilayah: StatsWilayah;
+  /** Selected document types (multi-select). Empty array = all types. */
+  jenisDokumen: string[];
+  /** Selected categories / ruang lingkup (multi-select). Empty array = all categories. */
+  kategori: string[];
+  /** Selected IKU values (multi-select). Empty array = all IKUs. */
+  iku: string[];
+  /** Selected status values (multi-select). Empty array = all statuses. */
+  status: StatsStatus[];
   /** Selected jurusan (multi-select). Empty array = all jurusan. */
   jurusan: string[];
   /** Selected prodi (multi-select, limited to selected jurusan). Empty array = all prodi. */
