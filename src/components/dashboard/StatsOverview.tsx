@@ -11,9 +11,14 @@ import MitraMapCard, { type SelectedMitraLocation } from './MitraMapCard';
 interface StatsOverviewProps {
   viewMode: DatasetViewMode;
   data: (JoinedDokumen | JoinedKegiatan)[];
+  unitData?: (JoinedDokumen | JoinedKegiatan)[];
+  kategoriData?: (JoinedDokumen | JoinedKegiatan)[];
   mitras?: JoinedMitra[];
+  mitraKategoriData?: JoinedMitra[];
+  mitraSubKategoriData?: JoinedMitra[];
   mitraWilayah?: StatsWilayah;
   activeKategori?: string[];
+  activeJenisDokumen?: string[];
   activeIku?: string[];
   activeUnit?: string[];
   activeMitraKategori?: string[];
@@ -24,6 +29,8 @@ interface StatsOverviewProps {
   onFilterProgram?: (program: string) => void;
   onFilterKategori?: (kategori: string) => void;
   onClearKategori?: () => void;
+  onFilterJenisDokumen?: (values: string[]) => void;
+  onClearJenisDokumen?: () => void;
   onFilterUnit?: (unit: string) => void;
   onClearUnit?: () => void;
   onFilterIku?: (iku: string) => void;
@@ -58,9 +65,14 @@ function buildTrendPaths(series: number[]) {
 export default function StatsOverview({
   viewMode,
   data,
+  unitData,
+  kategoriData,
   mitras = [],
+  mitraKategoriData,
+  mitraSubKategoriData,
   mitraWilayah = 'all',
   activeKategori = [],
+  activeJenisDokumen = [],
   activeIku = [],
   activeUnit = [],
   activeMitraKategori = [],
@@ -71,6 +83,8 @@ export default function StatsOverview({
   onFilterProgram,
   onFilterKategori,
   onClearKategori,
+  onFilterJenisDokumen,
+  onClearJenisDokumen,
   onFilterUnit,
   onClearUnit,
   onFilterIku,
@@ -114,23 +128,113 @@ export default function StatsOverview({
 
   // Mode 'dokumen': breakdown jenis dokumen & tindak lanjut MoU
   const detailedDocCounts = React.useMemo(() => {
-    let pks = 0;
-    let mou = 0;
-    let psm = 0;
-    let kontrak = 0;
-    let lainnya = 0;
+    const buckets = {
+      pks: { count: 0, values: new Map<string, string>() },
+      mou: { count: 0, values: new Map<string, string>() },
+      psm: { count: 0, values: new Map<string, string>() },
+      kontrak: { count: 0, values: new Map<string, string>() },
+      lainnya: { count: 0, values: new Map<string, string>() },
+    };
+
+    const addValue = (map: Map<string, string>, raw: string) => {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      const key = trimmed.toUpperCase();
+      if (!map.has(key)) map.set(key, trimmed);
+    };
 
     data.forEach((d) => {
-      const j = (d.jenis_dokumen || '').toUpperCase();
-      if (j.includes('PKS') || j.includes('PERJANJIAN KERJASAMA') || j.includes('PERJANJIAN KERJA SAMA')) pks++;
-      else if (j.includes('MOU')) mou++;
-      else if (j.includes('PSM')) psm++;
-      else if (j.includes('KONTRAK')) kontrak++;
-      else lainnya++;
+      const raw = d.jenis_dokumen || '';
+      const j = raw.toUpperCase();
+      if (j.includes('PKS') || j.includes('PERJANJIAN KERJASAMA') || j.includes('PERJANJIAN KERJA SAMA')) {
+        buckets.pks.count++;
+        addValue(buckets.pks.values, raw);
+      } else if (j.includes('MOU')) {
+        buckets.mou.count++;
+        addValue(buckets.mou.values, raw);
+      } else if (j.includes('PSM')) {
+        buckets.psm.count++;
+        addValue(buckets.psm.values, raw);
+      } else if (j.includes('KONTRAK')) {
+        buckets.kontrak.count++;
+        addValue(buckets.kontrak.values, raw);
+      } else {
+        buckets.lainnya.count++;
+        addValue(buckets.lainnya.values, raw);
+      }
     });
 
-    return { pks, mou, psm, kontrak, lainnya };
+    return {
+      pks: buckets.pks.count,
+      mou: buckets.mou.count,
+      psm: buckets.psm.count,
+      kontrak: buckets.kontrak.count,
+      lainnya: buckets.lainnya.count,
+      values: {
+        pks: Array.from(buckets.pks.values.values()),
+        mou: Array.from(buckets.mou.values.values()),
+        psm: Array.from(buckets.psm.values.values()),
+        kontrak: Array.from(buckets.kontrak.values.values()),
+        lainnya: Array.from(buckets.lainnya.values.values()),
+      },
+    };
   }, [data]);
+
+  const activeJenisSet = React.useMemo(
+    () => new Set(activeJenisDokumen.map((x) => x.trim().toUpperCase())),
+    [activeJenisDokumen]
+  );
+
+  const docTypeBadges = React.useMemo(
+    () => [
+      {
+        key: 'pks' as const,
+        label: 'PKS',
+        title: 'Perjanjian Kerja Sama',
+        count: detailedDocCounts.pks,
+        values: detailedDocCounts.values.pks,
+        alwaysShow: true,
+        tone: 'sky' as const,
+      },
+      {
+        key: 'psm' as const,
+        label: 'PSM',
+        title: 'Perjanjian Swakelola Mitra',
+        count: detailedDocCounts.psm,
+        values: detailedDocCounts.values.psm,
+        alwaysShow: false,
+        tone: 'sky' as const,
+      },
+      {
+        key: 'kontrak' as const,
+        label: 'Kontrak',
+        title: 'Kontrak',
+        count: detailedDocCounts.kontrak,
+        values: detailedDocCounts.values.kontrak,
+        alwaysShow: false,
+        tone: 'sky' as const,
+      },
+      {
+        key: 'mou' as const,
+        label: 'MoU',
+        title: 'Nota Kesepahaman (Payung)',
+        count: detailedDocCounts.mou,
+        values: detailedDocCounts.values.mou,
+        alwaysShow: true,
+        tone: 'slate' as const,
+      },
+      {
+        key: 'lainnya' as const,
+        label: 'Lainnya',
+        title: 'Rencana Implementasi / Lainnya',
+        count: detailedDocCounts.lainnya,
+        values: detailedDocCounts.values.lainnya,
+        alwaysShow: false,
+        tone: 'slate' as const,
+      },
+    ],
+    [detailedDocCounts]
+  );
 
   const pksFollowUpCount = React.useMemo(() => {
     if (viewMode !== 'dokumen') return 0;
@@ -294,12 +398,16 @@ export default function StatsOverview({
       const w = (m.wilayah_kerjasama || '').toUpperCase();
       if (w === 'NASIONAL') nasionalCount++;
       else if (w === 'INTERNASIONAL') internasionalCount++;
+    });
 
+    (mitraKategoriData ?? mitras).forEach((m) => {
       const label = (m.kategori || '').trim() || 'Lainnya';
       const key = label.toUpperCase();
       if (!counts[key]) counts[key] = { label, count: 0 };
       counts[key].count++;
+    });
 
+    (mitraSubKategoriData ?? mitras).forEach((m) => {
       const subLabel = resolveMitraSubKategori(m);
       const subKey = subLabel.toUpperCase();
       if (!subCounts[subKey]) subCounts[subKey] = { label: subLabel, count: 0 };
@@ -315,12 +423,13 @@ export default function StatsOverview({
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'id'));
 
     return { rankedCategories, rankedSubCategories, nasionalCount, internasionalCount };
-  }, [mitras, viewMode]);
+  }, [mitras, mitraKategoriData, mitraSubKategoriData, viewMode]);
 
   const rankedUnits = React.useMemo(() => {
     if (viewMode !== 'kegiatan') return [];
+    const source = unitData ?? data;
     const counts: Record<string, number> = {};
-    (data as JoinedKegiatan[]).forEach((k) => {
+    (source as JoinedKegiatan[]).forEach((k) => {
       new Set(k.units).forEach((u) => {
         if (u) counts[u] = (counts[u] || 0) + 1;
       });
@@ -328,11 +437,12 @@ export default function StatsOverview({
     return Object.entries(counts)
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'id'));
-  }, [data, viewMode]);
+  }, [unitData, data, viewMode]);
 
   const rankedCategories = React.useMemo(() => {
+    const source = kategoriData ?? data;
     const counts: Record<string, number> = {};
-    data.forEach((d) => {
+    source.forEach((d) => {
       const items = splitMulti(d.program);
       if (items.length === 0) {
         counts['Lainnya'] = (counts['Lainnya'] || 0) + 1;
@@ -346,7 +456,7 @@ export default function StatsOverview({
     return Object.entries(counts)
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'id'));
-  }, [data]);
+  }, [kategoriData, data]);
 
   const isKegiatan = viewMode === 'kegiatan';
   const activeIkuSet = React.useMemo(
@@ -592,27 +702,44 @@ export default function StatsOverview({
 
                 <div className="pt-1.5 border-t border-slate-100">
                   <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-600">
-                    <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold" title="Perjanjian Kerja Sama">
-                      PKS: {detailedDocCounts.pks}
-                    </span>
-                    {detailedDocCounts.psm > 0 && (
-                      <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold" title="Perjanjian Swakelola Mitra">
-                        PSM: {detailedDocCounts.psm}
-                      </span>
-                    )}
-                    {detailedDocCounts.kontrak > 0 && (
-                      <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold" title="Kontrak">
-                        Kontrak: {detailedDocCounts.kontrak}
-                      </span>
-                    )}
-                    <span className="px-1.5 py-0.5 rounded bg-slate-100 font-medium text-slate-600" title="Nota Kesepahaman (Payung)">
-                      MoU: {detailedDocCounts.mou}
-                    </span>
-                    {detailedDocCounts.lainnya > 0 && (
-                      <span className="px-1.5 py-0.5 rounded bg-slate-100 font-medium text-slate-600" title="Rencana Implementasi / Lainnya">
-                        Lainnya: {detailedDocCounts.lainnya}
-                      </span>
-                    )}
+                    {docTypeBadges.map((badge) => {
+                      const isActive =
+                        badge.values.length > 0 &&
+                        badge.values.some((v) => activeJenisSet.has(v.trim().toUpperCase()));
+                      if (!badge.alwaysShow && badge.count === 0 && !isActive) return null;
+                      const isClickable = badge.values.length > 0 && Boolean(onFilterJenisDokumen);
+                      const baseClass =
+                        badge.tone === 'sky'
+                          ? isActive
+                            ? 'bg-sky-600 text-white font-semibold ring-1 ring-sky-400/60'
+                            : 'bg-sky-100 text-sky-800 font-semibold'
+                          : isActive
+                            ? 'bg-sky-600 text-white font-semibold ring-1 ring-sky-400/60'
+                            : 'bg-slate-100 font-medium text-slate-600';
+
+                      return (
+                        <button
+                          key={badge.key}
+                          type="button"
+                          disabled={!isClickable}
+                          onClick={() => onFilterJenisDokumen?.(badge.values)}
+                          title={
+                            !isClickable
+                              ? badge.title
+                              : isActive
+                                ? `Klik lagi untuk tampilkan semua (${badge.label})`
+                                : `Klik untuk filter ${badge.title} (${badge.count})`
+                          }
+                          className={`px-1.5 py-0.5 rounded transition-all ${baseClass} ${
+                            isClickable
+                              ? 'cursor-pointer hover:brightness-95'
+                              : 'opacity-50 cursor-default'
+                          }`}
+                        >
+                          {badge.label}: {badge.count}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -654,6 +781,15 @@ export default function StatsOverview({
               <button
                 type="button"
                 onClick={onClearIku}
+                className="text-rose-600 hover:text-rose-700 font-semibold inline-flex items-center gap-1 hover:underline cursor-pointer"
+              >
+                <span>✕ Tampilkan Semua</span>
+              </button>
+            )}
+            {!isKegiatan && activeJenisDokumen.length > 0 && onClearJenisDokumen && (
+              <button
+                type="button"
+                onClick={onClearJenisDokumen}
                 className="text-rose-600 hover:text-rose-700 font-semibold inline-flex items-center gap-1 hover:underline cursor-pointer"
               >
                 <span>✕ Tampilkan Semua</span>
@@ -986,6 +1122,7 @@ function RankedBarCard({
             const rank = safePage * pageSize + idx + 1;
             const pct = Math.max(8, Math.round((item.count / maxCount) * 100));
             const isItemActive = activeSet.has(item.name.trim().toUpperCase());
+            const isDimmed = hasActiveFilter && !isItemActive;
             return (
               <div
                 key={item.name}
@@ -996,7 +1133,7 @@ function RankedBarCard({
                       ? 'border-teal-500 ring-1 ring-teal-400/40'
                       : 'border-sky-500 ring-1 ring-sky-400/40'
                     : 'border-slate-200/60 hover:border-sky-300'
-                }`}
+                } ${isDimmed ? 'opacity-40 hover:opacity-80' : ''}`}
                 title={
                   isItemActive
                     ? `Klik lagi untuk tampilkan semua (${item.name})`

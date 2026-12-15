@@ -8,18 +8,22 @@ import {
   FileText,
   Building2,
   GitBranch,
+  Handshake,
+  Calendar,
 } from 'lucide-react';
-import type { JoinedDokumen, MitraInfo } from '@/types';
-import { checkStatus, formatDisplayDate } from '@/lib/dateUtils';
+import type { JoinedDokumen, JoinedKegiatan, MitraInfo } from '@/types';
+import { checkStatus, formatDisplayDate, parseDateForSort } from '@/lib/dateUtils';
 import { splitMulti } from '@/lib/statsFilter';
 import { getStatusStyle } from '@/lib/theme';
 
 interface DokumenDetailModalProps {
   dokumen: (JoinedDokumen & { status: string }) | null;
   allDocuments: JoinedDokumen[];
+  allActivities: JoinedKegiatan[];
   onClose: () => void;
   onSelectMitra: (mitra: MitraInfo) => void;
   onSelectDokumen: (dok: JoinedDokumen & { status: string }) => void;
+  onSelectKegiatan: (keg: JoinedKegiatan & { status: string }) => void;
 }
 
 function getJenisDokumenStyle(jenis: string): string {
@@ -45,9 +49,11 @@ function getJenisDokumenStyle(jenis: string): string {
 export default function DokumenDetailModal({
   dokumen,
   allDocuments,
+  allActivities,
   onClose,
   onSelectMitra,
   onSelectDokumen,
+  onSelectKegiatan,
 }: DokumenDetailModalProps) {
   if (!dokumen) return null;
 
@@ -56,11 +62,25 @@ export default function DokumenDetailModal({
   const isMou = jenisNorm === 'MOU';
   const isPks = jenisNorm === 'PKS';
 
+  const headerTitle = (dokumen.judul_dokumen || dokumen.tentang || '').trim();
+  const showTentangTile =
+    Boolean(dokumen.tentang?.trim()) &&
+    dokumen.tentang.trim().toUpperCase() !== headerTitle.toUpperCase();
+
   const ruangLingkupItems = dokumen.ruang_lingkup_list?.length
     ? dokumen.ruang_lingkup_list
     : splitMulti(dokumen.ruang_lingkup);
   const kategoriItems = splitMulti(dokumen.program);
   const unitItems = splitMulti(dokumen.unit_terafiliasi);
+
+  const parentDoc = dokumen.ref_dokumen_induk
+    ? allDocuments.find((d) => d.id === dokumen.ref_dokumen_induk)
+    : undefined;
+  const parentDocStatus = parentDoc ? checkStatus(parentDoc.tanggal_berakhir) : null;
+
+  const parentMitraNames = new Set(
+    dokumen.mitras.map((m) => m.nama.trim().toUpperCase()).filter(Boolean)
+  );
 
   const childDocuments = allDocuments.filter(
     (d) => d.ref_dokumen_induk && d.ref_dokumen_induk === dokumen.id
@@ -72,10 +92,14 @@ export default function DokumenDetailModal({
       ? `Dokumen Turunan — IA / Rencana Implementasi (${childDocuments.length})`
       : `Dokumen Turunan (${childDocuments.length})`;
 
+  const linkedActivities = allActivities
+    .filter((k) => k.linked_dokumen.some((ld) => ld.id === dokumen.id))
+    .sort((a, b) => parseDateForSort(b.tanggal_mulai) - parseDateForSort(a.tanggal_mulai));
+
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[90] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[100] flex items-center justify-center p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -115,11 +139,56 @@ export default function DokumenDetailModal({
               Informasi Dokumen
             </h4>
 
-            {/* Judul Dokumen & Tentang */}
-            <div className="grid grid-cols-1 gap-3 text-xs">
-              <InfoTile label="Judul Dokumen" value={dokumen.judul_dokumen || '-'} />
-              <InfoTile label="Tentang" value={dokumen.tentang || '-'} />
-            </div>
+            {/* Tentang (hanya tampil jika berbeda dari judul header) */}
+            {showTentangTile && (
+              <div className="grid grid-cols-1 gap-3 text-xs">
+                <InfoTile label="Tentang" value={dokumen.tentang} />
+              </div>
+            )}
+
+            {/* Dokumen Induk (jika dokumen turunan) */}
+            {parentDoc && parentDocStatus && (
+              <div
+                onClick={() => onSelectDokumen({ ...parentDoc, status: parentDocStatus })}
+                className="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 hover:border-indigo-300 hover:bg-indigo-50/80 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                      Dokumen Induk
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${getJenisDokumenStyle(
+                        parentDoc.jenis_dokumen || ''
+                      )}`}
+                    >
+                      {parentDoc.jenis_dokumen || 'Dokumen'}
+                    </span>
+                    {parentDoc.nomor_dokumen && (
+                      <span className="text-xs font-semibold text-slate-700">
+                        {parentDoc.nomor_dokumen}
+                      </span>
+                    )}
+                  </div>
+                  {(parentDoc.tentang || parentDoc.judul_dokumen) && (
+                    <p className="text-xs font-medium text-slate-800 line-clamp-2">
+                      {parentDoc.tentang || parentDoc.judul_dokumen}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectDokumen({ ...parentDoc, status: parentDocStatus });
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                >
+                  <Info className="w-3.5 h-3.5" />
+                  <span>Lihat Detail</span>
+                </button>
+              </div>
+            )}
 
             {/* Mitra & Wilayah Mitra */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -301,12 +370,18 @@ export default function DokumenDetailModal({
                   {childDocuments.map((child) => {
                     const childStatus = checkStatus(child.tanggal_berakhir);
                     const childStatusStyle = getStatusStyle(childStatus);
-                    const childMitras = child.mitras.map((m) => m.nama).filter(Boolean);
+                    const childMitras = child.mitras.map((m) => m.nama.trim()).filter(Boolean);
+                    const showChildMitra =
+                      childMitras.length > 0 &&
+                      (parentMitraNames.size === 0 ||
+                        childMitras.some((n) => !parentMitraNames.has(n.toUpperCase())) ||
+                        childMitras.length !== parentMitraNames.size);
 
                     return (
                       <div
                         key={child.id}
-                        className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-2.5"
+                        onClick={() => onSelectDokumen({ ...child, status: childStatus })}
+                        className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-sky-300 hover:bg-sky-50/40 transition-colors cursor-pointer space-y-2.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -328,7 +403,10 @@ export default function DokumenDetailModal({
                           <div className="flex flex-wrap items-center gap-2">
                             <button
                               type="button"
-                              onClick={() => onSelectDokumen({ ...child, status: childStatus })}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onSelectDokumen({ ...child, status: childStatus });
+                              }}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold transition-colors cursor-pointer"
                             >
                               <Info className="w-3.5 h-3.5" />
@@ -340,6 +418,7 @@ export default function DokumenDetailModal({
                                 href={child.link_dokumen}
                                 target="_blank"
                                 rel="noreferrer"
+                                onClick={(e) => e.stopPropagation()}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition-colors"
                               >
                                 <span>Buka Scan PDF</span>
@@ -360,14 +439,16 @@ export default function DokumenDetailModal({
                         )}
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1 border-t border-slate-200/70">
-                          <div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                              Mitra Dokumen
-                            </span>
-                            <span className="text-slate-700 font-medium">
-                              {childMitras.length > 0 ? childMitras.join(', ') : '-'}
-                            </span>
-                          </div>
+                          {showChildMitra && (
+                            <div>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                Mitra Dokumen
+                              </span>
+                              <span className="text-slate-700 font-medium">
+                                {childMitras.join(', ')}
+                              </span>
+                            </div>
+                          )}
                           <div>
                             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                               Masa Berlaku
@@ -401,6 +482,86 @@ export default function DokumenDetailModal({
               )}
             </section>
           )}
+
+          {/* Section 3: Kegiatan Terkait */}
+          <section className="space-y-2.5">
+            <h4 className="text-xs font-bold text-sky-900 uppercase tracking-wider border-b border-slate-100 pb-1.5 flex items-center gap-1.5">
+              <Handshake className="w-3.5 h-3.5 text-sky-600" />
+              Kegiatan Terkait ({linkedActivities.length})
+            </h4>
+
+            {linkedActivities.length === 0 ? (
+              <p className="text-xs text-slate-500 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                Belum ada kegiatan kerja sama yang terhubung dengan dokumen ini.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {linkedActivities.map((keg) => {
+                  const kegStatus = checkStatus(keg.tanggal_berakhir);
+                  const kegStatusStyle = getStatusStyle(kegStatus);
+
+                  return (
+                    <div
+                      key={keg.id}
+                      onClick={() => onSelectKegiatan({ ...keg, status: kegStatus })}
+                      className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-sky-300 hover:bg-sky-50/40 transition-colors cursor-pointer space-y-2"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {keg.program && (
+                              <span className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">
+                                {keg.program}
+                              </span>
+                            )}
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${kegStatusStyle.badge}`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${kegStatusStyle.dot}`} />
+                              {kegStatusStyle.label}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                            {keg.nama_kegiatan || '-'}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectKegiatan({ ...keg, status: kegStatus });
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                        >
+                          <Info className="w-3.5 h-3.5" />
+                          <span>Lihat Detail</span>
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 pt-1 border-t border-slate-200/70">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                          <span>
+                            {formatDisplayDate(keg.tanggal_mulai)} –{' '}
+                            {formatDisplayDate(keg.tanggal_berakhir)}
+                          </span>
+                        </span>
+                        {keg.units.length > 0 && (
+                          <span className="text-slate-500">
+                            Unit:{' '}
+                            <span className="font-medium text-slate-700">
+                              {keg.units.join(', ')}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
         </div>
 
         {/* Footer */}

@@ -72,6 +72,11 @@ import {
   getMitraYearOptions,
 } from '@/lib/mitraFilter';
 
+type DetailModalState =
+  | { type: 'kegiatan'; data: JoinedKegiatan & { status: string } }
+  | { type: 'dokumen'; data: JoinedDokumen & { status: string } }
+  | { type: 'mitra'; data: MitraInfo | JoinedMitra };
+
 interface DataTableProps {
   data: JoinedDokumen[];
   activities?: JoinedKegiatan[];
@@ -101,10 +106,17 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     direction: 'desc',
   });
   const [colFilters, setColFilters] = useState<Record<string, string>>({});
-  const [selectedMitra, setSelectedMitra] = useState<MitraInfo | JoinedMitra | null>(null);
-  const [selectedKegiatan, setSelectedKegiatan] = useState<(JoinedKegiatan & { status: string }) | null>(null);
-  const [selectedDokumen, setSelectedDokumen] = useState<(JoinedDokumen & { status: string }) | null>(null);
+  const [selectedUnit, setSelectedUnit] = useState<string | null>(null);
+  const [activeModal, setActiveModal] = useState<DetailModalState | null>(null);
   const [selectedPengajuanStatus, setSelectedPengajuanStatus] = useState<PengajuanModalStatus | null>(null);
+
+  const openKegiatan = (keg: JoinedKegiatan & { status: string }) =>
+    setActiveModal({ type: 'kegiatan', data: keg });
+  const openDokumen = (dok: JoinedDokumen & { status: string }) =>
+    setActiveModal({ type: 'dokumen', data: dok });
+  const openMitra = (m: MitraInfo | JoinedMitra) =>
+    setActiveModal({ type: 'mitra', data: m });
+  const closeDetailModal = () => setActiveModal(null);
 
   // Dashboard & Filter states
   const [showStats, setShowStats] = useState(true);
@@ -150,13 +162,12 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     });
     setGlobalSearch('');
     setColFilters({});
+    setSelectedUnit(null);
     setStatsFilter(getDefaultStatsFilter());
     setMitraFilter(getDefaultMitraFilter());
     setCurrentPage(1);
     setMobileFilterOpen(false);
-    setSelectedKegiatan(null);
-    setSelectedDokumen(null);
-    setSelectedMitra(null);
+    setActiveModal(null);
     setSelectedPengajuanStatus(null);
   };
 
@@ -240,15 +251,38 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     () => applyStatsFilter(enrichedData, statsFilter, jurusanProdiMap),
     [enrichedData, statsFilter, jurusanProdiMap]
   );
+  const statsDataWithUnit = useMemo(() => {
+    if (viewMode !== 'kegiatan' || !selectedUnit) return statsData;
+    const target = selectedUnit.trim().toUpperCase();
+    return statsData.filter(
+      (d) => 'units' in d && d.units.some((u) => u.trim().toUpperCase() === target)
+    );
+  }, [statsData, selectedUnit, viewMode]);
+  const statsDataWithoutKategori = useMemo(() => {
+    const base = applyStatsFilter(enrichedData, { ...statsFilter, kategori: [] }, jurusanProdiMap);
+    if (viewMode !== 'kegiatan' || !selectedUnit) return base;
+    const target = selectedUnit.trim().toUpperCase();
+    return base.filter(
+      (d) => 'units' in d && d.units.some((u) => u.trim().toUpperCase() === target)
+    );
+  }, [enrichedData, statsFilter, jurusanProdiMap, selectedUnit, viewMode]);
   const filteredPengajuan = useMemo(
     () => filterPengajuan(pengajuan, statsFilter, jurusanProdiMap),
     [pengajuan, statsFilter, jurusanProdiMap]
   );
-  const statsPreviousCount = useMemo(
-    () => applyPreviousStatsFilter(enrichedData, statsFilter, jurusanProdiMap)?.length,
-    [enrichedData, statsFilter, jurusanProdiMap]
+  const statsPreviousCount = useMemo(() => {
+    const prev = applyPreviousStatsFilter(enrichedData, statsFilter, jurusanProdiMap);
+    if (!prev) return undefined;
+    if (viewMode !== 'kegiatan' || !selectedUnit) return prev.length;
+    const target = selectedUnit.trim().toUpperCase();
+    return prev.filter(
+      (d) => 'units' in d && d.units.some((u) => u.trim().toUpperCase() === target)
+    ).length;
+  }, [enrichedData, statsFilter, jurusanProdiMap, selectedUnit, viewMode]);
+  const statsTrend = useMemo(
+    () => getTrendSeries(statsDataWithUnit, statsFilter),
+    [statsDataWithUnit, statsFilter]
   );
-  const statsTrend = useMemo(() => getTrendSeries(statsData, statsFilter), [statsData, statsFilter]);
 
   // Mitra mode computations
   const enrichedMitras = useMemo(
@@ -269,9 +303,17 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     () => countMitraByWilayah(mitras, mitraFilter),
     [mitras, mitraFilter]
   );
-  const mitraKategoriCounts = useMemo(
-    () => countMitraByField(applyMitraFilter(mitras, { ...mitraFilter, kategori: [] }), 'kategori'),
+  const mitraKategoriBase = useMemo(
+    () => applyMitraFilter(mitras, { ...mitraFilter, kategori: [] }),
     [mitras, mitraFilter]
+  );
+  const mitraSubKategoriBase = useMemo(
+    () => applyMitraFilter(mitras, { ...mitraFilter, subKategori: [] }),
+    [mitras, mitraFilter]
+  );
+  const mitraKategoriCounts = useMemo(
+    () => countMitraByField(mitraKategoriBase, 'kategori'),
+    [mitraKategoriBase]
   );
   const mitraProvinsiCounts = useMemo(
     () => countMitraByField(applyMitraFilter(mitras, { ...mitraFilter, provinsi: [], kabKota: [] }), 'provinsi_mitra'),
@@ -304,8 +346,8 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
   );
 
   const tableBaseData: EnrichedRow[] = useMemo(
-    () => (viewMode === 'mitra' ? filteredMitraStats : statsData),
-    [viewMode, filteredMitraStats, statsData]
+    () => (viewMode === 'mitra' ? filteredMitraStats : statsDataWithUnit),
+    [viewMode, filteredMitraStats, statsDataWithUnit]
   );
 
   const handleSidebarFilterChange = (nextFilter: StatsFilter) => {
@@ -321,6 +363,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
   const handleResetFilters = () => {
     setGlobalSearch('');
     setColFilters({});
+    setSelectedUnit(null);
     setStatsFilter(getDefaultStatsFilter());
     setMitraFilter(getDefaultMitraFilter());
     setCurrentPage(1);
@@ -502,7 +545,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     statusCounts,
     jurusanCounts,
     prodiCounts,
-    resultCount: statsData.length,
+    resultCount: statsDataWithUnit.length,
     onResetAll: handleResetFilters,
   };
 
@@ -609,12 +652,17 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                   >
                     <StatsOverview
                       viewMode={viewMode}
-                      data={statsData}
+                      data={statsDataWithUnit}
+                      unitData={statsData}
+                      kategoriData={statsDataWithoutKategori}
                       mitras={filteredMitraStats}
+                      mitraKategoriData={mitraKategoriBase}
+                      mitraSubKategoriData={mitraSubKategoriBase}
                       mitraWilayah={mitraFilter.wilayah}
                       activeKategori={statsFilter.kategori}
+                      activeJenisDokumen={statsFilter.jenisDokumen}
                       activeIku={statsFilter.iku}
-                      activeUnit={colFilters.units ? [colFilters.units] : []}
+                      activeUnit={selectedUnit ? [selectedUnit] : []}
                       activeMitraKategori={mitraFilter.kategori}
                       activeMitraSubKategori={mitraFilter.subKategori}
                       activeMitraLokasi={{
@@ -633,9 +681,25 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                       previousCount={statsPreviousCount}
                       trend={statsTrend}
                       onSelectDokumen={dok =>
-                        setSelectedDokumen({ ...dok, status: checkStatus(dok.tanggal_berakhir) })
+                        openDokumen({ ...dok, status: checkStatus(dok.tanggal_berakhir) })
                       }
                       onSelectPengajuanStatus={setSelectedPengajuanStatus}
+                      onFilterJenisDokumen={values => {
+                        if (values.length === 0) return;
+                        setStatsFilter(prev => {
+                          const targetNorm = new Set(values.map(v => v.trim().toUpperCase()));
+                          const prevNorm = new Set(prev.jenisDokumen.map(v => v.trim().toUpperCase()));
+                          const isSame =
+                            prevNorm.size === targetNorm.size &&
+                            [...targetNorm].every(v => prevNorm.has(v));
+                          return { ...prev, jenisDokumen: isSame ? [] : values };
+                        });
+                        setCurrentPage(1);
+                      }}
+                      onClearJenisDokumen={() => {
+                        setStatsFilter(prev => ({ ...prev, jenisDokumen: [] }));
+                        setCurrentPage(1);
+                      }}
                       onFilterKategori={kategori => {
                         setStatsFilter(prev => {
                           const isSameSingle =
@@ -650,24 +714,15 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                         setCurrentPage(1);
                       }}
                       onFilterUnit={unit => {
-                        setColFilters(prev => {
-                          const isSame =
-                            (prev.units ?? '').trim().toUpperCase() === unit.trim().toUpperCase();
-                          if (isSame) {
-                            const next = { ...prev };
-                            delete next.units;
-                            return next;
-                          }
-                          return { ...prev, units: unit };
-                        });
+                        setSelectedUnit(prev =>
+                          prev && prev.trim().toUpperCase() === unit.trim().toUpperCase()
+                            ? null
+                            : unit
+                        );
                         setCurrentPage(1);
                       }}
                       onClearUnit={() => {
-                        setColFilters(prev => {
-                          const next = { ...prev };
-                          delete next.units;
-                          return next;
-                        });
+                        setSelectedUnit(null);
                         setCurrentPage(1);
                       }}
                       onFilterIku={iku => {
@@ -894,16 +949,16 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                 setItemsPerPage(size);
                 setCurrentPage(1);
               }}
-              onSelectMitra={setSelectedMitra}
+              onSelectMitra={openMitra}
               onResetFilters={handleResetFilters}
               onToggleCol={toggleCol}
               onResetCols={() => setVisibleCols(getDefaultVisibleCols(viewMode))}
               onRowClick={
                 isKegiatan
-                  ? (row) => setSelectedKegiatan(row as JoinedKegiatan & { status: string })
+                  ? (row) => openKegiatan(row as JoinedKegiatan & { status: string })
                   : isMitra
-                  ? (row) => setSelectedMitra(row as JoinedMitra)
-                  : (row) => setSelectedDokumen(row as JoinedDokumen & { status: string })
+                  ? (row) => openMitra(row as JoinedMitra)
+                  : (row) => openDokumen(row as JoinedDokumen & { status: string })
               }
               footerActions={
                 <>
@@ -966,18 +1021,22 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
 
       {/* MODAL 1: Kegiatan Detail Modal */}
       <KegiatanDetailModal
-        kegiatan={selectedKegiatan}
-        onClose={() => setSelectedKegiatan(null)}
-        onSelectMitra={(m) => setSelectedMitra(m)}
+        kegiatan={activeModal?.type === 'kegiatan' ? activeModal.data : null}
+        allDocuments={data}
+        onClose={closeDetailModal}
+        onSelectMitra={openMitra}
+        onSelectDokumen={openDokumen}
       />
 
       {/* MODAL 1B: Dokumen Detail Modal */}
       <DokumenDetailModal
-        dokumen={selectedDokumen}
+        dokumen={activeModal?.type === 'dokumen' ? activeModal.data : null}
         allDocuments={data}
-        onClose={() => setSelectedDokumen(null)}
-        onSelectMitra={(m) => setSelectedMitra(m)}
-        onSelectDokumen={(dok) => setSelectedDokumen(dok)}
+        allActivities={activities}
+        onClose={closeDetailModal}
+        onSelectMitra={openMitra}
+        onSelectDokumen={openDokumen}
+        onSelectKegiatan={openKegiatan}
       />
 
       {/* MODAL 1C: Daftar Pengajuan Modal (On Process / Stagnan / Discontinued) */}
@@ -986,16 +1045,18 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
         items={filteredPengajuan}
         periodLabel={getPeriodLabel(statsFilter)}
         onClose={() => setSelectedPengajuanStatus(null)}
-        onSelectMitra={(m) => setSelectedMitra(m)}
+        onSelectMitra={openMitra}
       />
 
-      {/* MODAL 2: Mitra Detail Modal (stacked above Kegiatan/Dokumen modal if opened from it) */}
+      {/* MODAL 2: Mitra Detail Modal */}
       <MitraDetailModal
-        mitra={selectedMitra}
+        mitra={activeModal?.type === 'mitra' ? activeModal.data : null}
         allMitras={mitras}
         allDocuments={data}
         allActivities={activities}
-        onClose={() => setSelectedMitra(null)}
+        onClose={closeDetailModal}
+        onSelectDokumen={openDokumen}
+        onSelectKegiatan={openKegiatan}
       />
 
       {/* MODAL 2: ZIP Download Progress Modal */}

@@ -11,15 +11,17 @@ import {
   Wallet,
   Building2,
 } from 'lucide-react';
-import type { JoinedKegiatan, MitraInfo } from '@/types';
+import type { JoinedDokumen, JoinedKegiatan, MitraInfo } from '@/types';
 import { checkStatus, formatDisplayDate } from '@/lib/dateUtils';
 import { splitIku } from '@/lib/statsFilter';
 import { getStatusStyle } from '@/lib/theme';
 
 interface KegiatanDetailModalProps {
   kegiatan: (JoinedKegiatan & { status: string }) | null;
+  allDocuments: JoinedDokumen[];
   onClose: () => void;
   onSelectMitra: (mitra: MitraInfo) => void;
+  onSelectDokumen: (dok: JoinedDokumen & { status: string }) => void;
 }
 
 const IDR_FORMATTER = new Intl.NumberFormat('id-ID', {
@@ -52,8 +54,10 @@ function formatSharePct(part: number | null | undefined, total: number | null | 
 
 export default function KegiatanDetailModal({
   kegiatan,
+  allDocuments,
   onClose,
   onSelectMitra,
+  onSelectDokumen,
 }: KegiatanDetailModalProps) {
   if (!kegiatan) return null;
 
@@ -61,11 +65,14 @@ export default function KegiatanDetailModal({
   const ikuList = splitIku(kegiatan.iku);
   const incomePct = formatSharePct(kegiatan.income_generate, kegiatan.nilai_kontrak);
   const alokasiPct = formatSharePct(kegiatan.alokasi_anggaran, kegiatan.nilai_kontrak);
+  const kegiatanMitraNames = new Set(
+    kegiatan.mitras.map((m) => m.nama.trim().toUpperCase()).filter(Boolean)
+  );
 
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[90] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[100] flex items-center justify-center p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -114,20 +121,8 @@ export default function KegiatanDetailModal({
               Informasi Kegiatan
             </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <InfoTile label="Sub Kategori" value={kegiatan.sub_kategori || '-'} />
-              <InfoTile label="Wilayah" value={kegiatan.wilayah_kerjasama || '-'} />
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Status
-                </p>
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusStyle.badge}`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
-                  {statusStyle.label}
-                </span>
-              </div>
               <InfoTile label="Tgl Mulai" value={formatDisplayDate(kegiatan.tanggal_mulai)} />
               <InfoTile label="Tgl Berakhir" value={formatDisplayDate(kegiatan.tanggal_berakhir)} />
 
@@ -313,10 +308,27 @@ export default function KegiatanDetailModal({
                 {kegiatan.linked_dokumen.map((doc) => {
                   const docStatus = checkStatus(doc.tanggal_berakhir);
                   const docStatusStyle = getStatusStyle(docStatus);
+                  const fullDoc = allDocuments.find((d) => d.id === doc.id);
+                  const docMitraNames = doc.mitra_names.map((n) => n.trim()).filter(Boolean);
+                  const showDocMitra =
+                    docMitraNames.length > 0 &&
+                    (kegiatanMitraNames.size === 0 ||
+                      docMitraNames.some((n) => !kegiatanMitraNames.has(n.toUpperCase())) ||
+                      docMitraNames.length !== kegiatanMitraNames.size);
+
                   return (
                     <div
                       key={doc.id}
-                      className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-2.5"
+                      onClick={
+                        fullDoc
+                          ? () => onSelectDokumen({ ...fullDoc, status: docStatus })
+                          : undefined
+                      }
+                      className={`p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-2.5 ${
+                        fullDoc
+                          ? 'cursor-pointer hover:border-sky-300 hover:bg-sky-50/40 transition-colors'
+                          : ''
+                      }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -331,21 +343,38 @@ export default function KegiatanDetailModal({
                           </span>
                         </div>
 
-                        {doc.link_dokumen ? (
-                          <a
-                            href={doc.link_dokumen}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition-colors"
-                          >
-                            <span>Buka Scan PDF</span>
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        ) : (
-                          <span className="text-[11px] text-slate-400 font-medium">
-                            Scan PDF tidak tersedia
-                          </span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {fullDoc && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onSelectDokumen({ ...fullDoc, status: docStatus });
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold transition-colors cursor-pointer"
+                            >
+                              <Info className="w-3.5 h-3.5" />
+                              <span>Lihat Detail</span>
+                            </button>
+                          )}
+
+                          {doc.link_dokumen ? (
+                            <a
+                              href={doc.link_dokumen}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition-colors"
+                            >
+                              <span>Buka Scan PDF</span>
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          ) : (
+                            <span className="text-[11px] text-slate-400 font-medium">
+                              Scan PDF tidak tersedia
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       {doc.tentang && (
@@ -355,14 +384,16 @@ export default function KegiatanDetailModal({
                       )}
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1 border-t border-slate-200/70">
-                        <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                            Mitra Dokumen
-                          </span>
-                          <span className="text-slate-700 font-medium">
-                            {doc.mitra_names.length > 0 ? doc.mitra_names.join(', ') : '-'}
-                          </span>
-                        </div>
+                        {showDocMitra && (
+                          <div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                              Mitra Dokumen
+                            </span>
+                            <span className="text-slate-700 font-medium">
+                              {docMitraNames.join(', ')}
+                            </span>
+                          </div>
+                        )}
                         <div>
                           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                             Masa Berlaku
@@ -376,27 +407,15 @@ export default function KegiatanDetailModal({
                           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                             Nomor Dokumen POLNEP
                           </span>
-                          {doc.link_dokumen && doc.nomor_dokumen_polnep ? (
-                            <a
-                              href={doc.link_dokumen}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-sky-600 font-semibold hover:underline inline-flex items-center gap-1"
-                            >
-                              {doc.nomor_dokumen_polnep}
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          ) : (
-                            <span className="text-slate-700 font-medium">
-                              {doc.nomor_dokumen_polnep || '-'}
-                            </span>
-                          )}
+                          <span className="text-slate-700 font-medium break-all">
+                            {doc.nomor_dokumen_polnep || '-'}
+                          </span>
                         </div>
                         <div>
                           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                             Nomor Dokumen Mitra
                           </span>
-                          <span className="text-slate-700 font-medium">
+                          <span className="text-slate-700 font-medium break-all">
                             {doc.nomor_dokumen_mitra || '-'}
                           </span>
                         </div>

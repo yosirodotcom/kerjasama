@@ -19,6 +19,8 @@ interface MitraDetailModalProps {
   allDocuments?: JoinedDokumen[];
   allActivities?: JoinedKegiatan[];
   onClose: () => void;
+  onSelectDokumen?: (dok: JoinedDokumen & { status: string }) => void;
+  onSelectKegiatan?: (keg: JoinedKegiatan & { status: string }) => void;
 }
 
 function isJoinedMitra(m: MitraInfo | JoinedMitra): m is JoinedMitra {
@@ -31,6 +33,8 @@ export default function MitraDetailModal({
   allDocuments = [],
   allActivities = [],
   onClose,
+  onSelectDokumen,
+  onSelectKegiatan,
 }: MitraDetailModalProps) {
   const [tabState, setTabState] = useState<{ mitraKey: string; tab: 'dokumen' | 'kegiatan' }>({
     mitraKey: '',
@@ -322,10 +326,23 @@ export default function MitraDetailModal({
                 ) : (
                   resolvedData.documents.map((doc) => {
                     const style = getStatusStyle(doc.status);
+                    const fullDoc = allDocuments.find((d) => d.id === doc.id);
+                    const canOpenDoc = Boolean(fullDoc && onSelectDokumen);
+                    const handleOpenDoc = () => {
+                      if (fullDoc && onSelectDokumen) {
+                        onSelectDokumen({ ...fullDoc, status: checkStatus(fullDoc.tanggal_berakhir) });
+                      }
+                    };
+
                     return (
                       <div
                         key={doc.id}
-                        className="bg-white rounded-xl border border-slate-200/80 p-3 space-y-1.5 shadow-2xs"
+                        onClick={canOpenDoc ? handleOpenDoc : undefined}
+                        className={`bg-white rounded-xl border border-slate-200/80 p-3 space-y-1.5 shadow-2xs ${
+                          canOpenDoc
+                            ? 'cursor-pointer hover:border-sky-300 hover:bg-sky-50/40 transition-colors'
+                            : ''
+                        }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -337,6 +354,7 @@ export default function MitraDetailModal({
                                 href={doc.link_dokumen}
                                 target="_blank"
                                 rel="noreferrer"
+                                onClick={(e) => e.stopPropagation()}
                                 className="text-xs font-semibold text-sky-700 hover:underline inline-flex items-center gap-1"
                               >
                                 <span>{doc.nomor_dokumen || 'Buka Dokumen'}</span>
@@ -348,10 +366,25 @@ export default function MitraDetailModal({
                               </span>
                             )}
                           </div>
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${style.badge}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
-                            {style.label}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${style.badge}`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
+                              {style.label}
+                            </span>
+                            {canOpenDoc && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenDoc();
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[10px] font-semibold transition-colors cursor-pointer"
+                              >
+                                <Info className="w-3 h-3" />
+                                <span>Lihat Detail</span>
+                              </button>
+                            )}
+                          </div>
                         </div>
                         {doc.tentang && (
                           <p className="text-xs text-slate-700 leading-relaxed">{doc.tentang}</p>
@@ -381,20 +414,47 @@ export default function MitraDetailModal({
                     : 'bg-slate-100 text-slate-600 border-slate-200';
                   const dotClass = isActive ? 'bg-emerald-500' : isExpired ? 'bg-rose-500' : 'bg-slate-400';
                   const label = isActive ? 'Aktif' : isExpired ? 'Selesai' : 'Tidak Diketahui';
+                  const fullKeg = allActivities.find((k) => k.id === keg.id);
+                  const canOpenKeg = Boolean(fullKeg && onSelectKegiatan);
+                  const handleOpenKeg = () => {
+                    if (fullKeg && onSelectKegiatan) {
+                      onSelectKegiatan({ ...fullKeg, status: checkStatus(fullKeg.tanggal_berakhir) });
+                    }
+                  };
 
                   return (
                     <div
                       key={keg.id}
-                      className="bg-white rounded-xl border border-slate-200/80 p-3 space-y-1.5 shadow-2xs"
+                      onClick={canOpenKeg ? handleOpenKeg : undefined}
+                      className={`bg-white rounded-xl border border-slate-200/80 p-3 space-y-1.5 shadow-2xs ${
+                        canOpenKeg
+                          ? 'cursor-pointer hover:border-sky-300 hover:bg-sky-50/40 transition-colors'
+                          : ''
+                      }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <p className="text-xs font-bold text-slate-900 leading-snug flex-1">
                           {keg.nama_kegiatan || '-'}
                         </p>
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${badgeClass}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
-                          {label}
-                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                            {label}
+                          </span>
+                          {canOpenKeg && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenKeg();
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[10px] font-semibold transition-colors cursor-pointer"
+                            >
+                              <Info className="w-3 h-3" />
+                              <span>Lihat Detail</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                         {keg.program && (
