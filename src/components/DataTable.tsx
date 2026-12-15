@@ -613,8 +613,15 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                       mitras={filteredMitraStats}
                       mitraWilayah={mitraFilter.wilayah}
                       activeKategori={statsFilter.kategori}
+                      activeIku={statsFilter.iku}
+                      activeUnit={colFilters.units ? [colFilters.units] : []}
                       activeMitraKategori={mitraFilter.kategori}
                       activeMitraSubKategori={mitraFilter.subKategori}
+                      activeMitraLokasi={{
+                        kabKota: mitraFilter.kabKota,
+                        provinsi: mitraFilter.provinsi,
+                        negara: mitraFilter.negara,
+                      }}
                       hasActiveMitraLokasi={
                         mitraFilter.kabKota.length > 0 ||
                         mitraFilter.provinsi.length > 0 ||
@@ -633,7 +640,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                         setStatsFilter(prev => {
                           const isSameSingle =
                             prev.kategori.length === 1 &&
-                            prev.kategori[0].toUpperCase() === kategori.toUpperCase();
+                            prev.kategori[0].trim().toUpperCase() === kategori.trim().toUpperCase();
                           return { ...prev, kategori: isSameSingle ? [] : [kategori] };
                         });
                         setCurrentPage(1);
@@ -643,22 +650,57 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                         setCurrentPage(1);
                       }}
                       onFilterUnit={unit => {
-                        setColFilters(prev => ({ ...prev, units: unit }));
+                        setColFilters(prev => {
+                          const isSame =
+                            (prev.units ?? '').trim().toUpperCase() === unit.trim().toUpperCase();
+                          if (isSame) {
+                            const next = { ...prev };
+                            delete next.units;
+                            return next;
+                          }
+                          return { ...prev, units: unit };
+                        });
+                        setCurrentPage(1);
+                      }}
+                      onClearUnit={() => {
+                        setColFilters(prev => {
+                          const next = { ...prev };
+                          delete next.units;
+                          return next;
+                        });
                         setCurrentPage(1);
                       }}
                       onFilterIku={iku => {
-                        setStatsFilter(prev => ({ ...prev, iku: [iku] }));
+                        setStatsFilter(prev => {
+                          const isSameSingle =
+                            prev.iku.length === 1 &&
+                            prev.iku[0].trim().toUpperCase() === iku.trim().toUpperCase();
+                          return { ...prev, iku: isSameSingle ? [] : [iku] };
+                        });
+                        setCurrentPage(1);
+                      }}
+                      onClearIku={() => {
+                        setStatsFilter(prev => ({ ...prev, iku: [] }));
                         setCurrentPage(1);
                       }}
                       onFilterProgram={program => {
-                        setColFilters(prev => ({ ...prev, program }));
+                        setColFilters(prev => {
+                          const isSame =
+                            (prev.program ?? '').trim().toUpperCase() === program.trim().toUpperCase();
+                          if (isSame) {
+                            const next = { ...prev };
+                            delete next.program;
+                            return next;
+                          }
+                          return { ...prev, program };
+                        });
                         setCurrentPage(1);
                       }}
                       onFilterMitraKategori={kategori => {
                         setMitraFilter(prev => {
                           const isSameSingle =
                             prev.kategori.length === 1 &&
-                            prev.kategori[0].toUpperCase() === kategori.toUpperCase();
+                            prev.kategori[0].trim().toUpperCase() === kategori.trim().toUpperCase();
                           return { ...prev, kategori: isSameSingle ? [] : [kategori] };
                         });
                         setCurrentPage(1);
@@ -671,7 +713,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                         setMitraFilter(prev => {
                           const isSameSingle =
                             prev.subKategori.length === 1 &&
-                            prev.subKategori[0].toUpperCase() === subKategori.toUpperCase();
+                            prev.subKategori[0].trim().toUpperCase() === subKategori.trim().toUpperCase();
                           return { ...prev, subKategori: isSameSingle ? [] : [subKategori] };
                         });
                         setCurrentPage(1);
@@ -685,7 +727,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                           const currentList = prev[loc.filterType];
                           const isSameSingle =
                             currentList.length === 1 &&
-                            currentList[0].toUpperCase() === loc.filterValue.toUpperCase();
+                            currentList[0].trim().toUpperCase() === loc.filterValue.trim().toUpperCase();
                           if (isSameSingle) {
                             return { ...prev, [loc.filterType]: [] };
                           }

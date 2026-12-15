@@ -26,6 +26,7 @@ export interface SelectedMitraLocation {
 interface MitraMapCardProps {
   mitras: JoinedMitra[];
   activeWilayah?: StatsWilayah;
+  activeLocations?: { kabKota: string[]; provinsi: string[]; negara: string[] };
   hasActiveLocationFilter?: boolean;
   onSelectLocation?: (loc: SelectedMitraLocation) => void;
   onClearLocation?: () => void;
@@ -51,6 +52,7 @@ function escapeHtml(text: string): string {
 export default function MitraMapCard({
   mitras,
   activeWilayah = 'all',
+  activeLocations,
   hasActiveLocationFilter = false,
   onSelectLocation,
   onClearLocation,
@@ -139,6 +141,22 @@ export default function MitraMapCard({
     return q ? points.filter((p) => p.label.toLowerCase().includes(q)) : points;
   }, [points, locationSearch]);
 
+  const activeLocationKeys = useMemo(() => {
+    const keys = new Set<string>();
+    if (!activeLocations) return keys;
+    const activeByType = {
+      kabKota: new Set(activeLocations.kabKota.map((v) => v.trim().toUpperCase())),
+      provinsi: new Set(activeLocations.provinsi.map((v) => v.trim().toUpperCase())),
+      negara: new Set(activeLocations.negara.map((v) => v.trim().toUpperCase())),
+    };
+    for (const p of points) {
+      if (activeByType[p.filterType].has(p.filterValue.trim().toUpperCase())) {
+        keys.add(p.key);
+      }
+    }
+    return keys;
+  }, [points, activeLocations]);
+
   const handleOpenPopout = () => {
     setPopoutView(cardView);
     setFocusedKey(null);
@@ -195,6 +213,7 @@ export default function MitraMapCard({
           <LeafletBubbleMap
             points={points}
             viewTarget={cardView}
+            activeKeys={activeLocationKeys}
             onSelectLocation={(p) =>
               onSelectLocation?.({ filterType: p.filterType, filterValue: p.filterValue })
             }
@@ -303,6 +322,7 @@ export default function MitraMapCard({
                   points={points}
                   viewTarget={popoutView}
                   focusedKey={focusedKey}
+                  activeKeys={activeLocationKeys}
                   onSelectLocation={(p) => {
                     onSelectLocation?.({ filterType: p.filterType, filterValue: p.filterValue });
                     setIsPopoutOpen(false);
@@ -316,6 +336,15 @@ export default function MitraMapCard({
                     <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                       Daftar Lokasi ({filteredLocations.length})
                     </span>
+                    {hasActiveLocationFilter && onClearLocation && (
+                      <button
+                        type="button"
+                        onClick={onClearLocation}
+                        className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+                      >
+                        ✕ Reset
+                      </button>
+                    )}
                   </div>
                   <div className="relative">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -344,12 +373,15 @@ export default function MitraMapCard({
                   ) : (
                     filteredLocations.map((loc) => {
                       const isFocused = focusedKey === loc.key;
+                      const isActive = activeLocationKeys.has(loc.key);
                       return (
                         <div
                           key={loc.key}
                           className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-xs transition-colors ${
                             isFocused
                               ? 'bg-sky-50 border-sky-300 text-sky-900'
+                              : isActive
+                              ? 'bg-sky-50/70 border-sky-300 text-sky-900'
                               : 'bg-white border-slate-200/70 hover:border-sky-200 text-slate-700'
                           }`}
                         >
@@ -386,8 +418,16 @@ export default function MitraMapCard({
                                 });
                                 setIsPopoutOpen(false);
                               }}
-                              title={`Filter tabel untuk ${loc.label}`}
-                              className="p-1 rounded-md bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white transition-colors cursor-pointer"
+                              title={
+                                isActive
+                                  ? `Klik lagi untuk reset filter ${loc.label}`
+                                  : `Filter tabel untuk ${loc.label}`
+                              }
+                              className={`p-1 rounded-md transition-colors cursor-pointer ${
+                                isActive
+                                  ? 'bg-sky-600 text-white hover:bg-rose-600'
+                                  : 'bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white'
+                              }`}
                             >
                               <Filter className="w-3 h-3" />
                             </button>
@@ -410,11 +450,13 @@ function LeafletBubbleMap({
   points,
   viewTarget,
   focusedKey,
+  activeKeys,
   onSelectLocation,
 }: {
   points: MitraMapPoint[];
   viewTarget: { center: [number, number]; zoom: number };
   focusedKey?: string | null;
+  activeKeys?: Set<string>;
   onSelectLocation?: (point: MitraMapPoint) => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -496,19 +538,21 @@ function LeafletBubbleMap({
 
     for (const point of points) {
       const isFocused = focusedKey === point.key;
+      const isActive = Boolean(activeKeys?.has(point.key));
+      const isHighlighted = isFocused || isActive;
       const radius = Math.max(6, Math.min(22, 6 + Math.sqrt(point.count / maxCount) * 16));
       const fillColor = point.isInternational ? '#F97316' : '#0284C7';
 
       const marker = L.circleMarker([point.lat, point.lng], {
-        radius: isFocused ? radius + 3 : radius,
-        color: isFocused ? '#0F172A' : '#FFFFFF',
-        weight: isFocused ? 2.5 : 1.5,
+        radius: isHighlighted ? radius + 3 : radius,
+        color: isHighlighted ? '#0F172A' : '#FFFFFF',
+        weight: isHighlighted ? 2.5 : 1.5,
         fillColor,
-        fillOpacity: isFocused ? 0.95 : 0.82,
+        fillOpacity: isHighlighted ? 0.95 : 0.82,
       });
 
       marker.bindTooltip(
-        `<div style="font-size:11px;line-height:1.35"><b>${escapeHtml(point.label)}</b><br/>${point.count} Mitra · Klik untuk filter</div>`,
+        `<div style="font-size:11px;line-height:1.35"><b>${escapeHtml(point.label)}</b><br/>${point.count} Mitra · ${isActive ? 'Klik lagi untuk reset filter' : 'Klik untuk filter'}</div>`,
         { direction: 'top', offset: [0, -4] }
       );
 
@@ -518,7 +562,7 @@ function LeafletBubbleMap({
 
       marker.addTo(group);
     }
-  }, [isReady, points, focusedKey]);
+  }, [isReady, points, focusedKey, activeKeys]);
 
   return <div ref={containerRef} className="w-full h-full z-0" />;
 }

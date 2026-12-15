@@ -14,15 +14,20 @@ interface StatsOverviewProps {
   mitras?: JoinedMitra[];
   mitraWilayah?: StatsWilayah;
   activeKategori?: string[];
+  activeIku?: string[];
+  activeUnit?: string[];
   activeMitraKategori?: string[];
   activeMitraSubKategori?: string[];
+  activeMitraLokasi?: { kabKota: string[]; provinsi: string[]; negara: string[] };
   hasActiveMitraLokasi?: boolean;
   pengajuan?: PengajuanSummary[];
   onFilterProgram?: (program: string) => void;
   onFilterKategori?: (kategori: string) => void;
   onClearKategori?: () => void;
   onFilterUnit?: (unit: string) => void;
+  onClearUnit?: () => void;
   onFilterIku?: (iku: string) => void;
+  onClearIku?: () => void;
   onFilterMitraKategori?: (kategori: string) => void;
   onClearMitraKategori?: () => void;
   onFilterMitraSubKategori?: (subKategori: string) => void;
@@ -56,15 +61,20 @@ export default function StatsOverview({
   mitras = [],
   mitraWilayah = 'all',
   activeKategori = [],
+  activeIku = [],
+  activeUnit = [],
   activeMitraKategori = [],
   activeMitraSubKategori = [],
+  activeMitraLokasi,
   hasActiveMitraLokasi = false,
   pengajuan = [],
   onFilterProgram,
   onFilterKategori,
   onClearKategori,
   onFilterUnit,
+  onClearUnit,
   onFilterIku,
+  onClearIku,
   onFilterMitraKategori,
   onClearMitraKategori,
   onFilterMitraSubKategori,
@@ -339,6 +349,10 @@ export default function StatsOverview({
   }, [data]);
 
   const isKegiatan = viewMode === 'kegiatan';
+  const activeIkuSet = React.useMemo(
+    () => new Set(activeIku.map((x) => x.trim().toUpperCase())),
+    [activeIku]
+  );
 
   if (viewMode === 'mitra') {
     return (
@@ -354,6 +368,7 @@ export default function StatsOverview({
           <MitraMapCard
             mitras={mitras}
             activeWilayah={mitraWilayah}
+            activeLocations={activeMitraLokasi}
             hasActiveLocationFilter={hasActiveMitraLokasi}
             onSelectLocation={onFilterMitraLokasi}
             onClearLocation={onClearMitraLokasi}
@@ -492,23 +507,34 @@ export default function StatsOverview({
                     <p className="text-[11px] text-slate-400">Belum ada IKU</p>
                   ) : (
                     <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
-                      {kegiatanSummary.ikuBreakdown.map((item) => (
-                        <button
-                          key={item.name}
-                          type="button"
-                          onClick={() => onFilterIku?.(item.name)}
-                          title={`Klik untuk filter ${item.name} (${item.count} kegiatan)`}
-                          className="flex items-center justify-between px-1 py-0.5 rounded hover:bg-sky-100/70 transition-colors cursor-pointer"
-                        >
-                          <span className="flex items-center gap-1 text-slate-700 font-medium truncate">
-                            <span className={`w-2 h-2 rounded-full ${item.dotClass} shrink-0`} />
-                            <span className="truncate">{item.name}</span>
-                          </span>
-                          <span className="font-bold text-slate-900 tabular-nums shrink-0 ml-1">
-                            {item.count}
-                          </span>
-                        </button>
-                      ))}
+                      {kegiatanSummary.ikuBreakdown.map((item) => {
+                        const isItemActive = activeIkuSet.has(item.name.trim().toUpperCase());
+                        return (
+                          <button
+                            key={item.name}
+                            type="button"
+                            onClick={() => onFilterIku?.(item.name)}
+                            title={
+                              isItemActive
+                                ? `Klik lagi untuk tampilkan semua (${item.name})`
+                                : `Klik untuk filter ${item.name} (${item.count} kegiatan)`
+                            }
+                            className={`flex items-center justify-between px-1 py-0.5 rounded transition-colors cursor-pointer ${
+                              isItemActive
+                                ? 'bg-sky-100 ring-1 ring-sky-400/60'
+                                : 'hover:bg-sky-100/70'
+                            }`}
+                          >
+                            <span className="flex items-center gap-1 text-slate-700 font-medium truncate">
+                              <span className={`w-2 h-2 rounded-full ${item.dotClass} shrink-0`} />
+                              <span className="truncate">{item.name}</span>
+                            </span>
+                            <span className="font-bold text-slate-900 tabular-nums shrink-0 ml-1">
+                              {item.count}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -624,6 +650,15 @@ export default function StatsOverview({
 
           <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
             <span>{periodLabel}</span>
+            {isKegiatan && activeIku.length > 0 && onClearIku && (
+              <button
+                type="button"
+                onClick={onClearIku}
+                className="text-rose-600 hover:text-rose-700 font-semibold inline-flex items-center gap-1 hover:underline cursor-pointer"
+              >
+                <span>✕ Tampilkan Semua</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -639,6 +674,8 @@ export default function StatsOverview({
             page={unitPage}
             onPageChange={setUnitPage}
             tone="teal"
+            activeItems={activeUnit}
+            onClear={onClearUnit}
             onSelect={(name) => onFilterUnit?.(name)}
           />
         ) : (
@@ -955,7 +992,9 @@ function RankedBarCard({
                 onClick={() => onSelect(item.name)}
                 className={`group relative w-full h-7 rounded-lg bg-slate-100/80 overflow-hidden border transition-all cursor-pointer ${
                   isItemActive
-                    ? 'border-sky-500 ring-1 ring-sky-400/40'
+                    ? tone === 'teal'
+                      ? 'border-teal-500 ring-1 ring-teal-400/40'
+                      : 'border-sky-500 ring-1 ring-sky-400/40'
                     : 'border-slate-200/60 hover:border-sky-300'
                 }`}
                 title={
