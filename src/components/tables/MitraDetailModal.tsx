@@ -40,6 +40,7 @@ export default function MitraDetailModal({
     mitraKey: '',
     tab: 'dokumen',
   });
+  const [failedCoverIds, setFailedCoverIds] = useState<Set<string>>(() => new Set());
   const currentMitraKey = mitra ? (mitra.id || mitra.nama) : '';
   const historyTab = tabState.mitraKey === currentMitraKey ? tabState.tab : 'dokumen';
 
@@ -91,6 +92,7 @@ export default function MitraDetailModal({
           tanggal_berakhir: k.tanggal_berakhir,
           status: checkStatus(k.tanggal_berakhir),
           units: k.units,
+          cover_file_id: k.cover_file_id ?? null,
         }))
         .sort((a, b) => parseDateForSort(b.tanggal_mulai) - parseDateForSort(a.tanggal_mulai));
     }
@@ -421,58 +423,82 @@ export default function MitraDetailModal({
                       onSelectKegiatan({ ...fullKeg, status: checkStatus(fullKeg.tanggal_berakhir) });
                     }
                   };
+                  const coverId = keg.cover_file_id || fullKeg?.cover_file_id || null;
+                  const showCover = Boolean(coverId && !failedCoverIds.has(coverId));
 
                   return (
                     <div
                       key={keg.id}
                       onClick={canOpenKeg ? handleOpenKeg : undefined}
-                      className={`bg-white rounded-xl border border-slate-200/80 p-3 space-y-1.5 shadow-2xs ${
+                      className={`bg-white rounded-xl border border-slate-200/80 p-3 flex items-start gap-3 shadow-2xs ${
                         canOpenKeg
                           ? 'cursor-pointer hover:border-sky-300 hover:bg-sky-50/40 transition-colors'
                           : ''
                       }`}
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <p className="text-xs font-bold text-slate-900 leading-snug flex-1">
-                          {keg.nama_kegiatan || '-'}
-                        </p>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
-                            {label}
-                          </span>
-                          {canOpenKeg && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenKeg();
-                              }}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[10px] font-semibold transition-colors cursor-pointer"
-                            >
-                              <Info className="w-3 h-3" />
-                              <span>Lihat Detail</span>
-                            </button>
+                      {showCover && coverId && (
+                        <div className="w-20 h-16 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={`https://drive.google.com/thumbnail?id=${encodeURIComponent(coverId)}&sz=w600`}
+                            alt={keg.nama_kegiatan || 'Sampul kegiatan'}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedCoverIds((prev) => {
+                                if (prev.has(coverId)) return prev;
+                                const next = new Set(prev);
+                                next.add(coverId);
+                                return next;
+                              })
+                            }
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <p className="text-xs font-bold text-slate-900 leading-snug flex-1">
+                            {keg.nama_kegiatan || '-'}
+                          </p>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                              {label}
+                            </span>
+                            {canOpenKeg && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenKeg();
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[10px] font-semibold transition-colors cursor-pointer"
+                              >
+                                <Info className="w-3 h-3" />
+                                <span>Lihat Detail</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                          {keg.program && (
+                            <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200/70 font-medium">
+                              {keg.program}
+                            </span>
+                          )}
+                          {keg.units.length > 0 && (
+                            <span className="text-slate-500 truncate max-w-full">
+                              Unit: <span className="font-medium text-slate-700">{keg.units.join(', ')}</span>
+                            </span>
                           )}
                         </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        {keg.program && (
-                          <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200/70 font-medium">
-                            {keg.program}
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                          <Calendar className="w-3 h-3 text-slate-400" />
+                          <span>
+                            {formatDisplayDate(keg.tanggal_mulai)} – {formatDisplayDate(keg.tanggal_berakhir)}
                           </span>
-                        )}
-                        {keg.units.length > 0 && (
-                          <span className="text-slate-500 truncate max-w-full">
-                            Unit: <span className="font-medium text-slate-700">{keg.units.join(', ')}</span>
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                        <Calendar className="w-3 h-3 text-slate-400" />
-                        <span>
-                          {formatDisplayDate(keg.tanggal_mulai)} – {formatDisplayDate(keg.tanggal_berakhir)}
-                        </span>
+                        </div>
                       </div>
                     </div>
                   );

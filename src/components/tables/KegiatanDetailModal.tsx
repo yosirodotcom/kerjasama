@@ -15,6 +15,7 @@ import type { JoinedDokumen, JoinedKegiatan, MitraInfo } from '@/types';
 import { checkStatus, formatDisplayDate } from '@/lib/dateUtils';
 import { splitIku } from '@/lib/statsFilter';
 import { getStatusStyle } from '@/lib/theme';
+import KegiatanMediaGallery from './KegiatanMediaGallery';
 
 interface KegiatanDetailModalProps {
   kegiatan: (JoinedKegiatan & { status: string }) | null;
@@ -221,6 +222,13 @@ export default function KegiatanDetailModal({
               </div>
             </div>
           </section>
+
+          {/* Galeri Foto & Video Dokumentasi */}
+          <KegiatanMediaGallery
+            key={kegiatan.id}
+            media={kegiatan.media_kegiatan ?? []}
+            driveFolderUrl={kegiatan.foto_kegiatan}
+          />
 
           {/* Section 2: Link Laporan Kegiatan */}
           <section className="bg-sky-50/60 p-3.5 rounded-xl border border-sky-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

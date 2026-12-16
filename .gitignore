@@ -218,3 +218,4 @@ __marimo__/
 *.tsbuildinfo
 next-env.d.ts
 
+.env*

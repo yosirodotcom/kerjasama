@@ -38,6 +38,14 @@ export interface MitraDokumenSummary {
   link_dokumen?: string;
 }
 
+export interface KegiatanMediaItem {
+  file_id: string;
+  name: string;
+  type: 'image' | 'video';
+  mime_type: string;
+  folder: string;
+}
+
 export interface MitraKegiatanSummary {
   id: string;
   nama_kegiatan: string;
@@ -46,6 +54,7 @@ export interface MitraKegiatanSummary {
   tanggal_berakhir: string;
   status: string;
   units: string[];
+  cover_file_id?: string | null;
 }
 
 export interface JoinedMitra {
@@ -165,6 +174,8 @@ export interface JoinedKegiatan {
   indikator_kinerja?: string;
   link_laporan_kegiatan?: string;
   foto_kegiatan?: string;
+  cover_file_id?: string | null;
+  media_kegiatan?: KegiatanMediaItem[];
   units: string[];
   linked_dokumen: LinkedDokumenInfo[];
   mitras: MitraInfo[];
