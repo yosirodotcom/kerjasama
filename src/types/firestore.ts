@@ -2,7 +2,7 @@
  * Raw Firestore collection types matching `schema.txt` (1:1 with `data-kerjasama` sync).
  */
 
-import type { KegiatanMediaItem } from './index';
+import type { KegiatanMediaItem, PengajuanTimeline } from './index';
 
 type NullableString = string | null | undefined;
 type NullableNumber = number | null | undefined;
@@ -22,6 +22,7 @@ export interface FsPengajuanKerjasama {
   ref_unit_polnep?: NullableString;
   ref_inisiator?: NullableString;
   link_pengajuan_kerjasama?: NullableString;
+  timeline?: PengajuanTimeline | string | null;
 }
 
 export interface FsDokumenKerjasama {

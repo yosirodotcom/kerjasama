@@ -183,6 +183,31 @@ export interface JoinedKegiatan {
 
 export type PengajuanModalStatus = 'ON PROCESS' | 'STAGNAN' | 'DISCONTINUED';
 
+export type TimelineStepStatus = 'done' | 'in_progress' | 'upcoming' | 'skipped';
+
+export interface TimelineStep {
+  order: number;
+  code: string;
+  label: string;
+  pelaksana: string;
+  status: TimelineStepStatus;
+  tanggal_mulai: string | null;
+  tanggal_selesai: string | null;
+  running_days: number | null;
+  sub_items: string[];
+}
+
+export interface PengajuanTimeline {
+  tanggal_mulai: string | null;
+  tanggal_selesai: string | null;
+  total_hari: number | null;
+  posisi_saat_ini: string | null;
+  completed_steps: number;
+  total_steps: number;
+  updated_at: string;
+  steps: TimelineStep[];
+}
+
 export interface PengajuanSummary {
   id: string;
   status_pengajuan: string;
@@ -199,6 +224,7 @@ export interface PengajuanSummary {
   prodi?: string;
   link_pengajuan_kerjasama?: string;
   mitras: MitraInfo[];
+  timeline?: PengajuanTimeline | null;
 }
 
 export interface CooperationDataset {

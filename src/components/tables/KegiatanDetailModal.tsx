@@ -1,15 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   XCircle,
   ExternalLink,
   Info,
   FileText,
-  Camera,
   ClipboardCheck,
   Wallet,
   Building2,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import type { JoinedDokumen, JoinedKegiatan, MitraInfo } from '@/types';
 import { checkStatus, formatDisplayDate } from '@/lib/dateUtils';
@@ -60,6 +61,8 @@ export default function KegiatanDetailModal({
   onSelectMitra,
   onSelectDokumen,
 }: KegiatanDetailModalProps) {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
   if (!kegiatan) return null;
 
   const statusStyle = getStatusStyle(kegiatan.status);
@@ -73,14 +76,20 @@ export default function KegiatanDetailModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[100] flex items-center justify-center p-4"
+      className={`fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[100] flex items-center justify-center ${
+        isFullscreen ? 'p-0' : 'p-4'
+      }`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-2xl shadow-2xl border border-sky-100 max-w-3xl w-full overflow-hidden flex flex-col max-h-[90vh]"
+        className={`bg-white shadow-2xl overflow-hidden flex flex-col transition-all ${
+          isFullscreen
+            ? 'rounded-none w-screen h-screen max-w-none max-h-screen border-0'
+            : 'rounded-2xl border border-sky-100 max-w-3xl w-full max-h-[90vh]'
+        }`}
       >
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-sky-100 flex justify-between items-start gap-4 bg-gradient-to-r from-sky-50/80 to-white">
+        <div className="p-5 sm:p-6 border-b border-sky-100 shrink-0 flex justify-between items-start gap-4 bg-gradient-to-r from-sky-50/80 to-white">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 mb-2">
               {kegiatan.program && (
@@ -104,48 +113,51 @@ export default function KegiatanDetailModal({
               {kegiatan.nama_kegiatan || 'Detail Kegiatan Kerja Sama'}
             </h3>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup detail kegiatan"
-            className="w-8 h-8 shrink-0 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors cursor-pointer"
-          >
-            <XCircle className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsFullscreen((prev) => !prev)}
+              aria-label={isFullscreen ? 'Perkecil jendela' : 'Perbesar penuh satu layar'}
+              title={isFullscreen ? 'Perkecil jendela' : 'Perbesar penuh satu layar'}
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-500 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 transition-colors cursor-pointer"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-4 h-4" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup detail kegiatan"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors cursor-pointer"
+            >
+              <XCircle className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-5 sm:p-6 space-y-5 overflow-y-auto custom-scrollbar">
-          {/* Section 1: 10 Detail Informasi Kegiatan */}
+        <div className="flex-1 p-5 sm:p-6 overflow-y-auto custom-scrollbar">
+          <div className={isFullscreen ? 'max-w-5xl mx-auto w-full space-y-5' : 'space-y-5'}>
+          {/* Galeri Foto & Video Dokumentasi */}
+          <KegiatanMediaGallery
+            key={kegiatan.id}
+            media={kegiatan.media_kegiatan ?? []}
+            driveFolderUrl={kegiatan.foto_kegiatan}
+          />
+
+          {/* Section 1: Detail Informasi Kegiatan */}
           <section className="space-y-3">
             <h4 className="text-xs font-bold text-sky-900 uppercase tracking-wider border-b border-slate-100 pb-1.5">
               Informasi Kegiatan
             </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <InfoTile label="Sub Kategori" value={kegiatan.sub_kategori || '-'} />
               <InfoTile label="Tgl Mulai" value={formatDisplayDate(kegiatan.tanggal_mulai)} />
               <InfoTile label="Tgl Berakhir" value={formatDisplayDate(kegiatan.tanggal_berakhir)} />
-
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Foto Kegiatan
-                </p>
-                {kegiatan.foto_kegiatan ? (
-                  <a
-                    href={kegiatan.foto_kegiatan}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sky-600 font-semibold hover:text-sky-800 underline"
-                  >
-                    <Camera className="w-3.5 h-3.5 shrink-0" />
-                    <span>Lihat Foto (GDrive)</span>
-                    <ExternalLink className="w-3 h-3 shrink-0" />
-                  </a>
-                ) : (
-                  <p className="text-slate-600 font-medium">-</p>
-                )}
-              </div>
             </div>
 
             {/* IKU & Mitra */}
@@ -222,13 +234,6 @@ export default function KegiatanDetailModal({
               </div>
             </div>
           </section>
-
-          {/* Galeri Foto & Video Dokumentasi */}
-          <KegiatanMediaGallery
-            key={kegiatan.id}
-            media={kegiatan.media_kegiatan ?? []}
-            driveFolderUrl={kegiatan.foto_kegiatan}
-          />
 
           {/* Section 2: Link Laporan Kegiatan */}
           <section className="bg-sky-50/60 p-3.5 rounded-xl border border-sky-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -434,10 +439,11 @@ export default function KegiatanDetailModal({
               </div>
             )}
           </section>
+          </div>
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <div className="p-4 bg-slate-50 border-t border-slate-200 shrink-0 flex justify-end">
           <button
             type="button"
             onClick={onClose}

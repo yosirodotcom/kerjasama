@@ -43,6 +43,10 @@ Ensure Python 3 is installed with required dependencies (`pandas`, `requests`, `
   ```bash
   npm run build
   ```
+- **Deploy to Vercel Production:**
+  ```bash
+  npx vercel --prod
+  ```
 
 ---
 
@@ -106,6 +110,8 @@ npx tsc --noEmit   # type safety
 npm run lint       # ESLint
 npm run build      # full production build (for larger changes)
 ```
+
+**Production Deployment Rule:** After any code change passes verification (`npx tsc --noEmit`, `npm run lint`, and `npm run build` when applicable), automatically run `npx vercel --prod` to deploy the update to Vercel production (unless the user explicitly states it is a local-only draft or experiment).
 
 For multi-step tasks, state a brief plan first:
 ```

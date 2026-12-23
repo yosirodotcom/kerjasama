@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,6 +9,7 @@ import {
   Folder,
   Image as ImageIcon,
   Images,
+  Maximize2,
   Play,
   X,
 } from 'lucide-react';
@@ -20,8 +21,6 @@ interface KegiatanMediaGalleryProps {
 }
 
 type MediaFilterTab = 'all' | 'image' | 'video';
-
-const INITIAL_VISIBLE_COUNT = 12;
 
 function getThumbnailUrl(fileId: string, width = 800): string {
   return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${width}`;
@@ -40,11 +39,14 @@ export default function KegiatanMediaGallery({
   driveFolderUrl,
 }: KegiatanMediaGalleryProps) {
   const [activeTab, setActiveTab] = useState<MediaFilterTab>('all');
-  const [showAll, setShowAll] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [failedThumbIds, setFailedThumbIds] = useState<Set<string>>(() => new Set());
+  const [fallbackHeroId, setFallbackHeroId] = useState<string | null>(null);
+  const [failedHeroIds, setFailedHeroIds] = useState<Set<string>>(() => new Set());
   const [fallbackImageId, setFallbackImageId] = useState<string | null>(null);
   const [failedFullImageIds, setFailedFullImageIds] = useState<Set<string>>(() => new Set());
+  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const counts = useMemo(() => {
     let image = 0;
@@ -61,14 +63,19 @@ export default function KegiatanMediaGallery({
     return media.filter((item) => item.type === activeTab);
   }, [media, activeTab]);
 
-  const visibleMedia = showAll
-    ? filteredMedia
-    : filteredMedia.slice(0, INITIAL_VISIBLE_COUNT);
+  const safeActiveIndex =
+    filteredMedia.length > 0 ? Math.min(activeIndex, filteredMedia.length - 1) : 0;
+  const activeItem = filteredMedia[safeActiveIndex] ?? null;
 
   const currentItem =
     lightboxIndex !== null && lightboxIndex >= 0 && lightboxIndex < filteredMedia.length
       ? filteredMedia[lightboxIndex]
       : null;
+
+  useEffect(() => {
+    const el = thumbRefs.current[safeActiveIndex];
+    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }, [safeActiveIndex, activeTab]);
 
   useEffect(() => {
     if (lightboxIndex === null || filteredMedia.length === 0) return;
@@ -95,12 +102,45 @@ export default function KegiatanMediaGallery({
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [lightboxIndex, filteredMedia.length]);
 
-  if (media.length === 0) return null;
+  if (media.length === 0) {
+    if (!driveFolderUrl) return null;
+
+    return (
+      <section className="flex flex-wrap items-center justify-between gap-2 bg-slate-50/80 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
+        <h4 className="text-xs font-bold text-sky-900 uppercase tracking-wider flex items-center gap-1.5">
+          <Images className="w-3.5 h-3.5 text-sky-600" />
+          Dokumentasi Kegiatan
+        </h4>
+        <a
+          href={driveFolderUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-semibold transition-colors"
+        >
+          <span>Buka Folder Drive</span>
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      </section>
+    );
+  }
 
   const handleTabChange = (tab: MediaFilterTab) => {
     setActiveTab(tab);
-    setShowAll(false);
+    setActiveIndex(0);
     setLightboxIndex(null);
+  };
+
+  const handleHeroImageError = (fileId: string) => {
+    if (fallbackHeroId !== fileId) {
+      setFallbackHeroId(fileId);
+      return;
+    }
+    setFailedHeroIds((prev) => {
+      if (prev.has(fileId)) return prev;
+      const next = new Set(prev);
+      next.add(fileId);
+      return next;
+    });
   };
 
   const handleThumbError = (fileId: string) => {
@@ -176,95 +216,163 @@ export default function KegiatanMediaGallery({
         </div>
       </div>
 
-      {/* Grid */}
-      {filteredMedia.length === 0 ? (
+      {/* Carousel */}
+      {filteredMedia.length === 0 || !activeItem ? (
         <p className="text-xs text-slate-500 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-center">
           Tidak ada {activeTab === 'video' ? 'video' : 'foto'} pada galeri kegiatan ini.
         </p>
       ) : (
-        <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-            {visibleMedia.map((item, idx) => {
-              const isVideo = item.type === 'video';
-              const thumbFailed = failedThumbIds.has(item.file_id);
+        <div className="space-y-2.5">
+          {/* Main Hero Viewer */}
+          <div className="relative w-full aspect-[16/9] max-h-[420px] rounded-xl overflow-hidden bg-slate-950 border border-slate-200 flex items-center justify-center">
+            {activeItem.type === 'video' ? (
+              <iframe
+                key={activeItem.file_id}
+                src={getVideoPreviewUrl(activeItem.file_id)}
+                title={activeItem.name || 'Video dokumentasi kegiatan'}
+                allow="autoplay"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            ) : failedHeroIds.has(activeItem.file_id) ? (
+              <div className="flex flex-col items-center justify-center gap-2 text-slate-300 p-6">
+                <ImageIcon className="w-10 h-10 text-slate-400" />
+                <p className="text-xs font-medium">Gambar tidak dapat dimuat.</p>
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={`${activeItem.file_id}-${fallbackHeroId === activeItem.file_id ? 'fb' : 'full'}`}
+                src={
+                  fallbackHeroId === activeItem.file_id
+                    ? getThumbnailUrl(activeItem.file_id, 1200)
+                    : getFullImageUrl(activeItem.file_id)
+                }
+                alt={activeItem.name || 'Dokumentasi kegiatan'}
+                referrerPolicy="no-referrer"
+                onError={() => handleHeroImageError(activeItem.file_id)}
+                onClick={() => setLightboxIndex(safeActiveIndex)}
+                className="w-full h-full object-contain cursor-zoom-in"
+              />
+            )}
 
-              return (
+            {/* Top-left counter & folder badge */}
+            <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 pointer-events-none">
+              <span className="px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold tabular-nums backdrop-blur-xs">
+                {safeActiveIndex + 1} / {filteredMedia.length}
+              </span>
+              {activeItem.folder && (
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-950/75 text-sky-200 text-[11px] font-medium backdrop-blur-xs max-w-[180px] truncate">
+                  <Folder className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{activeItem.folder}</span>
+                </span>
+              )}
+            </div>
+
+            {/* Top-right expand button */}
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(safeActiveIndex)}
+              aria-label="Perbesar pratinjau"
+              title="Perbesar pratinjau"
+              className="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-slate-950/70 hover:bg-slate-900 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <Maximize2 className="w-4 h-4" />
+            </button>
+
+            {/* Left / Right navigation arrows */}
+            {filteredMedia.length > 1 && (
+              <>
                 <button
-                  key={`${item.file_id}-${idx}`}
                   type="button"
-                  onClick={() => setLightboxIndex(idx)}
-                  title={item.name || 'Buka pratinjau media'}
-                  className="group relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/90 hover:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all cursor-pointer text-left"
+                  onClick={() =>
+                    setActiveIndex(
+                      (safeActiveIndex - 1 + filteredMedia.length) % filteredMedia.length
+                    )
+                  }
+                  aria-label="Media sebelumnya"
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-950/70 hover:bg-slate-900 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  {thumbFailed ? (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-400 p-2">
-                      {isVideo ? (
-                        <Film className="w-6 h-6 text-slate-400" />
-                      ) : (
-                        <ImageIcon className="w-6 h-6 text-slate-400" />
-                      )}
-                      <span className="text-[10px] font-medium text-center line-clamp-2 text-slate-500">
-                        {item.name || (isVideo ? 'Video' : 'Foto')}
-                      </span>
-                    </div>
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={getThumbnailUrl(item.file_id, 800)}
-                      alt={item.name || 'Dokumentasi kegiatan'}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      onError={() => handleThumbError(item.file_id)}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  )}
-
-                  {/* Video Play overlay & badge */}
-                  {isVideo && (
-                    <>
-                      <span className="absolute inset-0 flex items-center justify-center bg-slate-900/20 group-hover:bg-slate-900/35 transition-colors">
-                        <span className="w-10 h-10 rounded-full bg-slate-950/75 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                          <Play className="w-4 h-4 fill-current ml-0.5" />
-                        </span>
-                      </span>
-                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-950/75 text-white text-[10px] font-bold tracking-wide uppercase">
-                        Video
-                      </span>
-                    </>
-                  )}
-
-                  {/* Subtle bottom caption on hover */}
-                  {(item.name || item.folder) && (
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 via-slate-950/30 to-transparent px-2 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                      {item.folder && (
-                        <p className="text-[9px] text-sky-200 font-semibold truncate">
-                          {item.folder}
-                        </p>
-                      )}
-                      {item.name && (
-                        <p className="text-[10px] text-white font-medium truncate">
-                          {item.name}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                  <ChevronLeft className="w-5 h-5" />
                 </button>
-              );
-            })}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveIndex((safeActiveIndex + 1) % filteredMedia.length)
+                  }
+                  aria-label="Media berikutnya"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-950/70 hover:bg-slate-900 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )}
+
+            {/* Bottom caption (images only so video controls stay unobstructed) */}
+            {activeItem.type !== 'video' && activeItem.name && (
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent px-3 py-2 pointer-events-none">
+                <p className="text-xs text-white font-medium truncate">{activeItem.name}</p>
+              </div>
+            )}
           </div>
 
-          {filteredMedia.length > INITIAL_VISIBLE_COUNT && !showAll && (
-            <div className="flex justify-center pt-1">
-              <button
-                type="button"
-                onClick={() => setShowAll(true)}
-                className="px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                Tampilkan Semua ({filteredMedia.length})
-              </button>
+          {/* Thumbnail Strip */}
+          {filteredMedia.length > 1 && (
+            <div className="flex items-center gap-2 overflow-x-auto py-1 custom-scrollbar">
+              {filteredMedia.map((item, idx) => {
+                const isVideo = item.type === 'video';
+                const isSelected = idx === safeActiveIndex;
+                const thumbFailed = failedThumbIds.has(item.file_id);
+
+                return (
+                  <button
+                    key={`${item.file_id}-${idx}`}
+                    ref={(el) => {
+                      thumbRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    aria-label={item.name || `Pilih media ${idx + 1}`}
+                    title={item.name || (isVideo ? 'Video' : 'Foto')}
+                    className={`relative shrink-0 w-20 sm:w-24 aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 border-2 transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-sky-500 ring-2 ring-sky-400/50 opacity-100'
+                        : 'border-slate-200 opacity-70 hover:opacity-100 hover:border-sky-300'
+                    }`}
+                  >
+                    {thumbFailed ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-0.5 bg-slate-100 text-slate-400 p-1">
+                        {isVideo ? (
+                          <Film className="w-5 h-5 text-slate-400" />
+                        ) : (
+                          <ImageIcon className="w-5 h-5 text-slate-400" />
+                        )}
+                      </div>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={getThumbnailUrl(item.file_id, 300)}
+                        alt={item.name || 'Thumbnail media'}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={() => handleThumbError(item.file_id)}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+
+                    {isVideo && (
+                      <span className="absolute inset-0 flex items-center justify-center bg-slate-900/25">
+                        <span className="w-6 h-6 rounded-full bg-slate-950/80 text-white flex items-center justify-center shadow-xs">
+                          <Play className="w-3 h-3 fill-current ml-0.5" />
+                        </span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
-        </>
+        </div>
       )}
 
       {/* Lightbox Modal */}
