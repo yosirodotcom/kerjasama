@@ -154,7 +154,7 @@ export default function KegiatanDetailModal({
               Informasi Kegiatan
             </h4>
 
-            <div className="rounded-xl border border-slate-200/80 divide-y divide-slate-200/70 overflow-hidden text-xs">
+            <div className="rounded-xl border border-slate-200/80 divide-y divide-slate-200/70 overflow-hidden text-sm">
               <InfoRow label="Sub Kategori">{kegiatan.sub_kategori || '-'}</InfoRow>
 
               <InfoRow label="Periode Kegiatan">
@@ -170,7 +170,7 @@ export default function KegiatanDetailModal({
                     {ikuList.map((item) => (
                       <span
                         key={item}
-                        className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-semibold text-[11px]"
+                        className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-semibold text-xs"
                       >
                         {item}
                       </span>
@@ -189,7 +189,7 @@ export default function KegiatanDetailModal({
                         key={i}
                         type="button"
                         onClick={() => onSelectMitra(m)}
-                        className="inline-flex items-center gap-1.5 max-w-full whitespace-normal break-words bg-white text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
+                        className="inline-flex items-center gap-1.5 max-w-full whitespace-normal break-words bg-white text-slate-700 px-2.5 py-1 rounded-lg text-sm font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
                       >
                         <span className="min-w-0 break-words">{m.nama}</span>
                         <Info className="w-3.5 h-3.5 text-sky-600 shrink-0" />

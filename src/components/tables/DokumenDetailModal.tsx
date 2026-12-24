@@ -139,7 +139,7 @@ export default function DokumenDetailModal({
               Informasi Dokumen
             </h4>
 
-            <div className="rounded-xl border border-slate-200/80 divide-y divide-slate-200/70 overflow-hidden text-xs">
+            <div className="rounded-xl border border-slate-200/80 divide-y divide-slate-200/70 overflow-hidden text-sm">
               {showTentangTile && (
                 <InfoRow label="Tentang">
                   <span className="font-semibold text-slate-900">{dokumen.tentang}</span>
@@ -154,7 +154,7 @@ export default function DokumenDetailModal({
                         key={i}
                         type="button"
                         onClick={() => onSelectMitra(m)}
-                        className="inline-flex items-center gap-1.5 max-w-full whitespace-normal break-words bg-white text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
+                        className="inline-flex items-center gap-1.5 max-w-full whitespace-normal break-words bg-white text-slate-700 px-2.5 py-1 rounded-lg text-sm font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
                       >
                         <span className="min-w-0 break-words">{m.nama}</span>
                         <Info className="w-3.5 h-3.5 text-sky-600 shrink-0" />
@@ -180,7 +180,7 @@ export default function DokumenDetailModal({
 
               <InfoRow label="Status">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusStyle.badge}`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusStyle.badge}`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
                   {statusStyle.label}
@@ -219,7 +219,7 @@ export default function DokumenDetailModal({
                       {kategoriItems.map((item) => (
                         <span
                           key={item}
-                          className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-semibold text-[11px]"
+                          className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-semibold text-xs"
                         >
                           {item}
                         </span>

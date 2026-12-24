@@ -12,7 +12,7 @@ export function InfoRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-[185px_12px_1fr] gap-y-0.5 sm:gap-x-1.5 px-3.5 py-2.5 items-start odd:bg-white even:bg-slate-100/70">
+    <div className="grid grid-cols-1 sm:grid-cols-[200px_12px_1fr] gap-y-0.5 sm:gap-x-1.5 px-4 py-3 items-start odd:bg-white even:bg-slate-100/70">
       <span className="text-slate-500 font-semibold leading-relaxed">
         {label}
       </span>
@@ -129,21 +129,21 @@ export function MasaBerlakuBar({
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-[auto_1fr_auto] items-center gap-x-2.5 gap-y-1.5 w-full">
-      <span className="order-2 sm:order-1 text-[11px] font-semibold text-slate-700 tabular-nums">
+      <span className="order-2 sm:order-1 text-sm font-semibold text-slate-700 tabular-nums">
         {startLabel}
       </span>
-      <div className="order-1 col-span-2 sm:col-span-1 sm:order-2 relative h-6 w-full rounded-full bg-slate-200/75 border border-slate-300/60 overflow-hidden">
+      <div className="order-1 col-span-2 sm:col-span-1 sm:order-2 relative h-7 w-full rounded-full bg-slate-200/75 border border-slate-300/60 overflow-hidden">
         <div
           className={`h-full transition-all duration-300 ${barBgColor ? '' : barColorClass}`}
           style={{ width: `${percent}%`, ...(barBgColor ? { backgroundColor: barBgColor } : {}) }}
         />
         <span
-          className={`absolute inset-0 flex items-center justify-center text-[11px] font-bold px-2 truncate ${textColorClass}`}
+          className={`absolute inset-0 flex items-center justify-center text-xs font-bold px-2 truncate ${textColorClass}`}
         >
           {barLabel}
         </span>
       </div>
-      <span className="order-3 text-right sm:text-left text-[11px] font-semibold text-slate-700 tabular-nums">
+      <span className="order-3 text-right sm:text-left text-sm font-semibold text-slate-700 tabular-nums">
         {endLabel}
       </span>
     </div>
