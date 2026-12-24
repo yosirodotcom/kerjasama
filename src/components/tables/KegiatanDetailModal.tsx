@@ -8,7 +8,6 @@ import {
   FileText,
   ClipboardCheck,
   Wallet,
-  Building2,
   Maximize2,
   Minimize2,
 } from 'lucide-react';
@@ -16,6 +15,7 @@ import type { JoinedDokumen, JoinedKegiatan, MitraInfo } from '@/types';
 import { checkStatus, formatDisplayDate } from '@/lib/dateUtils';
 import { splitIku } from '@/lib/statsFilter';
 import { getStatusStyle } from '@/lib/theme';
+import { InfoRow, MasaBerlakuBar } from '@/components/ui/DetailInfoRow';
 import KegiatanMediaGallery from './KegiatanMediaGallery';
 
 interface KegiatanDetailModalProps {
@@ -154,18 +154,17 @@ export default function KegiatanDetailModal({
               Informasi Kegiatan
             </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <InfoTile label="Sub Kategori" value={kegiatan.sub_kategori || '-'} />
-              <InfoTile label="Tgl Mulai" value={formatDisplayDate(kegiatan.tanggal_mulai)} />
-              <InfoTile label="Tgl Berakhir" value={formatDisplayDate(kegiatan.tanggal_berakhir)} />
-            </div>
+            <div className="rounded-xl border border-slate-200/80 divide-y divide-slate-200/70 overflow-hidden text-xs">
+              <InfoRow label="Sub Kategori">{kegiatan.sub_kategori || '-'}</InfoRow>
 
-            {/* IKU & Mitra */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                  Dukungan IKU
-                </p>
+              <InfoRow label="Periode Kegiatan">
+                <MasaBerlakuBar
+                  tanggalMulai={kegiatan.tanggal_mulai}
+                  tanggalBerakhir={kegiatan.tanggal_berakhir}
+                />
+              </InfoRow>
+
+              <InfoRow label="Dukungan IKU">
                 {ikuList.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {ikuList.map((item) => (
@@ -178,14 +177,11 @@ export default function KegiatanDetailModal({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-slate-600 font-medium">-</p>
+                  '-'
                 )}
-              </div>
+              </InfoRow>
 
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                  Mitra Terlibat
-                </p>
+              <InfoRow label="Mitra Terlibat">
                 {kegiatan.mitras.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {kegiatan.mitras.map((m, i) => (
@@ -193,35 +189,25 @@ export default function KegiatanDetailModal({
                         key={i}
                         type="button"
                         onClick={() => onSelectMitra(m)}
-                        className="inline-flex items-center gap-1.5 bg-white text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
+                        className="inline-flex items-center gap-1.5 max-w-full whitespace-normal break-words bg-white text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
                       >
-                        <span>{m.nama}</span>
+                        <span className="min-w-0 break-words">{m.nama}</span>
                         <Info className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-slate-600 font-medium">-</p>
+                  '-'
                 )}
-              </div>
-            </div>
+              </InfoRow>
 
-            {/* Deskripsi & Unit Pelaksana */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Deskripsi Kegiatan
-                </p>
-                <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+              <InfoRow label="Deskripsi Kegiatan">
+                <p className="whitespace-pre-line text-slate-700">
                   {kegiatan.deskripsi_kegiatan || '-'}
                 </p>
-              </div>
+              </InfoRow>
 
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1">
-                  <Building2 className="w-3 h-3 text-sky-600" />
-                  Unit Pelaksana
-                </p>
+              <InfoRow label="Unit Pelaksana">
                 {kegiatan.units.length > 0 ? (
                   <ul className="list-disc list-inside space-y-1 text-slate-700 font-medium">
                     {kegiatan.units.map((u, idx) => (
@@ -229,9 +215,9 @@ export default function KegiatanDetailModal({
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-slate-600 font-medium">-</p>
+                  '-'
                 )}
-              </div>
+              </InfoRow>
             </div>
           </section>
 
@@ -453,15 +439,6 @@ export default function KegiatanDetailModal({
           </button>
         </div>
       </div>
-    </div>
-  );
-}
-
-function InfoTile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{label}</p>
-      <p className="text-slate-800 font-semibold">{value}</p>
     </div>
   );
 }

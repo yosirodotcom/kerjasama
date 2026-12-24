@@ -6,7 +6,6 @@ import {
   ExternalLink,
   Info,
   FileText,
-  Building2,
   GitBranch,
   Handshake,
   Calendar,
@@ -15,6 +14,7 @@ import type { JoinedDokumen, JoinedKegiatan, MitraInfo } from '@/types';
 import { checkStatus, formatDisplayDate, parseDateForSort } from '@/lib/dateUtils';
 import { splitMulti } from '@/lib/statsFilter';
 import { getStatusStyle } from '@/lib/theme';
+import { InfoRow, MasaBerlakuBar } from '@/components/ui/DetailInfoRow';
 
 interface DokumenDetailModalProps {
   dokumen: (JoinedDokumen & { status: string }) | null;
@@ -139,12 +139,138 @@ export default function DokumenDetailModal({
               Informasi Dokumen
             </h4>
 
-            {/* Tentang (hanya tampil jika berbeda dari judul header) */}
-            {showTentangTile && (
-              <div className="grid grid-cols-1 gap-3 text-xs">
-                <InfoTile label="Tentang" value={dokumen.tentang} />
+            <div className="rounded-xl border border-slate-200/80 divide-y divide-slate-200/70 overflow-hidden text-xs">
+              {showTentangTile && (
+                <InfoRow label="Tentang">
+                  <span className="font-semibold text-slate-900">{dokumen.tentang}</span>
+                </InfoRow>
+              )}
+
+              <InfoRow label="Mitra">
+                {dokumen.mitras.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {dokumen.mitras.map((m, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => onSelectMitra(m)}
+                        className="inline-flex items-center gap-1.5 max-w-full whitespace-normal break-words bg-white text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
+                      >
+                        <span className="min-w-0 break-words">{m.nama}</span>
+                        <Info className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  '-'
+                )}
+              </InfoRow>
+
+              <InfoRow label="Wilayah Mitra">{dokumen.wilayah_kerjasama || '-'}</InfoRow>
+
+              <InfoRow label="Nomor Dokumen POLNEP">
+                <span className="font-semibold break-all">{dokumen.nomor_dokumen || '-'}</span>
+              </InfoRow>
+
+              <InfoRow label="Nomor Dokumen Mitra">
+                <span className="font-semibold break-all">
+                  {dokumen.nomor_dokumen_mitra || '-'}
+                </span>
+              </InfoRow>
+
+              <InfoRow label="Status">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusStyle.badge}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
+                  {statusStyle.label}
+                </span>
+              </InfoRow>
+
+              <InfoRow label="Tanggal Penetapan">
+                {formatDisplayDate(dokumen.tanggal_penetapan)}
+              </InfoRow>
+
+              <InfoRow label="Masa Berlaku">
+                <MasaBerlakuBar
+                  tanggalMulai={dokumen.tanggal_mulai}
+                  tanggalBerakhir={dokumen.tanggal_berakhir}
+                />
+              </InfoRow>
+
+              <InfoRow label="Deskripsi">
+                <p className="whitespace-pre-line text-slate-700">{dokumen.deskripsi || '-'}</p>
+              </InfoRow>
+
+              {(isMou || isPks) && (
+                <InfoRow label={isMou ? 'Ruang Lingkup' : 'Kategori Kerja Sama'}>
+                  {isMou ? (
+                    ruangLingkupItems.length > 0 ? (
+                      <ol className="list-decimal list-outside pl-4 space-y-1 text-slate-700 font-medium">
+                        {ruangLingkupItems.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ol>
+                    ) : (
+                      '-'
+                    )
+                  ) : kategoriItems.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {kategoriItems.map((item) => (
+                        <span
+                          key={item}
+                          className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-semibold text-[11px]"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    '-'
+                  )}
+                </InfoRow>
+              )}
+
+              <InfoRow label="Unit Terafiliasi">
+                {unitItems.length > 0 ? (
+                  <ul className="list-disc list-inside space-y-1 text-slate-700 font-medium">
+                    {unitItems.map((u, idx) => (
+                      <li key={idx}>{u}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  '-'
+                )}
+              </InfoRow>
+            </div>
+
+            {/* Scan Dokumen PDF GDrive Banner */}
+            <div className="bg-sky-50/60 p-3.5 rounded-xl border border-sky-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-white border border-sky-200 flex items-center justify-center text-sky-600 shrink-0">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-800">Scan Dokumen PDF (GDrive)</p>
+                  <p className="text-[11px] text-slate-500">
+                    {dokumen.link_dokumen
+                      ? 'Tautan file scan dokumen kerja sama tersedia'
+                      : 'Tautan scan dokumen tidak tersedia'}
+                  </p>
+                </div>
               </div>
-            )}
+              {dokumen.link_dokumen && (
+                <a
+                  href={dokumen.link_dokumen}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition-colors shrink-0"
+                >
+                  <span>Buka Scan PDF</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
 
             {/* Dokumen Induk (jika dokumen turunan) */}
             {parentDoc && parentDocStatus && (
@@ -189,166 +315,6 @@ export default function DokumenDetailModal({
                 </button>
               </div>
             )}
-
-            {/* Mitra & Wilayah Mitra */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                  Mitra
-                </p>
-                {dokumen.mitras.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {dokumen.mitras.map((m, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => onSelectMitra(m)}
-                        className="inline-flex items-center gap-1.5 max-w-full whitespace-normal break-words bg-white text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300 transition-colors border border-slate-200 shadow-2xs text-left cursor-pointer"
-                      >
-                        <span className="min-w-0 break-words">{m.nama}</span>
-                        <Info className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-slate-600 font-medium">-</p>
-                )}
-              </div>
-
-              <InfoTile label="Wilayah Mitra" value={dokumen.wilayah_kerjasama || '-'} />
-            </div>
-
-            {/* Nomor Dokumen POLNEP & Mitra */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Nomor Dokumen POLNEP
-                </p>
-                <p className="text-slate-800 font-semibold break-all">
-                  {dokumen.nomor_dokumen || '-'}
-                </p>
-              </div>
-
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Nomor Dokumen Mitra
-                </p>
-                <p className="text-slate-800 font-semibold break-all">
-                  {dokumen.nomor_dokumen_mitra || '-'}
-                </p>
-              </div>
-            </div>
-
-            {/* Scan Dokumen PDF GDrive Banner */}
-            <div className="bg-sky-50/60 p-3.5 rounded-xl border border-sky-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white border border-sky-200 flex items-center justify-center text-sky-600 shrink-0">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-800">Scan Dokumen PDF (GDrive)</p>
-                  <p className="text-[11px] text-slate-500">
-                    {dokumen.link_dokumen
-                      ? 'Tautan file scan dokumen kerja sama tersedia'
-                      : 'Tautan scan dokumen tidak tersedia'}
-                  </p>
-                </div>
-              </div>
-              {dokumen.link_dokumen && (
-                <a
-                  href={dokumen.link_dokumen}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition-colors shrink-0"
-                >
-                  <span>Buka Scan PDF</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
-            </div>
-
-            {/* Status & Tanggal */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Status
-                </p>
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusStyle.badge}`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
-                  {statusStyle.label}
-                </span>
-              </div>
-              <InfoTile label="Tgl Penetapan" value={formatDisplayDate(dokumen.tanggal_penetapan)} />
-              <InfoTile label="Tgl Mulai" value={formatDisplayDate(dokumen.tanggal_mulai)} />
-              <InfoTile label="Tgl Berakhir" value={formatDisplayDate(dokumen.tanggal_berakhir)} />
-            </div>
-
-            {/* Deskripsi */}
-            <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 text-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                Deskripsi
-              </p>
-              <p className="text-slate-700 leading-relaxed whitespace-pre-line">
-                {dokumen.deskripsi || '-'}
-              </p>
-            </div>
-
-            {/* Ruang Lingkup (MoU) / Kategori Kerja Sama (PKS) & Unit Terafiliasi */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              {(isMou || isPks) && (
-                <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                    {isMou ? 'Ruang Lingkup' : 'Kategori Kerja Sama'}
-                  </p>
-                  {isMou ? (
-                    ruangLingkupItems.length > 0 ? (
-                      <ol className="list-decimal list-outside pl-4 space-y-1 text-slate-700 font-medium">
-                        {ruangLingkupItems.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ol>
-                    ) : (
-                      <p className="text-slate-600 font-medium">-</p>
-                    )
-                  ) : kategoriItems.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {kategoriItems.map((item) => (
-                        <span
-                          key={item}
-                          className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-semibold text-[11px]"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-slate-600 font-medium">-</p>
-                  )}
-                </div>
-              )}
-
-              <div
-                className={`bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 ${
-                  !isMou && !isPks ? 'sm:col-span-2' : ''
-                }`}
-              >
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1">
-                  <Building2 className="w-3 h-3 text-sky-600" />
-                  Daftar Unit yang Terafiliasi
-                </p>
-                {unitItems.length > 0 ? (
-                  <ul className="list-disc list-inside space-y-1 text-slate-700 font-medium">
-                    {unitItems.map((u, idx) => (
-                      <li key={idx}>{u}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-slate-600 font-medium">-</p>
-                )}
-              </div>
-            </div>
           </section>
 
           {/* Section 2: Dokumen Turunan (PKS dari MoU, IA dari PKS) */}
@@ -575,15 +541,6 @@ export default function DokumenDetailModal({
           </button>
         </div>
       </div>
-    </div>
-  );
-}
-
-function InfoTile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{label}</p>
-      <p className="text-slate-800 font-semibold leading-relaxed">{value}</p>
     </div>
   );
 }
