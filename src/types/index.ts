@@ -185,6 +185,12 @@ export type PengajuanModalStatus = 'ON PROCESS' | 'STAGNAN' | 'DISCONTINUED';
 
 export type TimelineStepStatus = 'done' | 'in_progress' | 'upcoming' | 'skipped';
 
+export interface TimelineSubItem {
+  code: string;
+  label: string;
+  done: boolean;
+}
+
 export interface TimelineStep {
   order: number;
   code: string;
@@ -194,7 +200,7 @@ export interface TimelineStep {
   tanggal_mulai: string | null;
   tanggal_selesai: string | null;
   running_days: number | null;
-  sub_items: string[];
+  sub_items: TimelineSubItem[];
 }
 
 export interface PengajuanTimeline {

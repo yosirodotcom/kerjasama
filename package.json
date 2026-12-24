@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "refresh-snapshot": "node scripts/refresh-snapshot.mjs"
+    "refresh-snapshot": "node scripts/refresh-snapshot.mjs",
+    "pull-local-data": "node scripts/pull-local-data.mjs"
   },
   "dependencies": {
     "@types/jszip": "^3.4.0",

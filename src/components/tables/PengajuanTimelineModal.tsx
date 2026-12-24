@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, Maximize2, Minimize2, X } from 'lucide-react';
+import { Check, ExternalLink, Maximize2, Minimize2, X } from 'lucide-react';
 import type {
   MitraInfo,
   PengajuanSummary,
   PengajuanTimeline,
   TimelineStepStatus,
+  TimelineSubItem,
 } from '@/types';
 
 interface PengajuanTimelineModalProps {
@@ -54,7 +55,8 @@ function formatTimelineDate(iso: string | null | undefined): string | null {
 
 function formatStepDateRange(
   start: string | null,
-  end: string | null
+  end: string | null,
+  status: TimelineStepStatus
 ): string {
   const startLabel = formatTimelineDate(start);
   const endLabel = formatTimelineDate(end);
@@ -63,7 +65,7 @@ function formatStepDateRange(
   }
   if (startLabel) return `${startLabel} – Sekarang`;
   if (endLabel) return endLabel;
-  return 'Belum dimulai';
+  return status === 'skipped' ? 'Dilewati' : 'Belum dimulai';
 }
 
 function computeTotalHari(timeline: PengajuanTimeline): number | null {
@@ -112,6 +114,16 @@ function getStepStyle(status: TimelineStepStatus) {
       time: 'text-sky-700',
     };
   }
+  if (status === 'skipped') {
+    return {
+      node: 'bg-rose-50 border-2 border-rose-400 text-rose-600 flex items-center justify-center',
+      line: 'bg-slate-200',
+      label: 'text-slate-400 line-through decoration-rose-300',
+      badge: 'bg-rose-50 text-rose-700 border-rose-200',
+      badgeText: 'Dilewati',
+      time: 'text-rose-400',
+    };
+  }
   return {
     node: 'bg-white border-2 border-slate-300',
     line: 'bg-slate-200',
@@ -119,6 +131,17 @@ function getStepStyle(status: TimelineStepStatus) {
     badge: 'bg-slate-50 text-slate-500 border-slate-200',
     badgeText: 'Belum Dimulai',
     time: 'text-slate-400',
+  };
+}
+
+function normalizeSubItem(sub: TimelineSubItem | string): TimelineSubItem {
+  if (typeof sub === 'string') {
+    return { code: '', label: sub.trim(), done: false };
+  }
+  return {
+    code: sub.code || '',
+    label: (sub.label || '').trim(),
+    done: Boolean(sub.done),
   };
 }
 
@@ -158,9 +181,7 @@ export default function PengajuanTimelineModal({
   const visibleSteps = useMemo(() => {
     const timeline = item?.timeline;
     if (!timeline || !Array.isArray(timeline.steps)) return [];
-    return [...timeline.steps]
-      .filter((s) => s.status !== 'skipped')
-      .sort((a, b) => a.order - b.order);
+    return [...timeline.steps].sort((a, b) => a.order - b.order);
   }, [item]);
 
   useEffect(() => {
@@ -395,7 +416,8 @@ export default function PengajuanTimelineModal({
                       const style = getStepStyle(step.status);
                       const dateText = formatStepDateRange(
                         step.tanggal_mulai,
-                        step.tanggal_selesai
+                        step.tanggal_selesai,
+                        step.status
                       );
 
                       return (
@@ -421,15 +443,18 @@ export default function PengajuanTimelineModal({
                             style={{
                               transitionTimingFunction: 'cubic-bezier(0.65,0,0.35,1)',
                             }}
-                            className={`block absolute left-0 top-1.5 w-3.5 h-3.5 rounded-full z-10 -translate-x-1/2 transition-transform duration-300 ${
-                              style.node
-                            } ${isIn ? 'scale-100' : 'scale-0'}`}
+                            className={`absolute left-0 top-1.5 w-3.5 h-3.5 rounded-full z-10 -translate-x-1/2 transition-transform duration-300 ${
+                              step.status === 'skipped' ? 'flex' : 'block'
+                            } ${style.node} ${isIn ? 'scale-100' : 'scale-0'}`}
                           >
                             {step.status === 'in_progress' && (
                               <span
                                 aria-hidden="true"
                                 className="absolute -inset-1 rounded-full bg-sky-400/60 animate-ping"
                               />
+                            )}
+                            {step.status === 'skipped' && (
+                              <X className="w-2.5 h-2.5 stroke-[3]" />
                             )}
                           </span>
 
@@ -491,17 +516,43 @@ export default function PengajuanTimelineModal({
                             </div>
 
                             {step.sub_items.length > 0 && (
-                              <ul className="mt-2 space-y-1 text-xs text-slate-600 leading-relaxed list-none">
-                                {step.sub_items.map((sub, sIdx) => {
-                                  const { prefix, content } = formatSubItem(sub, sIdx);
+                              <ul className="mt-2 space-y-1 text-xs leading-relaxed list-none">
+                                {step.sub_items.map((rawSub, sIdx) => {
+                                  const sub = normalizeSubItem(
+                                    rawSub as TimelineSubItem | string
+                                  );
+                                  const { prefix, content } = formatSubItem(
+                                    sub.label,
+                                    sIdx
+                                  );
                                   return (
-                                    <li key={sIdx} className="flex items-start gap-1.5">
+                                    <li
+                                      key={sub.code ? `${sub.code}-${sIdx}` : sIdx}
+                                      className="flex items-start gap-1.5"
+                                    >
                                       {prefix && (
                                         <span className="font-semibold text-slate-400 shrink-0 w-4">
                                           {prefix}
                                         </span>
                                       )}
-                                      <span>{content}</span>
+                                      {sub.done ? (
+                                        <Check
+                                          className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5 stroke-[2.5]"
+                                          aria-label="Selesai"
+                                        />
+                                      ) : (
+                                        <X
+                                          className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5 stroke-[2.5]"
+                                          aria-label="Belum selesai"
+                                        />
+                                      )}
+                                      <span
+                                        className={
+                                          sub.done ? 'text-slate-700' : 'text-slate-500'
+                                        }
+                                      >
+                                        {content}
+                                      </span>
                                     </li>
                                   );
                                 })}
