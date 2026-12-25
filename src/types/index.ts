@@ -133,7 +133,62 @@ export interface JoinedDokumen {
   mitras: MitraInfo[];
 }
 
-export type DatasetViewMode = 'kegiatan' | 'dokumen' | 'mitra';
+export type DatasetViewMode = 'kegiatan' | 'dokumen' | 'mitra' | 'potensi';
+
+export type PotensiStatus = 'Potensi' | 'Terealisasi' | 'Tanpa MoU';
+
+export interface PotensiMouSummary {
+  id: string;
+  nomor_dokumen: string;
+  tentang: string;
+  tanggal_mulai: string;
+  tanggal_berakhir: string;
+  link_dokumen?: string;
+}
+
+export interface PotensiKegiatanSummary {
+  id: string;
+  nama_kegiatan: string;
+  jenis_dokumen: string;
+  tanggal_mulai: string;
+  tanggal_berakhir: string;
+  units: string[];
+}
+
+export interface PotensiDokumenLink {
+  label: string;
+  jenis_dokumen: string;
+  nomor_dokumen?: string;
+  url: string;
+  is_mou: boolean;
+}
+
+export interface PotensiKerjaSamaRow {
+  id: string;
+  mitra_id?: string;
+  mitra_nama: string;
+  kategori_mitra: string;
+  wilayah_kerjasama: string;
+  ruang_lingkup: string;
+  status_mou: 'Sudah MoU' | 'Tanpa MoU';
+  status_potensi: PotensiStatus;
+  jumlah_mou_aktif: number;
+  jumlah_kegiatan: number;
+  nomor_mou: string;
+  tanggal_berakhir_mou: string;
+  jenis_dokumen_kegiatan: string;
+  unit_pelaksana: string[];
+  dokumen_links: PotensiDokumenLink[];
+  pks_links: PotensiDokumenLink[];
+  mitras: MitraInfo[];
+  mou_list: PotensiMouSummary[];
+  kegiatan_list: PotensiKegiatanSummary[];
+}
+
+export interface PotensiFilter {
+  status: PotensiStatus[];
+  ruangLingkup: string[];
+}
 
 export interface LinkedDokumenInfo {
   id: string;

@@ -11,6 +11,8 @@ import type {
   MitraInfo,
   PengajuanModalStatus,
   PengajuanSummary,
+  PotensiFilter,
+  PotensiKerjaSamaRow,
   StatsFilter,
   ZipDownloadState,
 } from '@/types';
@@ -21,14 +23,17 @@ import {
 } from 'lucide-react';
 import HeaderBanner from './dashboard/HeaderBanner';
 import StatsOverview from './dashboard/StatsOverview';
+import PotensiStatsOverview from './dashboard/PotensiStatsOverview';
 import FilterSidebar from './dashboard/FilterSidebar';
 import MitraFilterSidebar from './dashboard/MitraFilterSidebar';
+import PotensiFilterSidebar from './dashboard/PotensiFilterSidebar';
 import ZipProgressModal from './ui/ZipProgressModal';
 import MitraDetailModal from './tables/MitraDetailModal';
 import KegiatanDetailModal from './tables/KegiatanDetailModal';
 import DokumenDetailModal from './tables/DokumenDetailModal';
+import PotensiDetailModal from './tables/PotensiDetailModal';
 import PengajuanListModal from './tables/PengajuanListModal';
-import MainCooperationTable, { DOKUMEN_COLUMNS, KEGIATAN_COLUMNS, MITRA_COLUMNS, type EnrichedRow } from './tables/MainCooperationTable';
+import MainCooperationTable, { DOKUMEN_COLUMNS, KEGIATAN_COLUMNS, MITRA_COLUMNS, POTENSI_COLUMNS, type EnrichedRow } from './tables/MainCooperationTable';
 import { checkStatus, parseDateForSort, formatDisplayDate } from '@/lib/dateUtils';
 import { getCellValue } from '@/lib/tableUtils';
 import { exportToExcel } from '@/lib/exportExcel';
@@ -71,11 +76,20 @@ import {
   getMitraProvinsiOptions,
   getMitraYearOptions,
 } from '@/lib/mitraFilter';
+import {
+  applyPotensiFilter,
+  buildPotensiRows,
+  countPotensiByRuangLingkup,
+  countPotensiByStatus,
+  getDefaultPotensiFilter,
+  getPotensiRuangLingkupOptions,
+} from '@/lib/potensiFilter';
 
 type DetailModalState =
   | { type: 'kegiatan'; data: JoinedKegiatan & { status: string } }
   | { type: 'dokumen'; data: JoinedDokumen & { status: string } }
-  | { type: 'mitra'; data: MitraInfo | JoinedMitra };
+  | { type: 'mitra'; data: MitraInfo | JoinedMitra }
+  | { type: 'potensi'; data: PotensiKerjaSamaRow };
 
 interface DataTableProps {
   data: JoinedDokumen[];
@@ -86,7 +100,13 @@ interface DataTableProps {
 }
 
 const getColumnsForMode = (mode: DatasetViewMode) =>
-  mode === 'kegiatan' ? KEGIATAN_COLUMNS : mode === 'dokumen' ? DOKUMEN_COLUMNS : MITRA_COLUMNS;
+  mode === 'kegiatan'
+    ? KEGIATAN_COLUMNS
+    : mode === 'dokumen'
+    ? DOKUMEN_COLUMNS
+    : mode === 'mitra'
+    ? MITRA_COLUMNS
+    : POTENSI_COLUMNS;
 
 const getDefaultVisibleCols = (mode: DatasetViewMode) =>
   new Set(
@@ -116,6 +136,8 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     setActiveModal({ type: 'dokumen', data: dok });
   const openMitra = (m: MitraInfo | JoinedMitra) =>
     setActiveModal({ type: 'mitra', data: m });
+  const openPotensi = (row: PotensiKerjaSamaRow) =>
+    setActiveModal({ type: 'potensi', data: row });
   const closeDetailModal = () => setActiveModal(null);
 
   // Dashboard & Filter states
@@ -124,6 +146,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [statsFilter, setStatsFilter] = useState<StatsFilter>(getDefaultStatsFilter);
   const [mitraFilter, setMitraFilter] = useState<MitraFilter>(getDefaultMitraFilter);
+  const [potensiFilter, setPotensiFilter] = useState<PotensiFilter>(getDefaultPotensiFilter);
 
   // ZIP Download State
   const [zipState, setZipState] = useState<ZipDownloadState>({
@@ -157,14 +180,22 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     setViewMode(mode);
     setVisibleCols(getDefaultVisibleCols(mode));
     setSortConfig({
-      key: mode === 'kegiatan' ? 'tanggal_mulai' : mode === 'dokumen' ? 'tanggal_penetapan' : 'nama',
-      direction: mode === 'mitra' ? 'asc' : 'desc',
+      key:
+        mode === 'kegiatan'
+          ? 'tanggal_mulai'
+          : mode === 'dokumen'
+          ? 'tanggal_penetapan'
+          : mode === 'mitra'
+          ? 'nama'
+          : 'status_mou',
+      direction: mode === 'mitra' || mode === 'potensi' ? 'asc' : 'desc',
     });
     setGlobalSearch('');
     setColFilters({});
     setSelectedUnit(null);
     setStatsFilter(getDefaultStatsFilter());
     setMitraFilter(getDefaultMitraFilter());
+    setPotensiFilter(getDefaultPotensiFilter());
     setCurrentPage(1);
     setMobileFilterOpen(false);
     setActiveModal(null);
@@ -345,9 +376,48 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     [enrichedMitras, mitraFilter]
   );
 
+  // Potensi mode computations
+  const potensiRows = useMemo(
+    () => buildPotensiRows(data, activities, mitras),
+    [data, activities, mitras]
+  );
+  const enrichedPotensi = useMemo(
+    () => potensiRows.map((r, idx) => ({ ...r, no: idx + 1, status: r.status_potensi })),
+    [potensiRows]
+  );
+  const potensiRuangLingkupOptions = useMemo(
+    () => getPotensiRuangLingkupOptions(potensiRows),
+    [potensiRows]
+  );
+  const potensiStatusBase = useMemo(
+    () => applyPotensiFilter(enrichedPotensi, { ...potensiFilter, status: [] }),
+    [enrichedPotensi, potensiFilter]
+  );
+  const potensiRuangLingkupBase = useMemo(
+    () => applyPotensiFilter(enrichedPotensi, { ...potensiFilter, ruangLingkup: [] }),
+    [enrichedPotensi, potensiFilter]
+  );
+  const potensiStatusCounts = useMemo(
+    () => countPotensiByStatus(potensiStatusBase),
+    [potensiStatusBase]
+  );
+  const potensiRuangLingkupCounts = useMemo(
+    () => countPotensiByRuangLingkup(potensiRuangLingkupBase),
+    [potensiRuangLingkupBase]
+  );
+  const filteredPotensiRows = useMemo(
+    () => applyPotensiFilter(enrichedPotensi, potensiFilter),
+    [enrichedPotensi, potensiFilter]
+  );
+
   const tableBaseData: EnrichedRow[] = useMemo(
-    () => (viewMode === 'mitra' ? filteredMitraStats : statsDataWithUnit),
-    [viewMode, filteredMitraStats, statsDataWithUnit]
+    () =>
+      viewMode === 'mitra'
+        ? filteredMitraStats
+        : viewMode === 'potensi'
+        ? filteredPotensiRows
+        : statsDataWithUnit,
+    [viewMode, filteredMitraStats, filteredPotensiRows, statsDataWithUnit]
   );
 
   const handleSidebarFilterChange = (nextFilter: StatsFilter) => {
@@ -360,12 +430,34 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     setCurrentPage(1);
   };
 
+  const clearStaleStatusColFilters = () => {
+    setColFilters(prev => {
+      if (!prev.status_mou && !prev.status_potensi) return prev;
+      const next = { ...prev };
+      delete next.status_mou;
+      delete next.status_potensi;
+      return next;
+    });
+  };
+
+  const handlePotensiSidebarFilterChange = (nextFilter: PotensiFilter) => {
+    const statusChanged =
+      nextFilter.status.length !== potensiFilter.status.length ||
+      nextFilter.status.some(s => !potensiFilter.status.includes(s));
+    if (statusChanged) {
+      clearStaleStatusColFilters();
+    }
+    setPotensiFilter(nextFilter);
+    setCurrentPage(1);
+  };
+
   const handleResetFilters = () => {
     setGlobalSearch('');
     setColFilters({});
     setSelectedUnit(null);
     setStatsFilter(getDefaultStatsFilter());
     setMitraFilter(getDefaultMitraFilter());
+    setPotensiFilter(getDefaultPotensiFilter());
     setCurrentPage(1);
   };
 
@@ -377,7 +469,8 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
           if (typeof val === 'object' && val !== null) return false;
           return String(val).toLowerCase().includes(globalSearch.toLowerCase());
         }) ||
-        ('mitras' in d && Array.isArray(d.mitras) && d.mitras.some(m => m.nama.toLowerCase().includes(globalSearch.toLowerCase())));
+        ('mitras' in d && Array.isArray(d.mitras) && d.mitras.some(m => m.nama.toLowerCase().includes(globalSearch.toLowerCase()))) ||
+        ('unit_pelaksana' in d && Array.isArray(d.unit_pelaksana) && d.unit_pelaksana.some(u => u.toLowerCase().includes(globalSearch.toLowerCase())));
 
       if (!matchGlobal) return false;
 
@@ -389,7 +482,15 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
         } else if (key === 'units') {
           const unitsText = 'units' in d ? d.units.join(', ').toLowerCase() : '';
           if (!unitsText.includes(value.toLowerCase())) return false;
-        } else if (['tanggal_penetapan', 'tanggal_mulai', 'tanggal_berakhir'].includes(key)) {
+        } else if (key === 'unit_pelaksana') {
+          const unitsText = 'unit_pelaksana' in d ? d.unit_pelaksana.join(', ').toLowerCase() : '';
+          if (!unitsText.includes(value.toLowerCase())) return false;
+        } else if (key === 'pks_links') {
+          const pksText = 'pks_links' in d
+            ? d.pks_links.map(l => `${l.jenis_dokumen} ${l.nomor_dokumen ?? ''}`).join(', ').toLowerCase()
+            : '';
+          if (!pksText.includes(value.toLowerCase())) return false;
+        } else if (['tanggal_penetapan', 'tanggal_mulai', 'tanggal_berakhir', 'tanggal_berakhir_mou'].includes(key)) {
           const cellValue = getCellValue(d, key);
           const filterValue = value.trim();
           const cellDate = parseDateForSort(cellValue);
@@ -436,12 +537,18 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
       } else if (key === 'units') {
         valA = 'units' in a ? a.units.join(', ') : '';
         valB = 'units' in b ? b.units.join(', ') : '';
+      } else if (key === 'unit_pelaksana') {
+        valA = 'unit_pelaksana' in a ? a.unit_pelaksana.join(', ') : '';
+        valB = 'unit_pelaksana' in b ? b.unit_pelaksana.join(', ') : '';
+      } else if (key === 'pks_links') {
+        valA = 'pks_links' in a ? a.pks_links.map(l => `${l.jenis_dokumen} ${l.nomor_dokumen ?? ''}`).join(', ') : '';
+        valB = 'pks_links' in b ? b.pks_links.map(l => `${l.jenis_dokumen} ${l.nomor_dokumen ?? ''}`).join(', ') : '';
       }
 
-      if (['tanggal_penetapan', 'tanggal_mulai', 'tanggal_berakhir'].includes(key)) {
+      if (['tanggal_penetapan', 'tanggal_mulai', 'tanggal_berakhir', 'tanggal_berakhir_mou'].includes(key)) {
         valA = parseDateForSort(valA);
         valB = parseDateForSort(valB);
-      } else if (['no', 'nilai_kontrak', 'alokasi_anggaran', 'income_generate', 'jumlah_dokumen', 'jumlah_kegiatan'].includes(key)) {
+      } else if (['no', 'nilai_kontrak', 'alokasi_anggaran', 'income_generate', 'jumlah_dokumen', 'jumlah_kegiatan', 'jumlah_mou_aktif'].includes(key)) {
         valA = Number((a as unknown as Record<string, unknown>)[key]) || 0;
         valB = Number((b as unknown as Record<string, unknown>)[key]) || 0;
       } else {
@@ -503,7 +610,9 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
         ? 'data_kerja_sama'
         : viewMode === 'dokumen'
         ? 'data_dokumen_kerja_sama'
-        : 'data_mitra'
+        : viewMode === 'mitra'
+        ? 'data_mitra'
+        : 'potensi_kerja_sama'
     );
 
   const hasTableFilters = Boolean(globalSearch || Object.values(colFilters).some(Boolean));
@@ -518,6 +627,8 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
         mitraFilter.negara.length +
         mitraFilter.status.length +
         mitraFilter.jurusan.length
+      : viewMode === 'potensi'
+      ? potensiFilter.status.length + potensiFilter.ruangLingkup.length
       : (statsFilter.wilayah !== 'all' ? 1 : 0) +
         (viewMode === 'dokumen' ? statsFilter.jenisDokumen.length : 0) +
         (viewMode === 'kegiatan' ? statsFilter.kategori.length + statsFilter.iku.length : 0) +
@@ -571,8 +682,19 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
     onResetAll: handleResetFilters,
   };
 
+  const potensiSidebarProps = {
+    filter: potensiFilter,
+    onChange: handlePotensiSidebarFilterChange,
+    ruangLingkupOptions: potensiRuangLingkupOptions,
+    statusCounts: potensiStatusCounts,
+    ruangLingkupCounts: potensiRuangLingkupCounts,
+    resultCount: filteredPotensiRows.length,
+    onResetAll: handleResetFilters,
+  };
+
   const isKegiatan = viewMode === 'kegiatan';
   const isMitra = viewMode === 'mitra';
+  const isPotensi = viewMode === 'potensi';
 
   return (
     <div className="w-full min-h-screen flex flex-col bg-[#F4F9FD] text-slate-800 font-sans selection:bg-sky-500/20">
@@ -601,6 +723,8 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                   <div className="w-[276px] max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
                     {isMitra ? (
                       <MitraFilterSidebar {...mitraSidebarProps} />
+                    ) : isPotensi ? (
+                      <PotensiFilterSidebar {...potensiSidebarProps} />
                     ) : (
                       <FilterSidebar {...sidebarProps} />
                     )}
@@ -650,6 +774,30 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                     transition={{ duration: 0.25, ease: 'easeOut' }}
                     className="overflow-hidden"
                   >
+                    {isPotensi ? (
+                      <PotensiStatsOverview
+                        statusBaseRows={potensiStatusBase}
+                        activeStatus={potensiFilter.status}
+                        onToggleStatus={status => {
+                          clearStaleStatusColFilters();
+                          setPotensiFilter(prev => {
+                            const exists = prev.status.includes(status);
+                            return {
+                              ...prev,
+                              status: exists
+                                ? prev.status.filter(s => s !== status)
+                                : [...prev.status, status],
+                            };
+                          });
+                          setCurrentPage(1);
+                        }}
+                        onClearStatus={() => {
+                          clearStaleStatusColFilters();
+                          setPotensiFilter(prev => ({ ...prev, status: [] }));
+                          setCurrentPage(1);
+                        }}
+                      />
+                    ) : (
                     <StatsOverview
                       viewMode={viewMode}
                       data={statsDataWithUnit}
@@ -802,6 +950,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                         setCurrentPage(1);
                       }}
                     />
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -859,6 +1008,8 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                         ? 'Cari kegiatan kerja sama, ruang lingkup, mitra, IKU, atau unit...'
                         : isMitra
                         ? 'Cari nama mitra, kategori, lokasi, alamat, atau kontak...'
+                        : isPotensi
+                        ? 'Cari mitra, ruang lingkup (mis. magang), atau nomor MoU...'
                         : 'Cari dokumen kerja sama, nomor dokumen, tentang, atau mitra...'
                     }
                     className="w-full pl-10 pr-9 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all bg-slate-50/60 focus:bg-white text-slate-800 placeholder-slate-400 font-medium"
@@ -879,7 +1030,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
 
                 {/* Result Count Badge */}
                 <span className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200/80 text-xs font-bold text-sky-800 shrink-0">
-                  {filteredData.length} {isKegiatan ? 'Kegiatan' : isMitra ? 'Mitra' : 'Dokumen'}
+                  {filteredData.length} {isKegiatan ? 'Kegiatan' : isMitra ? 'Mitra' : isPotensi ? 'Potensi' : 'Dokumen'}
                 </span>
               </div>
 
@@ -958,6 +1109,8 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                   ? (row) => openKegiatan(row as JoinedKegiatan & { status: string })
                   : isMitra
                   ? (row) => openMitra(row as JoinedMitra)
+                  : isPotensi
+                  ? (row) => openPotensi(row as PotensiKerjaSamaRow)
                   : (row) => openDokumen(row as JoinedDokumen & { status: string })
               }
               footerActions={
@@ -970,7 +1123,7 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                     <Download className="w-3.5 h-3.5" />
                     <span>Excel</span>
                   </button>
-                  {!isMitra && (
+                  {!isMitra && !isPotensi && (
                     <button
                       type="button"
                       onClick={handleDownloadAllZip}
@@ -989,6 +1142,8 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
                   ? 'Tidak ada data kerja sama yang sesuai dengan filter.'
                   : isMitra
                   ? 'Tidak ada data mitra yang sesuai dengan filter.'
+                  : isPotensi
+                  ? 'Tidak ada data potensi kerja sama yang sesuai dengan filter.'
                   : 'Tidak ada dokumen yang sesuai dengan filter.'
               }
             />
@@ -1007,6 +1162,11 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
             {isMitra ? (
               <MitraFilterSidebar
                 {...mitraSidebarProps}
+                onClose={() => setMobileFilterOpen(false)}
+              />
+            ) : isPotensi ? (
+              <PotensiFilterSidebar
+                {...potensiSidebarProps}
                 onClose={() => setMobileFilterOpen(false)}
               />
             ) : (
@@ -1055,6 +1215,17 @@ export default function DataTable({ data, activities = [], mitras = [], pengajua
         allDocuments={data}
         allActivities={activities}
         onClose={closeDetailModal}
+        onSelectDokumen={openDokumen}
+        onSelectKegiatan={openKegiatan}
+      />
+
+      {/* MODAL 3: Potensi Detail Modal */}
+      <PotensiDetailModal
+        row={activeModal?.type === 'potensi' ? activeModal.data : null}
+        allDocuments={data}
+        allActivities={activities}
+        onClose={closeDetailModal}
+        onSelectMitra={openMitra}
         onSelectDokumen={openDokumen}
         onSelectKegiatan={openKegiatan}
       />

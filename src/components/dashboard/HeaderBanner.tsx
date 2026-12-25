@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Building2, FileText, Handshake } from 'lucide-react';
+import { Building2, Compass, FileText, Handshake } from 'lucide-react';
 import type { DatasetViewMode } from '@/types';
 
 interface HeaderBannerProps {
@@ -38,7 +38,7 @@ export default function HeaderBanner({ viewMode, onChangeViewMode }: HeaderBanne
           </div>
         </div>
 
-        {/* Right 3-Button Data Mode Switcher */}
+        {/* Right 4-Button Data Mode Switcher */}
         <div
           role="group"
           aria-label="Pilih acuan data"
@@ -84,6 +84,20 @@ export default function HeaderBanner({ viewMode, onChangeViewMode }: HeaderBanne
           >
             <Building2 className="w-3.5 h-3.5 shrink-0" />
             <span>Data Mitra</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChangeViewMode('potensi')}
+            aria-pressed={viewMode === 'potensi'}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm transition-all cursor-pointer ${
+              viewMode === 'potensi'
+                ? 'bg-sky-600 text-white shadow-xs font-semibold'
+                : 'text-slate-600 hover:text-sky-800 hover:bg-white/70 font-medium'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5 shrink-0" />
+            <span>Potensi Kerja Sama</span>
           </button>
         </div>
       </div>

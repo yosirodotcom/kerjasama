@@ -5,7 +5,7 @@ import {
   ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, 
   ExternalLink, Info, Search, Plus, X, RotateCcw,
 } from 'lucide-react';
-import type { JoinedDokumen, JoinedKegiatan, JoinedMitra, MitraInfo } from '@/types';
+import type { JoinedDokumen, JoinedKegiatan, JoinedMitra, MitraInfo, PotensiKerjaSamaRow } from '@/types';
 import { formatDisplayDate } from '@/lib/dateUtils';
 import { getCellValue } from '@/lib/tableUtils';
 import { getStatusStyle } from '@/lib/theme';
@@ -77,7 +77,22 @@ export const MITRA_COLUMNS: Column[] = [
   { key: 'website_mitra', label: 'Website', defaultVisible: false, type: 'text' },
 ];
 
-export type EnrichedRow = (JoinedDokumen | JoinedKegiatan | JoinedMitra) & {
+export const POTENSI_COLUMNS: Column[] = [
+  { key: 'status_mou', label: 'Status', defaultVisible: true, type: 'status' },
+  { key: 'pks_links', label: 'Dokumen PKS', defaultVisible: true, type: 'text' },
+  { key: 'mitra', label: 'Mitra', defaultVisible: true, type: 'mitra' },
+  { key: 'unit_pelaksana', label: 'Unit Pelaksana', defaultVisible: true, type: 'text' },
+  { key: 'ruang_lingkup', label: 'Ruang Lingkup', defaultVisible: true, type: 'category' },
+
+  // Hidden default (5 optional columns)
+  { key: 'kategori_mitra', label: 'Kategori Mitra', defaultVisible: false, type: 'category' },
+  { key: 'wilayah_kerjasama', label: 'Wilayah', defaultVisible: false, type: 'category' },
+  { key: 'nomor_mou', label: 'Nomor MoU', defaultVisible: false, type: 'text' },
+  { key: 'tanggal_berakhir_mou', label: 'Berakhir MoU', defaultVisible: false, type: 'date' },
+  { key: 'jenis_dokumen_kegiatan', label: 'Dokumen Kegiatan', defaultVisible: false, type: 'text' },
+];
+
+export type EnrichedRow = (JoinedDokumen | JoinedKegiatan | JoinedMitra | PotensiKerjaSamaRow) & {
   no: number;
   status: string;
 };
@@ -190,21 +205,28 @@ export default function MainCooperationTable({
             <tr className="bg-white/95 backdrop-blur-xs border-b border-slate-200 sticky top-[41px] z-10">
               {columns.map(c => visibleCols.has(c.key) && (
                 <th key={`filter-${c.key}`} className="p-2 border-r border-slate-100 last:border-r-0">
-                  {c.type === 'category' || c.type === 'status' ? (
-                    <select 
-                      className="w-full p-1.5 text-xs border border-slate-200 rounded-lg text-slate-700 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 font-normal"
-                      value={colFilters[c.key] || ''}
-                      onChange={(e) => onColFilterChange(c.key, e.target.value)}
-                    >
-                      <option value="">Semua</option>
-                      {Array.from(new Set(enrichedData.map(d => getCellValue(d, c.key))))
-                        .filter(Boolean)
-                        .sort((a, b) => a.localeCompare(b, 'id'))
-                        .map(val => (
+                  {c.type === 'category' || c.type === 'status' ? (() => {
+                    const currentVal = colFilters[c.key] || '';
+                    const baseOptions = Array.from(new Set(enrichedData.map(d => getCellValue(d, c.key))))
+                      .filter(Boolean)
+                      .sort((a, b) => a.localeCompare(b, 'id'));
+                    const options =
+                      currentVal && !baseOptions.includes(currentVal)
+                        ? [currentVal, ...baseOptions]
+                        : baseOptions;
+                    return (
+                      <select
+                        className="w-full p-1.5 text-xs border border-slate-200 rounded-lg text-slate-700 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 font-normal"
+                        value={currentVal}
+                        onChange={(e) => onColFilterChange(c.key, e.target.value)}
+                      >
+                        <option value="">Semua</option>
+                        {options.map(val => (
                           <option key={val} value={val}>{val}</option>
                         ))}
-                    </select>
-                  ) : (
+                      </select>
+                    );
+                  })() : (
                     <input 
                       type="text" 
                       placeholder={c.type === 'date' ? 'dd/mm/yyyy...' : 'Filter...'} 
@@ -233,7 +255,7 @@ export default function MainCooperationTable({
 
                   let content: React.ReactNode = getCellValue(row, c.key);
 
-                  if (['tanggal_penetapan', 'tanggal_mulai', 'tanggal_berakhir'].includes(c.key)) {
+                  if (['tanggal_penetapan', 'tanggal_mulai', 'tanggal_berakhir', 'tanggal_berakhir_mou'].includes(c.key)) {
                     content = formatDisplayDate(getCellValue(row, c.key));
                   }
 
@@ -289,6 +311,51 @@ export default function MainCooperationTable({
                     ) : '-';
                   }
 
+                  if (c.key === 'pks_links') {
+                    const links = 'pks_links' in row ? row.pks_links : [];
+                    content = links.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5 min-w-[110px] whitespace-normal">
+                        {links.map((link, i) => {
+                          const label = link.jenis_dokumen || 'PKS';
+                          return (
+                            <a
+                              key={`${link.url}-${i}`}
+                              href={link.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              title={
+                                link.nomor_dokumen
+                                  ? `Buka ${label} (${link.nomor_dokumen})`
+                                  : `Buka ${label}`
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 hover:border-emerald-300 transition-colors whitespace-nowrap"
+                            >
+                              <span>{label}</span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
+                          );
+                        })}
+                      </div>
+                    ) : '-';
+                  }
+
+                  if (c.key === 'unit_pelaksana') {
+                    const unitList = 'unit_pelaksana' in row ? row.unit_pelaksana : [];
+                    content = unitList.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5 min-w-[200px] max-w-sm whitespace-normal">
+                        {unitList.map((u, i) => (
+                          <span
+                            key={i}
+                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/80"
+                          >
+                            {u}
+                          </span>
+                        ))}
+                      </div>
+                    ) : '-';
+                  }
+
                   if (c.key === 'units') {
                     const units = 'units' in row ? row.units : [];
                     content = units.length > 0 ? (
@@ -300,11 +367,10 @@ export default function MainCooperationTable({
                     ) : '-';
                   }
 
-                  if (c.key === 'ruang_lingkup') {
-                    const rlList =
-                      'ruang_lingkup_list' in row && Array.isArray(row.ruang_lingkup_list)
-                        ? row.ruang_lingkup_list
-                        : [];
+                  if (c.key === 'ruang_lingkup' && 'ruang_lingkup_list' in row) {
+                    const rlList = Array.isArray(row.ruang_lingkup_list)
+                      ? row.ruang_lingkup_list
+                      : [];
                     content = rlList.length > 0 ? (
                       <ol className="list-decimal list-outside pl-4 space-y-0.5 text-xs text-slate-700 leading-relaxed">
                         {rlList.map((item, i) => (
@@ -357,12 +423,54 @@ export default function MainCooperationTable({
                     ) : '-';
                   }
 
-                  if (c.key === 'jumlah_dokumen' || c.key === 'jumlah_kegiatan') {
+                  if (c.key === 'jumlah_dokumen' || c.key === 'jumlah_kegiatan' || c.key === 'jumlah_mou_aktif') {
                     const rawCount = (row as unknown as Record<string, unknown>)[c.key];
                     const numCount = typeof rawCount === 'number' ? rawCount : Number(rawCount) || 0;
                     content = (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200/80 tabular-nums">
                         {numCount}
+                      </span>
+                    );
+                  }
+
+                  if (c.key === 'status_mou') {
+                    const stMou = 'status_mou' in row ? row.status_mou : 'Tanpa MoU';
+                    const primaryLink = 'dokumen_links' in row ? row.dokumen_links[0] : undefined;
+                    const badgeStyle =
+                      stMou === 'Sudah MoU'
+                        ? {
+                            badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                            hover: 'hover:bg-indigo-100 hover:border-indigo-300',
+                            dot: 'bg-indigo-500',
+                            label: 'Sudah MoU',
+                          }
+                        : {
+                            badge: 'bg-slate-100 text-slate-600 border-slate-200',
+                            hover: 'hover:bg-slate-200/80 hover:border-slate-300',
+                            dot: 'bg-slate-400',
+                            label: 'Tanpa MoU',
+                          };
+                    content = primaryLink ? (
+                      <a
+                        href={primaryLink.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        title={
+                          primaryLink.nomor_dokumen
+                            ? `${primaryLink.label} (${primaryLink.nomor_dokumen})`
+                            : primaryLink.label
+                        }
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors whitespace-nowrap ${badgeStyle.badge} ${badgeStyle.hover}`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${badgeStyle.dot}`} />
+                        <span>{badgeStyle.label}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0 opacity-80" />
+                      </a>
+                    ) : (
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeStyle.badge}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${badgeStyle.dot}`} />
+                        {badgeStyle.label}
                       </span>
                     );
                   }
@@ -404,6 +512,7 @@ export default function MainCooperationTable({
                     'deskripsi',
                     'judul_dokumen',
                     'ruang_lingkup',
+                    'nomor_mou',
                     'unit_terafiliasi',
                     'nama_kegiatan',
                     'deskripsi_kegiatan',
